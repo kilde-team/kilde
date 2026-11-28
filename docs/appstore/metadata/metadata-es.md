@@ -787,12 +787,15 @@ Esta actualización solo renueva la página del producto. La grabación, la tran
 
 ## Novedades (0.54.0)
 
-メンテナンスリリース (kilde#646 — 計測定義の棚卸し・台帳間突合と 0.53.0 承認記録)。
-この版で変わるのは **リポジトリ内の計測台帳の整備 (docs/metrics.md の計測定義一覧・
-format / kind 制約・2026-11 行の確定上書き手順と、docs/appstore/metadata/metrics.md
-の 0.53.0 承認記録) だけ**で、アプリ本体は 0.53.0 と同一。0.51.0〜0.53.0 と同じく
-ユーザーに見える変化が無いため、文面は «製品ページ更新のみ» に留める (0.53.0 の
-前例どおり)。実装に無い訴求は書かない。
+Versión de mantenimiento (kilde#646 — revisión de las definiciones de métricas entre libros y registro de la aprobación de 0.53.0).
+Lo que cambia en esta versión es **solo el trabajo de los libros de métricas del
+repositorio**: en docs/metrics.md (kilde#646), la nueva tabla de definiciones de
+métricas, las restricciones de format / kind y el procedimiento de cierre de
+2026-11; en docs/appstore/metadata/metrics.md (kilde#646), el registro de la
+aprobación de 0.53.0. La app en sí es idéntica a 0.53.0. Como en 0.51.0–0.53.0, no
+hay ningún cambio visible para el usuario, así que el texto de la tienda se limita a
+«solo se renueva la página del producto» (como en 0.53.0). No anunciar nada que la
+implementación no haga.
 
 ```text
 Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.

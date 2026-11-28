@@ -774,12 +774,14 @@ This update refreshes the product page. Recording, transcription, and other app 
 
 ## What's New (0.54.0)
 
-メンテナンスリリース (kilde#646 — 計測定義の棚卸し・台帳間突合と 0.53.0 承認記録)。
-この版で変わるのは **リポジトリ内の計測台帳の整備 (docs/metrics.md の計測定義一覧・
-format / kind 制約・2026-11 行の確定上書き手順と、docs/appstore/metadata/metrics.md
-の 0.53.0 承認記録) だけ**で、アプリ本体は 0.53.0 と同一。0.51.0〜0.53.0 と同じく
-ユーザーに見える変化が無いため、文面は «製品ページ更新のみ» に留める (0.53.0 の
-前例どおり)。実装に無い訴求は書かない。
+Maintenance release (kilde#646 — metric definition audit across the ledgers and the 0.53.0 approval record).
+What changes in this version is **measurement ledger work in the repository only** —
+in docs/metrics.md (kilde#646): the new metric definition table, the format / kind
+constraints, and the 2026-11 finalization procedure; in
+docs/appstore/metadata/metrics.md (kilde#646): the 0.53.0 approval record. The app
+itself is identical to 0.53.0. As in 0.51.0–0.53.0, there is no user-visible change,
+so the store copy stays at "product page refresh only" (as in 0.53.0). Do not
+advertise anything the implementation does not do.
 
 ```text
 This update refreshes the product page. Recording, transcription, and other app features are unchanged.
