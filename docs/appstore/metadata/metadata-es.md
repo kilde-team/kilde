@@ -784,3 +784,19 @@ del producto». No anunciar nada que la implementación no haga.
 ```text
 Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
 ```
+
+## Novedades (0.54.0)
+
+Versión de mantenimiento (kilde#646 — revisión de las definiciones de métricas entre libros y registro de la aprobación de 0.53.0).
+Lo que cambia en esta versión es **solo el trabajo de los libros de métricas del
+repositorio**: en docs/metrics.md (kilde#646), la nueva tabla de definiciones de
+métricas, las restricciones de format / kind y el procedimiento de cierre de
+2026-11; en docs/appstore/metadata/metrics.md (kilde#646), el registro de la
+aprobación de 0.53.0. La app en sí es idéntica a 0.53.0. Como en 0.51.0–0.53.0, no
+hay ningún cambio visible para el usuario, así que el texto de la tienda se limita a
+«solo se renueva la página del producto» (como en 0.53.0). No anunciar nada que la
+implementación no haga.
+
+```text
+Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
+```

@@ -771,3 +771,18 @@ does not do.
 ```text
 This update refreshes the product page. Recording, transcription, and other app features are unchanged.
 ```
+
+## What's New (0.54.0)
+
+Maintenance release (kilde#646 — metric definition audit across the ledgers and the 0.53.0 approval record).
+What changes in this version is **measurement ledger work in the repository only** —
+in docs/metrics.md (kilde#646): the new metric definition table, the format / kind
+constraints, and the 2026-11 finalization procedure; in
+docs/appstore/metadata/metrics.md (kilde#646): the 0.53.0 approval record. The app
+itself is identical to 0.53.0. As in 0.51.0–0.53.0, there is no user-visible change,
+so the store copy stays at "product page refresh only" (as in 0.53.0). Do not
+advertise anything the implementation does not do.
+
+```text
+This update refreshes the product page. Recording, transcription, and other app features are unchanged.
+```
