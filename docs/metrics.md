@@ -301,7 +301,7 @@ GA4 と台帳の締め全体の順序は下の «月次締めチェックリス�
 |---|---|---|---|---|---|
 | 1 | IAP 販売数月次台帳の当月行 (kilde.pro・チップ別・売上・F1) | ASC API の Sales Report (このファイルの «IAP 販売数と DL の月次台帳» → «取得方法»。自動取得可 — レポートは地域ごとに翌日 5am PT まで配信。`fetch_asc_metrics.py sales` を手で走らせるときは «月次振り返りのドライラン» の手順 A を参照 — **鍵は `ASC_KEY_FILE`** (asc-submit の `ASC_KEY_PATH` とは別名)・`--csv` は一時ファイルに付ける) | 当月 1 日〜末日 (PT 基準) | «IAP 販売数と DL の月次台帳» の当月行 (暫定行は翌月初に «転記手順» どおり確定上書き) | «未記入 (Sales Report 未取得)» + 未配信の日付を «気づき» に明記。**レポート配信済みで該当日の行が無い日は 0 件として記入**し、«未配信 / 取得失敗» とは区別する |
 | 2 | 初回 DL の正本 (ASC 分析 «初回ダウンロード») | ASC 分析 UI の CSV エクスポート (オーナー作業) | 当月 1 日〜末日 (PT 基準 — «転記手順» 2) | 同台帳 «気づき» に正本値を併記 (**«初回 DL (当月)» 列は F1 を維持** — «転記手順» 1 の «F1 列を正本値で差し替えない» ルール) | «未記入 (ASC 転記待ち)» — この間は #174 の判定自体が未成立 («転記手順» 4) |
-| 3 | GA4 月次行 (録画完了ユーザー・定着率・文字起こし利用率・mas/direct の内訳) | GA4 Data API (読み取り用 SA + `scripts/metrics/fetch_ga4_metrics.py` — 2026-11-27 に疎通、issue #611。2026-11-30 時点で main に未マージのため issue #611 の worktree (`~/dev/kilde-proj/kilde-611`) から実行 — PR #645 と同じ経路。鍵の渡し方は «月次振り返りのドライラン» の手順 B)。使えないときは Firebase コンソールの手動読み取り («月次の振り返り手順» 1〜3) | **暦月 (前月 1 日〜末日)** — 窓を «気づき» に明記。あわせて**過去 30 日窓**の値も «気づき» に併記 (#161 の判定はこちら — «計測定義一覧» の規則 1)。日付は GA4 プロパティの時区基準 (**プロパティ時区は未確認** — 同 規則 2) | «月次台帳» の当月行 (暫定行は翌月初に同じ暦月窓で取り直して確定上書き — «2026-11 行の確定上書き手順») | «未取得» + 理由 (取得経路と取得日を明記。2026-11-27 の疎通前は Firebase コンソールの手動読み取りしか無かった — issue #598 / #611 の経緯) |
+| 3 | GA4 月次行 (録画完了ユーザー・定着率・文字起こし利用率・mas/direct の内訳) | GA4 Data API (読み取り用 SA + `scripts/metrics/fetch_ga4_metrics.py` — 2026-11-27 に疎通、issue #611。2026-11-30 時点で main に未マージのため issue #611 の worktree から実行 — PR #645 と同じ経路。鍵の渡し方は «月次振り返りのドライラン» の手順 B)。使えないときは Firebase コンソールの手動読み取り («月次の振り返り手順» 1〜3) | **暦月 (前月 1 日〜末日)** — 窓を «気づき» に明記。あわせて**過去 30 日窓**の値も «気づき» に併記 (#161 の判定はこちら — «計測定義一覧» の規則 1)。日付は GA4 プロパティの時区基準 (**プロパティ時区は未確認** — 同 規則 2) | «月次台帳» の当月行 (暫定行は翌月初に同じ暦月窓で取り直して確定上書き — «2026-11 行の確定上書き手順») | «未取得» + 理由 (取得経路と取得日を明記。2026-11-27 の疎通前は Firebase コンソールの手動読み取りしか無かった — issue #598 / #611 の経緯) |
 | 4 | ASC 週次表の当月分 (ユニーク表示・うち検索経由・ページ閲覧・初回 DL・再 DL・CVR) | ASC 分析 UI の CSV エクスポート (オーナー作業。初回 DL・再 DL だけは Sales Report の F1 / F3 で代理記入できる — appstore/metadata/metrics.md «変更 3 後 / 変更 4 後» 表の前例) | 週次 (月〜日。日次行の合計。**窓は PT 基準** — «転記手順» 2 と同じ) | [appstore/metadata/metrics.md](appstore/metadata/metrics.md) の週次表 | «未取得» と理由 (ユニーク系指標は ASC 分析 CSV が正本のため代理は不可) |
 | 5 | 評価件数 (累計) | 正本は ASC の «評価とレビュー»・分析 (指標 4 — オーナー作業)。エージェントが取得できる補助値として iTunes Lookup API (id 6812783176、jp / us ほか主要ストア) を併記する (F1 と «初回ダウンロード» の関係と同じ — 正本との突合状況を «気づき» に残す) | 累計 (月初締め時点) | «月次台帳» の «評価数 (累計)» 列 | 正本が取得できない月は «未記入 (ASC 転記待ち)» とし、補助値 (iTunes Lookup) と確認日を «気づき» に併記 |
 
@@ -331,8 +331,10 @@ GA4 と台帳の締め全体の順序は下の «月次締めチェックリス�
    GA4 月次行と同じ手順)
 3. 評価件数を確認して «月次台帳» に記入する (iTunes Lookup の補助値 — 確認日時を
    添える。正本 ASC «評価とレビュー» の取得はオーナー作業 — 取得できたら «気づき» で突合)
-4. ASC 週次表のユニーク系指標 (表示・検索経由・ページ閲覧・CVR) は、App Analytics API の
-   ONGOING リクエストの生成 (2026-11-19) 以降の日と ASC 分析 UI の CSV で揃った分を
+4. ASC 週次表のユニーク系指標 (表示・検索経由・ページ閲覧・CVR) は、ASC 分析 UI の CSV で
+   揃った分と、App Analytics API の ONGOING リクエスト (2026-11-19 生成開始 — **2026-11-30
+   時点で metrics-data の CSV に 11-20 以降の行は無いため、取得可否は未確認**。
+   «月次振り返りのドライラン» 表 4) で揃った分を
    埋め、残りは «未取得» を理由つき明記して先に進める (初回 DL・再 DL の列は F1 / F3 で
    代理記入 — 表 4)。IAP 台帳の初回 DL 正本は «未記入 (ASC 転記待ち)» とする
 5. 判定欄を更新する (下の «#161 出口条件の判定欄» と
@@ -368,15 +370,16 @@ GA4 と台帳の締め全体の順序は下の «月次締めチェックリス�
   ```
 
 - **手順 B — GA4 («締めの順序» 2、手順 2)**: `scripts/metrics/fetch_ga4_metrics.py` は **main に
-  未マージ** (issue #611) のため、issue #611 の worktree (`~/dev/kilde-proj/kilde-611`) から
-  実行する。鍵は読み取り用 SA `ga4-reader@eyechecker-e092c.iam.gserviceaccount.com` の JSON を
+  未マージ** (issue #611) のため、**#611 がマージされるまでは** issue #611 の worktree
+  (`git worktree add ../kilde-611 …` で作った、リポジトリの兄弟ディレクトリ — 以下 `<worktree>`) から
+  実行する (マージ後は main の `scripts/metrics/` から同じ引数で実行できる)。鍵は読み取り用 SA `ga4-reader@eyechecker-e092c.iam.gserviceaccount.com` の JSON を
   base64 で `GA4_SA_KEY_B64` へ渡す (この Mac では `~/.config/gcloud/ga4-reader-eyechecker.json`
   — eyechecker の計測で作った同じ SA。**鍵の中身はログ・PR に出さない**)。暦月窓は
   `--start-date` / `--end-date` を明示する (既定は 30 日窓)。30 日窓は引数なしで取得できる
   (end = 実行日の前日)
 
   ```sh
-  cd ~/dev/kilde-proj/kilde-611
+  cd <worktree>          # issue #611 の worktree (リポジトリの兄弟ディレクトリ)
   export GA4_SA_KEY_B64=$(base64 < ~/.config/gcloud/ga4-reader-eyechecker.json)
   python3 scripts/metrics/fetch_ga4_metrics.py --start-date 2026-11-01 --end-date 2026-11-30 --output /tmp/kilde-ga4-cal.json
   python3 scripts/metrics/fetch_ga4_metrics.py --output /tmp/kilde-ga4-30d.json      # 既定 = 過去 30 日
@@ -385,20 +388,20 @@ GA4 と台帳の締め全体の順序は下の «月次締めチェックリス�
 - **手順 C — 週次判断シート (GA4 欄を含む — issue #611 の «週次判断シート»)**: 同じく
   issue #611 の worktree から `scripts/metrics/gen_weekly_sheet.py` で生成する。入力は
   metrics-data ブランチの CSV 2 つ (Sales Report / App Analytics)、手順 B の 30 日窓 JSON、
-  GitHub Releases の JSON。**出力先は `dist/metrics/` (gitignore 対象 — 台帳に転記するまでの
-  作業ファイルで、コミットしない)**。`--as-of` には締めの日を渡す (既定は当日 = «今週» が
+  GitHub Releases の JSON。**出力先は worktree 内の `dist/metrics/` (gitignore 対象 — 台帳に
+  転記するまでの作業ファイルで、コミットしない)**。手順 B・C は #611 がマージされるまでの
+  限定した手順 («2026-11 分の器の状態» の表 3 も同じ)。`--as-of` には締めの日を渡す (既定は当日 = «今週» が
   未了になる)。生成物は «事実と前週比まで» で判断は書かれない («週次判断シート» の規約)
 
   ```sh
-  (cd ~/dev/kilde-proj/kilde && git fetch -q origin metrics-data && \
+  (cd <kilde> && git fetch -q origin metrics-data && \
      git show FETCH_HEAD:data/metrics/sales-daily.csv > /tmp/kilde-sales-daily.csv && \
      git show FETCH_HEAD:data/metrics/app_store_discovery_and_engagement_detailed.csv > /tmp/kilde-analytics.csv)
   gh api repos/kilde-team/kilde/releases --paginate > /tmp/kilde-releases.json
-  mkdir -p dist/metrics
-  python3 scripts/metrics/gen_weekly_sheet.py --as-of 2026-12-07 \
+  cd <worktree> && mkdir -p dist/metrics && python3 scripts/metrics/gen_weekly_sheet.py --as-of 2026-12-07 \
     --sales-csv /tmp/kilde-sales-daily.csv --analytics-csv /tmp/kilde-analytics.csv \
     --ga4-json /tmp/kilde-ga4-30d.json --releases-json /tmp/kilde-releases.json \
-    --output dist/metrics/weekly-sheet-2026-12-07.md
+    --output dist/metrics/weekly-sheet-2026-12-07.md   # <kilde> = kilde の作業コピー。出力は worktree 内
   ```
 
 **ドライランの結果 (2026-11-30 01:30 JST 時点の暫定値 — 台帳には未記入)**:
@@ -406,7 +409,7 @@ GA4 と台帳の締め全体の順序は下の «月次締めチェックリス�
 | «締めの順序» | 手順 | 結果 | 詰まり / 是正 |
 |---|---|---|---|
 | 1 | IAP 台帳 (Sales Report PT 11-01〜11-29) | kilde.pro 1 / チップ 0 / F1 31 (11-01〜14 の 11 + 11-15〜28 の 20) / F3 0 / F7 215。**11-29 はレポート未配信** (12-01 の配信を待つ — 本番では 11-30 分も) | なし — 手順 A で全日取得できた |
-| 2 | GA4 月次行 (暦月窓 11-01〜11-28) | 録画完了 26 / 文字起こし 8 (31%) / 定着率 16/86 = 19% (3_5 8・6_9 3・10_plus 5 ÷ (not set) 除く 86) / mas 33・direct 4 / app_open 43 / pro_upsell_view 14・purchase_start 0・unlocked 0 / summary_complete 1。30 日窓 (10-31〜11-29) は同値 | なし — 11-29・30 分は本番で埋まる |
+| 2 | GA4 月次行 (暦月窓 11-01〜11-28) | 録画完了 26 / 文字起こし 8 (31%) / 定着率 16/86 = 19% (3_5 8・6_9 3・10_plus 5 ÷ (not set) 除く 86) / mas 33・direct 4 / app_open 43 / pro_upsell_view 14・purchase_start 0・unlocked 0 / Pro 機能は summary_complete 1、followup_complete 0・qa_complete 0・library_qa_complete 0・qa_chat_complete 0・translation_complete 0。30 日窓 (10-31〜11-29) は同値 | なし — 11-29・30 分は本番で埋まる |
 | 3 | 評価件数 (iTunes Lookup jp / us) | userRatingCount 0 / averageUserRating 0 / userRatingCountForCurrentVersion 0。正本 (ASC) は «未記入 (ASC 転記待ち)» のまま → #161 は «判定不可 (正本未取得)» | なし — 補助値の確認日を更新したのみ |
 | 4 | ASC 週次表のユニーク系 (App Analytics API の CSV) | metrics-data の CSV は **2026-11-17 の 1 日分のみ** (19 行)。11-20 以降の «ユニーク表示» は API からも取れていない状態 | **詰まり (オーナー / 別 issue)** — «2026-11 月次» 表の注記に観測状態を追記した (appstore/metadata/metrics.md)。確定時は «未取得 (API の行なし)» と理由を明記して先に進める |
 | 5 | #161 / #174 判定欄 | #161: MAU 26 (30 日窓) は記入可能だが評価数の正本が未取得 → «判定不可 (正本未取得)»。#174: 正本分母が未取得 → «判定不可 (正本分母未取得)» | なし — 器のまま埋められることを確認 |
@@ -553,9 +556,9 @@ F1・閾値 «数百件» / 変更 4 の比較終了日 11-23 / «1 ユーザー
 | 12. F1 (初回 DL の代理) | Sales Report の Product Type Identifier F1 (無料アプリの DL トランザクション)。トランザクション単位で正本とは定義が異なる近似 — **トレンド用** | ASC API Sales Report (SKU `kilde-mas`、F1) — `fetch_asc_metrics.py sales` | (c) 当月 (PT)。(b) 週次 月〜日 (PT)。(d) 週次 + CSV 既知分の累計 | PT (reportDate) | (c) «初回 DL (当月)» 列 (代理として維持)。(b) 週次表 «初回 DL» 列 («変更 3 後 / 変更 4 後» と «2026-11 月次» — 表の前後に代理記入の旨を明記)。(d) ① «初回 DL (F1, 代理)» | «未記入 (レポート未配信)» — 0 件 (配信済みで行が無い日) と区別 | 「F1 = 代理・正本は置き換えない」は (b)(c)(d) で一致。2026-11 は (c) 28 件 (11-01〜24) = (b) 週次表の合計 28 件。**注意点 (d)** — ⑤ の #174 進捗で分母に使っている (行 6)。月跨ぎの規則 (11-01 を «2026-11 月次» に計上しない / 11-30 は 1 日分) は規則 3 のとおり (b) の注記のまま |
 | 13. F3 (再 DL の代理) | Sales Report の F3 (無料アプリの再 DL トランザクション — `kilde-mas` の行で実在確認)。正本は ASC 分析 «再ダウンロード数» | 代理 = ASC API Sales Report (F3)。正本 = ASC 分析 UI の CSV エクスポート | (b) 週次 月〜日 (PT)。(c) 参考 («気づき») | PT | (b) 週次表 «再 DL» 列 (代理)。(c) «気づき» (参考値) | «未記入 (レポート未配信)» / «未取得» | 一致 (2026-11: 0 件 — (b)(c) で同じ値)。(d) は F3 を出力しない (F1 のみ) — 再 DL は (b) を参照 |
 | 14. F7 (アップデート) | Sales Report の F7 (無料アプリのアップデート)。KPI ではなく参考値 | ASC API Sales Report (F7) — `fetch_asc_metrics.py sales` | (c) 参考 («気づき») 当月 (PT)。(b) 参考 («2026-11 月次» 表の注記) | PT | (c) «気づき»、(b) «2026-11 月次» 表の注記 | 記入しない (参考値 — 未取得でも締めをブロックしない) | 一致 (2026-11: 221 件 — (b)(c) で同じ値)。(d) は出力しない |
-| 15. ユニーク表示 | App Store で App を表示したユニークデバイス数 (検索結果・おすすめ・プロダクトページ等の合計)。2026-10 以降の UI では «インプレッション数（ユニークデバイス）» | 正本 = ASC 分析 UI の CSV エクスポート (オーナー作業)。2026-11-20 以降は App Analytics API (ONGOING、«App Store Discovery and Engagement Detailed» の Event = Impression / Unique Counts) でも可 | (b) 週次 月〜日 (日次行の合計)。(d) 週次 月〜日 (前週比) | PT (規則 3) | (b) 各週次表 «ユニーク表示» 列。(d) ① «表示 (インプレッション, ユニーク)» | «未取得» + 理由 (ユニーク系は代理不可) | 定義・窓は一致。(b) の 2026-11 分は «未取得» のまま。**是正済み** — (b) «計測方法» 4 が «App Analytics API は使わない» のままだったため、2026-11-19 から ONGOING リクエストで日次取得している現状に更新。**注意点** — 週次・期間のユニーク値は日次行の合計で ASC 自身の期間ユニーク値ではない ((b) «読み方の注意» のとおり)。(d) の App Analytics 系 CSV の日付は processingDate (規則 3) |
+| 15. ユニーク表示 | App Store で App を表示したユニークデバイス数 (検索結果・おすすめ・プロダクトページ等の合計)。2026-10 以降の UI では «インプレッション数（ユニークデバイス）» | 正本 = ASC 分析 UI の CSV エクスポート (オーナー作業)。App Analytics API (ONGOING、«App Store Discovery and Engagement Detailed» の Event = Impression / Unique Counts) は 2026-11-19 に生成開始したが **2026-11-30 時点で CSV に 11-20 以降の行が無く、取得可否は未確認** (使う前に CSV の日付を数える) | (b) 週次 月〜日 (日次行の合計)。(d) 週次 月〜日 (前週比) | PT (規則 3) | (b) 各週次表 «ユニーク表示» 列。(d) ① «表示 (インプレッション, ユニーク)» | «未取得» + 理由 (ユニーク系は代理不可) | 定義・窓は一致。(b) の 2026-11 分は «未取得» のまま。**是正済み** — (b) «計測方法» 4 が «App Analytics API は使わない» のままだったため、2026-11-19 から ONGOING リクエストで日次取得している現状に更新。**注意点** — 週次・期間のユニーク値は日次行の合計で ASC 自身の期間ユニーク値ではない ((b) «読み方の注意» のとおり)。(d) の App Analytics 系 CSV の日付は processingDate (規則 3) |
 | 16. うち検索経由 | ユニーク表示を «ソース = App Store 検索» で絞った値 (#160 の主指標) | ASC 分析 UI — «フィルタを追加» («ソースタイプ») の画面の日次表 / CSV (2026-11-02〜11-19 は UI のみ) | (b) 週次 月〜日 (日次行の合計) | PT | (b) «うち検索経由» 列。ソース別は «ソース別 (期間合計)» 表 | «未取得» + 理由 («十分なデータがありません» の区分は実測 0 と扱わない) | (b) 内で一致。**注意点 (d)** — シートはソース別に出さない (`gen_weekly_sheet.py` は Event / Page Type / Unique Counts のみ読む)。変更 6 (キーワード見直し) の主指標は (b) が正本 |
-| 17. ユニークページ閲覧 | プロダクトページを表示したユニークデバイス数。2026-10 以降の UI では «プロダクトページ閲覧数（ユニークデバイス）» | 正本 = ASC 分析 UI の CSV。2026-11-20 以降は App Analytics API (Event = Page View / Unique Counts) でも可 | (b) 週次 月〜日。(d) 週次 月〜日 | PT | (b) «ユニークページ閲覧» 列。(d) ① «ページ閲覧 (ユニーク)» | «未取得» + 理由 | 一致。変更 4 (App Preview 動画) の主指標 — (b) の «変更 4 の読み» は両指標が揃うまで «判定保留» のまま。**注意点 (d)** — シート ⑥ の «比較終了日 2026-11-23» は (b) の確定 (変更 5 の反映日前日 2026-11-19 で打ち切り、2026-11-22 確定) と違う — マージ時に揃える |
+| 17. ユニークページ閲覧 | プロダクトページを表示したユニークデバイス数。2026-10 以降の UI では «プロダクトページ閲覧数（ユニークデバイス）» | 正本 = ASC 分析 UI の CSV。App Analytics API (Event = Page View / Unique Counts) は取得可否未確認 (行 15 と同じ) | (b) 週次 月〜日。(d) 週次 月〜日 | PT | (b) «ユニークページ閲覧» 列。(d) ① «ページ閲覧 (ユニーク)» | «未取得» + 理由 | 一致。変更 4 (App Preview 動画) の主指標 — (b) の «変更 4 の読み» は両指標が揃うまで «判定保留» のまま。**注意点 (d)** — シート ⑥ の «比較終了日 2026-11-23» は (b) の確定 (変更 5 の反映日前日 2026-11-19 で打ち切り、2026-11-22 確定) と違う — マージ時に揃える |
 | 18. CVR | ダウンロード数 ÷ ユニークデバイスの表示数 (製品ページ閲覧数を分母にしない) | (b) の «ユニーク表示» と «初回 DL» (正本または F1 代理) から算出 | (b) 週次 月〜日 — 分母と分子を同じ窓で | PT | (b) «CVR» 列 | 分母 (ユニーク表示) が未取得なら «-»。絶対値で判断しない (前後の相対変化だけ) | (b) 内で一致 (2026-11 分は «-»)。(d) は CVR を出さない。**注意点** — (b) の «2026-11 月次» 表で CVR を埋めるとき、分子が F1 (代理) なら定義の近似になる — 備考に «分子は F1 代理» と明記してから記入する |
 
 **是正のまとめ** (docs 側で直したもの — 台帳の数値は変更なし): ① 行 1 の窓の規則
@@ -626,7 +629,7 @@ F1・閾値 «数百件» / 変更 4 の比較終了日 11-23 / «1 ユーザー
    確定行**に書き換える (日別 F1 を備考に)。「2026-11-30〜 (月跨ぎ週)」の行は
    **11-30 の 1 日分だけ**を当月に計上し、12-01〜12-06 は 12 月分の表へ (行を増やさない
    — 規則 3)。ユニーク表示・うち検索経由・ユニークページ閲覧は ASC 分析 UI の CSV
-   (11-02〜11-19) と App Analytics API (11-20 以降) で揃った分だけ «未取得» を置き換え、
+   (11-02〜11-19) と App Analytics API (11-20 以降 — **CSV に行が揃うかは 2026-11-30 時点で未確認**) で揃った分だけ «未取得» を置き換え、
    CVR は分母 (ユニーク表示) が揃った週だけ算出する (分子が F1 代理なら備考に明記 —
    一覧の行 18)。«変更 3 後 / 変更 4 後» 表は確定済み — 触らない
 4. **#161 / #174 判定欄**: 正本 (ASC 分析 «初回ダウンロード» / ASC «評価とレビュー») が
