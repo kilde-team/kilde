@@ -816,3 +816,18 @@ producto» (como en 0.54.0). No anunciar nada que la implementación no haga.
 Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
 ```
 
+## Novedades (0.56.0)
+
+Versión de mantenimiento (kilde#653 — registro de la aprobación de 0.55.0 y preparación final de la revisión mensual de 2026-11).
+Lo que cambia en esta versión es **solo el trabajo de los libros de métricas y de los
+procedimientos del repositorio**: el registro de la aprobación de 0.55.0 en
+docs/appstore/metadata/metrics.md y, en docs/metrics.md, la preparación final de la revisión
+mensual (la tabla de fuentes y disponibilidad de los valores de cierre y la regeneración de la
+hoja semanal; ambos kilde#653). La app en sí es idéntica a 0.55.0. Como en 0.51.0–0.55.0, no hay
+ningún cambio visible para el usuario, así que el texto de la tienda se limita a «solo se renueva
+la página del producto» (como en 0.55.0). No anunciar nada que la implementación no haga.
+
+```text
+Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
+```
+
