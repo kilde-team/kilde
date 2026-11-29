@@ -4,7 +4,7 @@ class Kilde < Formula
   url "https://github.com/kilde-team/kilde/releases/download/v0.55.0/kilde-0.55.0-macos.zip"
   # v0.42.0 の実配布物のハッシュ (Release からダウンロードした zip で計算)。
   # DMG や zip 名からハッシュを推測して書かないこと (#369 の事故注意)
-  # v0.54.0 の実配布物のハッシュ (Release からダウンロードした zip で計算)。
+  # v0.55.0 の実配布物のハッシュ (Release からダウンロードした zip で計算)。
   sha256 "9d8d4c0af3dd6e55d4297f597eaa0443a1e31189b320afa8b3c893f67b49275c"
   # CLI バイナリは kilde-team/kilde-cli-swift (private) で開発されたプロプライエタリ
   # のため MIT ではない (README の License 節 — takezou621/kilde#377 で実態に合わせた)。
