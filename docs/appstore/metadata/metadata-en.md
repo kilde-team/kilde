@@ -801,3 +801,17 @@ implementation does not do.
 This update refreshes the product page. Recording, transcription, and other app features are unchanged.
 ```
 
+## What's New (0.56.0)
+
+Maintenance release (kilde#653 — the 0.55.0 approval record and the final preparation for running the 2026-11 monthly review).
+What changes in this version is **measurement ledger and procedure work in the repository only** —
+the 0.55.0 approval record in docs/appstore/metadata/metrics.md, and the final preparation for
+the monthly review in docs/metrics.md (the source and availability table for the closing values,
+and the weekly sheet regeneration; both kilde#653). The app itself is identical to 0.55.0.
+As in 0.51.0–0.55.0, there is no user-visible change, so the store copy stays at "product page
+refresh only" (as in 0.55.0). Do not advertise anything the implementation does not do.
+
+```text
+This update refreshes the product page. Recording, transcription, and other app features are unchanged.
+```
+
