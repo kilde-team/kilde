@@ -815,3 +815,18 @@ refresh only" (as in 0.55.0). Do not advertise anything the implementation does 
 This update refreshes the product page. Recording, transcription, and other app features are unchanged.
 ```
 
+## What's New (0.57.0)
+
+Maintenance release (kilde#656 — the 0.56.0 approval record and stage 1 of running the 2026-11 monthly review).
+What changes in this version is **measurement ledger work in the repository only** —
+the 0.56.0 approval record in docs/appstore/metadata/metrics.md, and stage 1 of the monthly
+review in docs/metrics.md (the final values that are already available, recorded with their
+sources, while undetermined items such as the GA4 final values stay marked as undetermined;
+kilde#656). The app itself is identical to 0.56.0. As in 0.51.0–0.56.0, there is no
+user-visible change, so the store copy stays at "product page refresh only" (as in 0.56.0).
+Do not advertise anything the implementation does not do.
+
+```text
+This update refreshes the product page. Recording, transcription, and other app features are unchanged.
+```
+
