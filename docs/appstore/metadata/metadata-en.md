@@ -830,3 +830,17 @@ Do not advertise anything the implementation does not do.
 This update refreshes the product page. Recording, transcription, and other app features are unchanged.
 ```
 
+## What's New (0.58.0)
+
+Maintenance release (kilde#659 — the 0.57.0 approval record and stage 2 of running the 2026-11 monthly review: recording the final values of the items that were undetermined, and refreshing the #161 / #174 progress material).
+What changes in this version is **measurement ledger work in the repository only** —
+the 0.57.0 approval record in docs/appstore/metadata/metrics.md, and stage 2 of the monthly
+review in docs/metrics.md (the Sales Report data for 11-30 and the GA4 final values that were
+undetermined in stage 1 are now recorded with their sources as final values, while the items
+whose source is owner work stay unrecorded; kilde#659). The app itself is identical to 0.57.0. As in 0.51.0–0.57.0, there is no
+user-visible change, so the store copy stays at "product page refresh only" (as in 0.57.0).
+Do not advertise anything the implementation does not do.
+
+```text
+This update refreshes the product page. Recording, transcription, and other app features are unchanged.
+```
