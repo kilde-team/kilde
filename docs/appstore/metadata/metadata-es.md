@@ -846,3 +846,17 @@ para el usuario, así que el texto de la tienda se limita a «solo se renueva la
 Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
 ```
 
+## Novedades (0.58.0)
+
+Versión de mantenimiento (kilde#659 — registro de la aprobación de 0.57.0 y segunda etapa de la revisión mensual de 2026-11: anotación de los valores finales de los elementos sin determinar y actualización del material de progreso de #161 / #174).
+Lo que cambia en esta versión es **solo el trabajo del libro de métricas del repositorio**: el registro
+de la aprobación de 0.57.0 en docs/appstore/metadata/metrics.md y, en docs/metrics.md, la segunda
+etapa de la revisión mensual (los datos del Sales Report del 11-30 y los valores finales de GA4 que
+quedaron sin determinar en la primera etapa se anotan como valores finales con su fuente, y los
+elementos cuya fuente es trabajo del propietario quedan sin anotar; kilde#659). La app en sí es idéntica a 0.57.0. Como en 0.51.0–0.57.0, no hay ningún cambio visible
+para el usuario, así que el texto de la tienda se limita a «solo se renueva la página del producto»
+(como en 0.57.0). No anunciar nada que la implementación no haga.
+
+```text
+Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
+```
