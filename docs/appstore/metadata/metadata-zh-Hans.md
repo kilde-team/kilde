@@ -706,7 +706,7 @@ docs/appstore/metadata/metrics.md (kilde#663) 中的 0.58.0 批准记录 (issue 
 
 维护版本 (kilde#666 — 0.59.0 批准记录与公开后测量开始记录、#161 / #174 进展确认材料的更新)。
 本版本变更的**仅是仓库内的指标台账记录**，应用本体与 0.59.0 完全相同：
-docs/appstore/metadata/metrics.md (kilde#666) 中的 0.59.0 批准记录 (issue #666 — 本轮没有 MAS watch 自动起票)，以及 docs/metrics.md
+docs/appstore/metadata/metrics.md (kilde#666) 中的 0.59.0 批准记录 (issue #666 — 本轮没有 MAS watch 自动创建 issue)，以及 docs/metrics.md
 (kilde#666) 中的 0.59.0 公开后测量开始记录与 #161 / #174 进展确认材料更新 (issue #666。正本属于所有者作业的项目保持未记入与不可判定)。
 与 0.51.0～0.59.0 一样没有用户可见的变化，因此商店文案保持 «仅刷新产品页面»（与 0.59.0 相同）。
 不写实现中不存在的内容。
