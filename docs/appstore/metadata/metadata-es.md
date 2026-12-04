@@ -874,3 +874,17 @@ para el usuario, así que el texto de la tienda se limita a «solo se renueva la
 ```text
 Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
 ```
+
+## Novedades (0.60.0)
+
+Versión de mantenimiento (kilde#666 — registro de la aprobación de 0.59.0, inicio de medición tras la publicación y actualización del material de progreso de #161 / #174).
+Lo que cambia en esta versión es **solo el trabajo del libro de métricas del repositorio**: el registro
+de la aprobación de 0.59.0 (issue #666 — no se abrió ningún issue de MAS watch en esta ronda) en docs/appstore/metadata/metrics.md y, en docs/metrics.md,
+el registro del inicio de medición posterior a 0.59.0 junto con la actualización del material de progreso
+de #161 / #174 (issue #666; los elementos cuya fuente es trabajo del propietario quedan sin anotar y sin determinar; kilde#666). La app en sí es idéntica a 0.59.0. Como en 0.51.0–0.59.0, no hay ningún cambio visible
+para el usuario, así que el texto de la tienda se limita a «solo se renueva la página del producto»
+(como en 0.59.0). No anunciar nada que la implementación no haga.
+
+```text
+Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
+```
