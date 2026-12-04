@@ -858,3 +858,17 @@ Do not advertise anything the implementation does not do.
 ```text
 This update refreshes the product page. Recording, transcription, and other app features are unchanged.
 ```
+
+## What's New (0.60.0)
+
+Maintenance release (kilde#666 — the 0.59.0 approval record, post-release measurement start record, and #161 / #174 progress material update).
+What changes in this version is **measurement ledger work in the repository only** —
+the 0.59.0 approval record (issue #666 — no MAS watch issue was filed for this round) in docs/appstore/metadata/metrics.md, and the post-0.59.0
+measurement start record and #161 / #174 progress material update (issue #666) in docs/metrics.md (while items
+whose source is owner work remain unrecorded and undetermined; kilde#666). The app itself is identical to 0.59.0. As in 0.51.0–0.59.0, there is no
+user-visible change, so the store copy stays at "product page refresh only" (as in 0.59.0).
+Do not advertise anything the implementation does not do.
+
+```text
+This update refreshes the product page. Recording, transcription, and other app features are unchanged.
+```
