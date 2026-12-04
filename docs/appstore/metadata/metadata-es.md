@@ -860,3 +860,17 @@ para el usuario, así que el texto de la tienda se limita a «solo se renueva la
 ```text
 Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
 ```
+
+## Novedades (0.59.0)
+
+Versión de mantenimiento (kilde#663 — registro de la aprobación de 0.58.0, inicio de medición tras la publicación y actualización del material de progreso de #161 / #174).
+Lo que cambia en esta versión es **solo el trabajo del libro de métricas del repositorio**: el registro
+de la aprobación de 0.58.0 (issue #662) en docs/appstore/metadata/metrics.md y, en docs/metrics.md,
+el registro del inicio de medición posterior a 0.58.0 junto con la actualización del material de progreso
+de #161 / #174 (los elementos cuya fuente es trabajo del propietario quedan sin anotar; kilde#663). La app en sí es idéntica a 0.58.0. Como en 0.51.0–0.58.0, no hay ningún cambio visible
+para el usuario, así que el texto de la tienda se limita a «solo se renueva la página del producto»
+(como en 0.58.0). No anunciar nada que la implementación no haga.
+
+```text
+Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
+```
