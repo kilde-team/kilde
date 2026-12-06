@@ -44,8 +44,9 @@ struct ContentView: View {
                 sessionView
             } else {
                 // ScrollViewReader はセルフテストの PANEL_PRO モード (購入導線の
-                // スクリーンショット) で文字起こしセクションへスクロールするためだけに
-                // 使う (kildeProPurchaseReveal のハンドラで scrollTo)
+                // スクリーンショット) と、文字起こし完了画面の Pro 価値プレビュー行から
+                // 購入導線を開くとき (issue #174) に文字起こしセクションへスクロール
+                // するためだけに使う (kildeProPurchaseReveal のハンドラで scrollTo)
                 ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
@@ -71,10 +72,12 @@ struct ContentView: View {
                 // 1 画面に収める — スクリーンショットをスクロール操作なしで撮るため
                 .frame(maxHeight: SelfTest.isPanelPro ? 1160 : 420)
                 .onReceive(NotificationCenter.default.publisher(for: .kildeProPurchaseReveal)) { _ in
-                    // セルフテストの PANEL モード (KILDE_GUI_SELFTEST_PANEL_PRO=1) からのみ
-                    // 来る。審査用スクリーンショットのためにロック行の購入導線を開き、
-                    // 見える位置までスクロールする (フォームは高さ 420 のスクロール領域に
-                    // 入り切らないため — proxy がここでしか見えないのでこの位置)
+                    // セルフテストの PANEL モード (KILDE_GUI_SELFTEST_PANEL_PRO=1) と、
+                    // 文字起こし完了画面の Pro 価値プレビュー行 (issue #174) の
+                    // «Pro について» から来る。前者は審査用スクリーンショットのために、
+                    // 後者は購入導線をロック行の見える位置まで開くために使う
+                    // (フォームは高さ 420 のスクロール領域に入り切らないため — proxy が
+                    // ここでしか見えないのでこの位置)
                     guard !pro.isUnlocked else { return }
                     showsProPurchase = true
                     // レイアウトが済む前に scrollTo すると無視されるため、少し遅らせる
@@ -889,18 +892,71 @@ struct ContentView: View {
                 }
             }
             if let completion = transcription.lastCompletion {
-                HStack {
-                    Label(completion.sidecarURL.lastPathComponent, systemImage: "checkmark.circle.fill")
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Label(completion.sidecarURL.lastPathComponent, systemImage: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.green)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer()
+                        Button("Finder で表示") {
+                            RecordingNotifier.revealInFinder(completion.sidecarURL)
+                        }
+                        .buttonStyle(.link)
                         .font(.caption)
-                        .foregroundStyle(.green)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    Spacer()
-                    Button("Finder で表示") {
-                        RecordingNotifier.revealInFinder(completion.sidecarURL)
                     }
-                    .buttonStyle(.link)
-                    .font(.caption)
+                    // Pro の価値プレビュー (issue #174)。無料機能の価値を実感した直後
+                    // (文字起こし完了) にだけ出す — フォームのロック行は 0.61.0 まで
+                    // 露出があっても購入開始 0 だったため (GA4 2026-11)。購入済み・
+                    // 要約が動かない環境・実行中は出さない (ProValuePreview.shouldShow)
+                    if ProValuePreview.shouldShow(isUnlocked: pro.isUnlocked,
+                                                  summaryAvailable: setup.summaryAvailable,
+                                                  hasCompletion: true,
+                                                  isBusy: transcription.isBusy) {
+                        // ロック行が画面にあるのは «録画後に文字起こし» がオン **かつ 待機中**
+                        // のとき。録画中は sessionView 側にもこの完了表示が出る («文字起こし中に
+                        // 次の録画») が、その画面にはフォーム (ロック行と kildeProPurchaseReveal
+                        // の受信側) が無いため、通知経路は届かない
+                        let lockRowOnScreen = setup.transcribeEnabled && !recording.isActive
+                        ProValuePreviewRow(onOpenPurchase: {
+                            if lockRowOnScreen {
+                                // ロック行があるときは PANEL_PRO のセルフテストと同じ経路に
+                                // 乗せる — 購入導線を開いてロック行までスクロールする遅延は
+                                // 既存のハンドラ (kildeProPurchaseReveal) に任せる。この位置では
+                                // ScrollViewReader の proxy が見えない。閉じるときは
+                                // ロック行 (トグル) を使う
+                                if !showsProPurchase {
+                                    UsageAnalytics.proPreviewOpened()
+                                }
+                                NotificationCenter.default.post(
+                                    name: .kildeProPurchaseReveal, object: nil)
+                            } else {
+                                // ロック行が無いとき (下の固定位置のパネル) は他に閉じる
+                                // 操作が無いため、ここで開閉を兼ねる
+                                if !showsProPurchase {
+                                    UsageAnalytics.proPreviewOpened()
+                                }
+                                withAnimation {
+                                    showsProPurchase.toggle()
+                                }
+                            }
+                        })
+                        // «Pro について» の計測は、どちらの経路でも **閉 → 開の遷移だけ** で
+                        // 数える。既に開いている状態での再押下 («ロック行までスクロール» /
+                        // «閉じる») は «購入導線を開いた» に数えない — 経路ごとに意味が
+                        // 揺れると pro_preview_open → pro_purchase_start が読めなくなるため
+                        // ロック行が画面に無い (文字起こしトグルがオフ、または録画中) 場合は
+                        // 購入パネルを開く場所が他に無い。ユーザーの設定は勝手に変えない
+                        // (オンにしない) 代わりに、ここ (スクロール領域の外・固定位置) に
+                        // 同じパネルを出す。パネルは既存のものをそのまま再利用し、上下の余白は
+                        // 最小に留める (固定位置なので高さがフォームのスクロール領域をその分
+                        // 狭める)
+                        if showsProPurchase && !lockRowOnScreen {
+                            proPurchasePanel
+                                .padding(.top, 4)
+                        }
+                    }
                 }
             }
         }

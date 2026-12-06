@@ -90,6 +90,7 @@ enum SelfTestPro {
         UsageAnalytics.proPurchaseFailed(reason: .productUnavailable)
         UsageAnalytics.proUnlocked()
         UsageAnalytics.proRestoreFailed(reason: .notPurchased)
+        UsageAnalytics.proPreviewOpened()
         UsageAnalytics.summaryStarted(recordingDuration: nil)
         UsageAnalytics.summaryCompleted(recordingDuration: nil, processingTime: nil)
         UsageAnalytics.summaryFailed(

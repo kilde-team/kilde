@@ -257,6 +257,16 @@ enum UsageAnalytics {
         logParameterless("pro_upsell_view")
     }
 
+    /// 文字起こし完了画面の Pro 価値プレビュー (issue #174) から «Pro について» を
+    /// 押して購入導線を開いた。新規イベント 1 つ・**パラメータなし** — 既存 `pro_*` の
+    /// パラメータは登録済みディメンション `error_kind` だけのため、「どの入口から
+    /// 開いたか» を既存イベントのパラメータで表すのは語彙の濫用になる。名前だけなら
+    /// GA4 のカスタム ディメンション登録も不要。«例を見る» (サンプルの開閉) は
+    /// 購入と無関係なので送らない。`pro_upsell_view` (分母) の発火条件は変えない
+    static func proPreviewOpened() {
+        logParameterless("pro_preview_open")
+    }
+
     /// 購入ボタンを押して StoreKit の購入フローを開始した
     static func proPurchaseStarted() {
         logParameterless("pro_purchase_start")
