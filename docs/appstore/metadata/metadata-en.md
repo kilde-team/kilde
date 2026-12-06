@@ -872,3 +872,19 @@ Do not advertise anything the implementation does not do.
 ```text
 This update refreshes the product page. Recording, transcription, and other app features are unchanged.
 ```
+
+## What's New (0.61.0)
+
+A stronger path from a finished recording to transcription (issue #671). The panel shown
+right after a recording ends (below "Saved") now carries a **button to start transcription**,
+so there is no need to find the icon-only action at the end of the "Recent Recordings" row
+(its meaning is in the tooltip only). Recording and saving behave as before, and so does the
+automatic transcription that runs when "Transcribe after recording" is on (the engine pin
+stays at v0.28.0).
+Write only what the implementation does (the standing copy policy). Do not mention starting
+with a summary — that only concerns users who turned "Summarize transcript after recording"
+on — and do not claim transcription accuracy.
+
+```text
+Adds a button to start transcription to the panel shown after a recording ends. On macOS 26 or later with speech data for a supported language, you can start transcription right from the panel.
+```

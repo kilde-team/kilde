@@ -28,6 +28,10 @@ struct ContentView: View {
     /// ポップオーバー内にインラインで出す (NSPopover はシートを表示できない
     /// ため。チップと同じ «パネル内に導線を置く» 構成)
     @State private var showsProPurchase = false
+    /// 録画完了パネルから押下したときに既存サイドカーを検出した録画 URL (issue #671)。
+    /// `recentRecordings` の再走査完了を待たずに即座に `hasTranscript` を true にし、
+    /// 既存サイドカーを開いた後にボタンが残り続けないようにする
+    @State private var knownTranscribedRecordings: Set<URL> = []
 
     private enum Mode: Hashable {
         case display, window, audioOnly
@@ -1037,6 +1041,11 @@ struct ContentView: View {
                 }
                 .buttonStyle(.link)
                 .font(.caption)
+                // 文字起こしへの導線 (issue #671)。ScrollView の外 (固定位置) に置く —
+                // «最近の録画» の行末にも文字起こしのアクションはあるが (issue #147)、
+                // スクロール領域の中のアイコンのみで tooltip しか手がかりが無いため、
+                // 録画が終わった直後の «保存しました» のすぐ下にテキスト付きの導線を出す
+                resultTranscriptionAction(for: url)
                 ForEach(recording.warnings, id: \.self) { warning in
                     Label(warning, systemImage: "exclamationmark.triangle")
                         .font(.caption)
@@ -1133,30 +1142,16 @@ struct ContentView: View {
             .help("文字起こしを開く: \(transcript.lastPathComponent)")
         } else {
             let busy = transcription.isQueuedOrRunning(item.url)
-            // «後から文字起こしする» は «現在の» 設定で投入する (録画完了の自動投入と
-            // 違い、そのときの setup を読む)。要約トグルがオンなら要約付き (.md) で走る。
-            // Pro の権利はここで見ない (録画完了のスナップショットと同じ理由 — 権利の
-            // 組み立て中・購入直後にテンプレートを失わないよう、判定は実行時の
-            // ゲートに一任する — cubic レビュー指摘)
+                || transcription.isCheckingSidecar(item.url)
+            // アイコンと tooltip («要約も生成する») の要約付き/なしは «現在の» 設定で
+            // 決まる。投入の中身は enqueueTranscription に集約した (録画完了パネルの
+            // ボタン — issue #671 — と同じ Job を作る)。権利の判定は実行時ゲートに一任
             let summaryTemplate: MeetingTemplate? =
                 setup.summaryEnabled && setup.summaryAvailable
                     ? setup.summaryTemplate : nil
-            // カスタム指示 (issue #472)。要約を生成する経路なので、録画完了時と
-            // 同じ条件 (summaryEnabled && summaryAvailable) で写像を運ぶ。権利の
-            // 判定は実行時ゲート (coordinator の pre-check) に一任する
-            let summaryInstructions: ComposerInstructions? =
-                setup.summaryEnabled && setup.summaryAvailable
-                    ? setup.composerInstructions : nil
             Button {
-                transcription.enqueue(TranscriptionCoordinator.Job(
-                    recordingURL: item.url,
-                    format: setup.transcriptFormat,
-                    summaryTemplate: summaryTemplate,
-                    summaryInstructions: summaryInstructions,
-                    localeID: setup.transcriptLocale,
-                    // 後から文字起こしする録画は録音長を持たないため nil (計測では長さ区分を送らない)。
-                    // SelfTest の Job 生成と同じ扱い。
-                    recordingDuration: nil))
+                // 後から文字起こしする録画は録音長を持たないため nil (計測では長さ区分を送らない)
+                enqueueTranscription(for: item.url, recordingDuration: nil)
             } label: {
                 Image(systemName: summaryTemplate != nil ? "waveform.badge.waveform" : "waveform")
                     .foregroundStyle(busy ? Color(nsColor: .disabledControlTextColor) : .secondary)
@@ -1168,6 +1163,119 @@ struct ContentView: View {
                   : summaryTemplate != nil
                   ? "この録画を文字起こしして要約も生成する (出力は .md)"
                   : "この録画を文字起こしする")
+        }
+    }
+
+    /// «後から文字起こしする» の Job を組み立てる (issue #147 / #671)。**«現在の» 設定**
+    /// (形式・言語・要約・カスタム指示) で Job を作る — «録画したときの設定» ではない点が
+    /// 録画完了の自動投入 (AppDelegate) と違う。要約トグルがオンなら要約付き (.md) で走る。
+    ///
+    /// 呼び出し元は 2 つで、違いは録音長だけ:
+    /// - «最近の録画» の行末のアクション (recentTranscriptAction) — 長さを知り得ないため nil
+    ///   (計測では長さ区分を送らない。SelfTest の Job 生成と同じ扱い)
+    /// - 録画完了直後のパネルのボタン (resultTranscriptionAction) — 自動投入と同じく
+    ///   録画の長さ
+    ///
+    /// Pro の権利はここで見ない (録画完了のスナップショットと同じ理由 — 権利の
+    /// 組み立て中・購入直後にテンプレートを失わないよう、判定は実行時のゲートに
+    /// 一任する — cubic レビュー指摘)
+    private func makeTranscriptionJob(
+        for url: URL, recordingDuration: TimeInterval?
+    ) -> TranscriptionCoordinator.Job {
+        // カスタム指示 (issue #472)。要約を生成する経路なので、録画完了時と同じ条件
+        // (summaryEnabled && summaryAvailable) で写像を運ぶ。«実質空» は写像側で nil に
+        // なる (RecordingSetup.composerInstructions)。権利の判定は実行時ゲート
+        // (coordinator の pre-check) に一任する
+        let withSummary = setup.summaryEnabled && setup.summaryAvailable
+        return TranscriptionCoordinator.Job(
+            recordingURL: url,
+            format: setup.transcriptFormat,
+            summaryTemplate: withSummary ? setup.summaryTemplate : nil,
+            summaryInstructions: withSummary ? setup.composerInstructions : nil,
+            localeID: setup.transcriptLocale,
+            recordingDuration: recordingDuration)
+    }
+
+    private func enqueueTranscription(for url: URL, recordingDuration: TimeInterval?) {
+        transcription.enqueue(makeTranscriptionJob(for: url, recordingDuration: recordingDuration))
+    }
+
+    /// 録画完了直後のパネル (resultView) に出す文字起こしへの導線 (issue #671)。
+    /// «どの状態で何を出すか» の判定は純関数 `RecordingResultTranscriptionAction.decide`
+    /// に任せている (規則はセルフテスト KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE=1 が縛る)。
+    /// ここは «今の状態» の読み取りと表示だけ:
+    ///
+    /// - サイドカー済みの判定は 2 つ。① «最近の録画» の走査 — 録画が終わった瞬間
+    ///   (`.onChange(of: recording.phase)`) とポップオーバーを開くたび
+    ///   (`.kildePopoverDidShow`) に `setup.reloadRecentRecordings()` が走り、各録画の
+    ///   `transcriptURL` が更新される。② このセッションで直近に完了したジョブ
+    ///   (`transcription.lastCompletion`) — 文字起こしの完了では «最近の録画» は
+    ///   再走査されないため、パネルを開いたままボタンから文字起こしを始めたときに
+    ///   «完了したらボタンが消える» をこちらで担保する
+    /// - 走査が済む前 (一覧が空の間) もボタンは出る。押した時点で既存サイドカーを
+    ///   確認してから投入するので、既に文字起こしが済んでいる録画を二重に走らせない
+    @ViewBuilder
+    private func resultTranscriptionAction(for url: URL) -> some View {
+        let withSummary = setup.summaryEnabled && setup.summaryAvailable
+        let hasTranscript =
+            setup.recentRecordings.first(where: { $0.url == url })?.transcriptURL != nil
+            || transcription.lastCompletion?.job.recordingURL == url
+            || knownTranscribedRecordings.contains(url)
+        switch RecordingResultTranscriptionAction.decide(
+            hasTranscript: hasTranscript,
+            queuedOrRunning: transcription.isQueuedOrRunning(url),
+            transcriptionAvailable: setup.transcriptionAvailable,
+            unsupportedReason: setup.transcriptionUnsupportedReason,
+            withSummary: withSummary)
+        {
+        case .hidden, .busy:
+            // 実行中・待機中の進捗と中止は transcriptionStatusView が出す
+            EmptyView()
+        case .start(let withSummary):
+            let checking = transcription.isCheckingSidecar(url)
+            Button {
+                startTranscriptionFromResultPanel(url)
+            } label: {
+                HStack(spacing: 4) {
+                    if checking {
+                        ProgressView()
+                            .controlSize(.mini)
+                    }
+                    Label(withSummary
+                          ? String(localized: "文字起こしして要約も作る")
+                          : String(localized: "文字起こしする"),
+                          systemImage: withSummary ? "waveform.badge.waveform" : "waveform")
+                }
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+            .disabled(checking)
+            .help(withSummary
+                  ? String(localized: "今の設定の言語で文字起こしして要約も作成します (出力は .md)")
+                  : String(localized: "今の設定 (形式・言語) で文字起こしします"))
+        case .unavailable(let reason):
+            // 理由文は RecordingSetup が言語ごとに組み立てたもの (そのまま出す)
+            Text(reason)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// 録画完了パネルの «文字起こしする» を押したときの投入 (issue #671)。
+    /// 既存サイドカーの確認と投入は `TranscriptionCoordinator.enqueueIfNoExistingSidecar`
+    /// に直列化して委ねる (旧保存先の bookmark 解決と、確認〜投入間の競合による `-2`
+    /// 重複サイドカー防止を含む)。既存があれば通知の «文字起こし» アクション
+    /// (RecordingNotifier — issue #392) と同じく、再実行せずそれを開く
+    private func startTranscriptionFromResultPanel(_ url: URL) {
+        // elapsed は .finished の時点で最後の progress 値のまま (次の start() まで
+        // リセットされない)。押下時点で Job に載せ、自動投入 (AppDelegate) と同じ値を
+        // 計測の区分に渡す
+        let job = makeTranscriptionJob(for: url, recordingDuration: recording.elapsed)
+        transcription.enqueueIfNoExistingSidecar(job) { sidecar in
+            knownTranscribedRecordings.insert(url)
+            setup.reloadRecentRecordings()
+            NSWorkspace.shared.open(sidecar)
         }
     }
 

@@ -106,6 +106,17 @@ final class TranscriptionCoordinator: ObservableObject {
     @Published private(set) var queue: [Job] = []
     @Published private(set) var lastFailure: Failure?
     @Published private(set) var lastCompletion: Completion?
+    /// 既存サイドカーの確認中 (`enqueueIfNoExistingSidecar`) の録画 URL。
+    /// 同一録画への多重確認を防ぎつつ、UI 側 (`isCheckingSidecar`) から確認中状態を表示する (issue #671)
+    @Published private var pendingSidecarChecks: Set<URL> = []
+    /// 実行中の既存サイドカー確認 Task (`cancelAll` でキャンセルするため保持)
+    private var pendingSidecarCheckTasks: [URL: (generation: Int, task: Task<Void, Never>)] = [:]
+    /// `cancelAll` の呼び出し世代。確認 Task が `await` から戻ったときに、その間に
+    /// 全件中止が走っていればジョブを投入しないようにする
+    private var cancelAllGeneration = 0
+    /// 完了の世代番号 (`finish` のたびに増える)。`enqueueIfNoExistingSidecar` が
+    /// 非同期の既存サイドカー探索中に別経路で完了が起きていないか検知するために使う
+    private var completionRevision = 0
 
     /// Pro 権利の提供元 (issue #169 / #170)。AppDelegate が起動時に
     /// ProCoordinator の現在値を返すクロージャを渡す — **Job のスナップショット
@@ -217,6 +228,72 @@ final class TranscriptionCoordinator: ObservableObject {
         return held.bookmark
     }
 
+    /// 既存サイドカーが無いときだけジョブを投入する (issue #671)。
+    /// 録画完了パネルの «文字起こしする» から呼ぶ。
+    ///
+    /// - bookmark は MainActor 上で `directoryBookmarkData` → `preheldBookmark` の順に
+    ///   先取りして解決する。App Store 版で録画中・録画後に保存先フォルダを変えた場合でも、
+    ///   `holdDestinationForRecording` が保持した bookmark で旧フォルダの既存サイドカーを
+    ///   検出できる
+    /// - サイドカー確認と投入を Coordinator 側で直列化する (`pendingSidecarChecks` で
+    ///   同 URL の確認中を排他し、探索中に別経路が投入・完了していた場合は再確認・拒否する)
+    ///   ことで、確認直後の完了と競合して `-2` の重複サイドカーを作る経路を断つ
+    func enqueueIfNoExistingSidecar(
+        _ job: Job,
+        onExistingSidecar: @escaping @MainActor (URL) -> Void
+    ) {
+        let url = job.recordingURL
+        guard !isQueuedOrRunning(url), !pendingSidecarChecks.contains(url) else { return }
+        let directory = url.deletingLastPathComponent()
+        let bookmark = job.directoryBookmark
+            ?? Self.directoryBookmarkData(forDirectory: directory)
+            ?? preheldBookmark(matching: directory)
+        var jobWithBookmark = job
+        jobWithBookmark.directoryBookmark = bookmark
+        let checkGeneration = cancelAllGeneration
+        pendingSidecarChecks.insert(url)
+        let checkTask = Task { @MainActor [weak self] in
+            defer {
+                if let self,
+                   self.pendingSidecarCheckTasks[url]?.generation == checkGeneration {
+                    self.pendingSidecarCheckTasks.removeValue(forKey: url)
+                    self.pendingSidecarChecks.remove(url)
+                }
+            }
+            while true {
+                guard let self,
+                      !Task.isCancelled,
+                      self.cancelAllGeneration == checkGeneration else { return }
+                let revisionBefore = self.completionRevision
+                let sidecar = await Task.detached(priority: .userInitiated) {
+                    Self.existingSidecar(for: url, directoryBookmark: bookmark)
+                }.value
+                guard !Task.isCancelled,
+                      self.cancelAllGeneration == checkGeneration else { return }
+                if let sidecar {
+                    onExistingSidecar(sidecar)
+                    return
+                }
+                guard !self.isQueuedOrRunning(url) else { return }
+                // 探索中に別のジョブが完了していたら、この録画のサイドカーが書かれた
+                // 可能性があるため、投入前にもう一度サイドカーを確認する
+                if self.completionRevision != revisionBefore {
+                    continue
+                }
+                self.enqueue(jobWithBookmark)
+                return
+            }
+        }
+        pendingSidecarCheckTasks[url] = (generation: checkGeneration, task: checkTask)
+    }
+
+    /// 録画の既存サイドカー確認が進行中か (`enqueueIfNoExistingSidecar` — issue #671)。
+    /// `isQueuedOrRunning` と分離して持つことで、確認中に結果パネルのボタンを
+    /// いきなり消さず無効化 + 進捗表示に保てる
+    func isCheckingSidecar(_ recordingURL: URL) -> Bool {
+        pendingSidecarChecks.contains(recordingURL)
+    }
+
     /// «後から文字起こしする» ボタン (issue #147) の無効化判定。
     /// 同じ録画のジョブが実行中か待機中なら true — enqueue が捨てるので、
     /// «押せるのに押しても何も起きない» ではなく «押せない» を見せる
@@ -260,6 +337,12 @@ final class TranscriptionCoordinator: ObservableObject {
     /// finish/fail は `running?.id == job.id` の guard で弾かれるため、hung の
     /// Task が後から戻ってきても状態を壊さない
     func cancelAll() {
+        cancelAllGeneration += 1
+        for entry in pendingSidecarCheckTasks.values {
+            entry.task.cancel()
+        }
+        pendingSidecarCheckTasks.removeAll()
+        pendingSidecarChecks.removeAll()
         queue.removeAll()
         let cancelledGeneration = runGeneration
         let hadRunningTask = task != nil
@@ -1063,6 +1146,7 @@ final class TranscriptionCoordinator: ObservableObject {
         lastFailure = nil
         let completion = Completion(
             job: job, sidecarURL: sidecarURL, summary: summary, summaryNote: summaryNote)
+        completionRevision += 1
         lastCompletion = completion
         // 通知 (issue #147) は **@Published 更新の後に** 呼ぶ — フック側が
         // coordinator の状態 (isQueuedOrRunning 等) を読んでも整合する順序にする

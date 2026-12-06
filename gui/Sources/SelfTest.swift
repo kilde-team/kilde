@@ -329,6 +329,14 @@ enum SelfTest {
         if env["KILDE_GUI_SELFTEST_TRANSCRIBE_RETRY"] == "1" {
             reportTranscriptionRetryRules()
         }
+        // KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE=1: 録画完了直後のパネルに出す文字起こし
+        // アクションの判定規則を確かめる (issue #671)。実録画・実文字起こしを伴わない
+        // (SelfTestResultTranscribe.swift)。«どの状態でボタン / 何も出さない / 非対応案内
+        // のどれを出すか» の優先順位を合成入力で縛る — 環境の対応可否は引数で渡すため、
+        // macOS 26 未満でも同じ結果になる
+        if env["KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE"] == "1" {
+            reportRecordingResultTranscriptionRules()
+        }
         // KILDE_GUI_SELFTEST_SUMMARY_NOTE=1: 要約の失敗を伝える note 経路 (issue #577)。
         // **実録画・実文字起こし・Apple Intelligence を伴わない** (TRANSCRIBE_RETRY と
         // 同じ規則検査。SelfTestSummaryNote.swift)。«要約が失敗しても文字起こしは
