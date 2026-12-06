@@ -16,19 +16,27 @@ kilde — Grabadora de pantalla
 ## Subtítulo (≤30)
 
 ```text
-Graba y transcribe reuniones
+Audio del sistema en reuniones
 ```
 
-(28 caracteres. Mantiene «graba» + «transcribe» en el subtítulo indexable;
-«audio del sistema» pasa a las palabras clave y la descripción.
-Anterior: «Audio del sistema + micrófono»)
+(30 caracteres. 0.63.0 (issue #677): vuelve al subtítulo indexable el
+diferenciador «audio del sistema», junto con el caso de uso principal
+«reuniones». «transcribe» vuelve a las palabras clave como «transcripción»
+(ya presente) y «transcribir». Nombre de la app sin cambios.
+Anterior: «Graba y transcribe reuniones»)
 
 ## Descripción
 
 ```text
 kilde graba la pantalla y el audio juntos: una herramienta de código abierto
 para macOS que captura, con un clic, el audio del sistema que la grabación
-de pantalla integrada no puede registrar.
+de pantalla integrada no puede registrar, y transcribe la grabación en este
+mismo Mac.
+
+Graba reuniones y conferencias online, llamadas, clases y entrevistas con el
+audio del sistema y tu micrófono en un solo archivo, y conviértelas en
+transcripciones y notas de reunión que puedes buscar (los resúmenes y el acta
+son funciones Pro).
 
 PARA REUNIONES
 Graba reuniones online mezclando las voces de los demás participantes
@@ -88,17 +96,23 @@ comandos `kilde`. Más información en https://github.com/kilde-team/kilde
 ## Palabras clave (≤100)
 
 ```text
-audio del sistema,micrófono,acta,notas,conferencia,dictado,voz,clase,subtítulos,transcripción
+micrófono,acta,notas,conferencia,dictado,voz,clase,subtítulos,transcripción,transcribir,llamada
 ```
 
-(93 caracteres / 96 bytes. Issue #605 (2026-11-19): se quitaron las palabras ya
-indexadas en otro campo — «grabadora de pantalla» (nombre), «transcribir» /
-«reunión» (subtítulo: «Graba y transcribe reuniones») — y se usó el espacio para
-«conferencia», «dictado», «voz», «clase» y «subtítulos» (formato de exportación).
-Revisión de #607: «transcripción» vuelve a la lista — es la forma nominal que los
-usuarios buscan y el subtítulo solo indexa el verbo «transcribe». «subtítulos» se
-queda en plural como excepción (es el término de búsqueda natural en español).
-El historial de #160 (0.43.0) queda en git.)
+(95 caracteres / 98 bytes. 0.63.0 (issue #677): se quitó «audio del sistema»
+(ya indexado por el subtítulo) y se usó el espacio para «transcribir» (la
+forma verbal que buscan los usuarios — el subtítulo ya no lleva «transcribe»)
+y «llamada» (grabación de llamadas, un caso de uso que la descripción ahora
+nombra). «transcripción» se queda como la forma nominal. Anterior (0.44.0):
+93 caracteres / 96 bytes.
+Registro de #605: se quitaron las palabras ya indexadas en otro campo —
+«grabadora de pantalla» (nombre), «transcribir» / «reunión» (subtítulo:
+«Graba y transcribe reuniones») — y se usó el espacio para «conferencia»,
+«dictado», «voz», «clase» y «subtítulos» (formato de exportación).
+Revisión de #607: «transcripción» vuelve a la lista — es la forma nominal que
+los usuarios buscan y el subtítulo solo indexa el verbo «transcribe».
+«subtítulos» se queda en plural como excepción (es el término de búsqueda
+natural en español). El historial de #160 (0.43.0) queda en git.)
 
 ## Novedades (0.6.0)
 
@@ -921,4 +935,17 @@ precisión ni el contenido de los resúmenes / respuestas.
 
 ```text
 Al terminar una transcripción, el panel muestra ahora un pequeño aviso con un ejemplo de lo que Pro puede añadir (resúmenes y preguntas y respuestas). Aparece solo si Pro no está comprado y el equipo admite resúmenes (los resúmenes y las preguntas y respuestas requieren macOS 26 o posterior y Apple Intelligence). La grabación y la transcripción son actualmente gratuitas.
+```
+
+## Novedades (0.63.0)
+
+Versión de mantenimiento solo de metadatos (issue #677 — revisión ASO). Sin
+cambios de código respecto a 0.62.0; la descripción, las palabras clave de
+búsqueda y el subtítulo de la página de producto se reajustaron (la app es
+idéntica a 0.62.0 y el pin del motor sigue en v0.28.0). Las Novedades siguen el
+precedente de 0.43.0 / 0.44.0: indicar con franqueza que la app no cambia. No
+prometas mejor visibilidad en las búsquedas.
+
+```text
+Esta es una versión de mantenimiento. No hay cambios en las funciones de grabación ni de transcripción. Se han revisado la descripción, las palabras clave de búsqueda y el subtítulo de la página de producto.
 ```

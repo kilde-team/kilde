@@ -17,17 +17,21 @@ kilde: Screen & Voice Recorder
 ## Subtitle (≤30)
 
 ```text
-Record & transcribe meetings
+System audio + meeting notes
 ```
 
-(28 chars. Keeps the differentiators "record" + "transcribe" in the
-indexed subtitle; "system audio" moved to keywords and the description.
-Previous: "System audio + mic, one file")
+(28 chars. 0.63.0 (issue #677): the differentiator "system audio" is back in the
+indexed subtitle, joined by the main use case "meeting" and its output "notes"
+(transcripts and minutes — the description names both). "transcribe" moved back
+to the keywords as the noun "transcription". App name unchanged. Previous:
+"Record & transcribe meetings")
 
 ## Description
 
 ```text
-kilde records your screen and audio together — an open-source screen and audio recorder for macOS. It captures the system audio that the built-in screen recording can't, in one click.
+kilde records your screen and audio together — an open-source screen and audio recorder for macOS. It captures the system audio that the built-in screen recording can't, in one click, then transcribes the recording right on your Mac.
+
+Record online meetings, calls, interviews and lectures with the system audio and your microphone in a single file, then turn them into searchable transcripts and meeting notes (summaries and minutes are Pro features).
 
 FOR MEETINGS
 Record online meetings with the other participants' voices (system audio) and your own voice (microphone) mixed into a single file. Keep the sources as separate tracks and the transcript labels each speaker (you / the other side). Meeting windows can even be detected and recorded automatically (off by default).
@@ -64,19 +68,25 @@ Learn more at https://github.com/kilde-team/kilde
 ## Keywords (≤100)
 
 ```text
-system audio,speech to text,microphone,capture,window,summary,transcript,dictation,lecture,srt
+speech to text,microphone,capture,window,minutes,transcription,dictation,call,lecture,srt,interview
 ```
 
-(94 chars. Issue #605 (2026-11-19): per Apple's keyword guidance, dropped words
-already indexed elsewhere — "transcription" (the noun "transcript" stays in the
-field and the verb "transcribe" is indexed by the subtitle, so the variant adds
-nothing), "screen" (name) and the redundant phrase "screen capture" /
-"window capture" (single "capture" and "window" combine with the name's
-"screen") — and used the freed space for "transcript", "dictation", "lecture"
-(singular, per the no-plurals guidance) and "srt" (export format). Review fix
-(issue #607): "summary" was swapped back in for the pre-existing "minutes" —
-the summary is a Pro feature term and the subtitle indexes neither form.
-"system audio" and "speech to text" stay; spaces inside a phrase are allowed.)
+(99 chars / 99 bytes. 0.63.0 (issue #677) change: dropped "system audio" (now
+indexed by the subtitle). The subtitle no longer carries "transcribe", so the
+noun "transcription" — the form users search — replaces the near-duplicate
+"transcript"; "summary" was swapped for "minutes" (the product's own term for
+the meeting summary, and a stronger search phrase next to "meeting"); the
+freed space went to "call" (call recording) and "interview" (recording use
+cases the description now names). Previous (0.44.0): 94 chars.
+0.44.0 record: per Apple's keyword guidance, dropped words already indexed
+elsewhere — "transcription" (the noun "transcript" stayed in the field and the
+verb "transcribe" was indexed by the subtitle), "screen" (name) and the
+redundant phrases "screen capture" / "window capture" (single "capture" and
+"window" combine with the name's "screen") — and used the freed space for
+"transcript", "dictation", "lecture" (singular, per the no-plurals guidance)
+and "srt" (export format). Review fix (issue #607): "summary" was swapped in
+for the pre-existing "minutes". "speech to text" stays; spaces inside a phrase
+are allowed.)
 
 ## What's New (0.6.0)
 
@@ -905,4 +915,16 @@ App Store build while Pro is not purchased (the direct-distribution build never 
 
 ```text
 After a transcription finishes, the panel now shows a small notice with an example of what Pro can add (summaries and Q&A). It appears only when Pro is not purchased and summaries are supported (summaries and Q&A require macOS 26 or later and Apple Intelligence). Recording and transcription are currently free.
+```
+
+## What's New (0.63.0)
+
+A metadata-only maintenance release (issue #677 — ASO review). No code change
+from 0.62.0; the description, search keywords and subtitle on the product page
+were reworked (the app itself is identical to 0.62.0, and the engine pin stays
+at v0.28.0). What's New follows the 0.43.0 / 0.44.0 precedent: state plainly
+that the app itself is unchanged. Do not promise better search visibility.
+
+```text
+This is a maintenance release. There are no changes to the recording or transcription features. The description, search keywords and subtitle on the product page have been updated.
 ```
