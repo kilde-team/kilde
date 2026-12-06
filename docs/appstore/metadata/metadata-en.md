@@ -29,9 +29,9 @@ to the keywords as the noun "transcription". App name unchanged. Previous:
 ## Description
 
 ```text
-kilde records your screen and audio together — an open-source screen and audio recorder for macOS. It captures the system audio that the built-in screen recording can't, in one click, then transcribes the recording right on your Mac.
+kilde records your screen and audio together — an open-source screen and audio recorder for macOS. It captures the system audio that the built-in screen recording can't, in one click, and can transcribe the recording right on your Mac when you turn transcription on in Settings (transcription requires macOS 26 or later and the speech data for the language).
 
-Record online meetings, calls, interviews and lectures with the system audio and your microphone in a single file, then turn them into searchable transcripts and meeting notes (summaries and minutes are Pro features).
+Record online meetings, calls, interviews and lectures with the system audio and your microphone in a single file, then turn them into searchable transcripts, plus meeting notes (summaries and minutes are Pro features).
 
 FOR MEETINGS
 Record online meetings with the other participants' voices (system audio) and your own voice (microphone) mixed into a single file. Keep the sources as separate tracks and the transcript labels each speaker (you / the other side). Meeting windows can even be detected and recorded automatically (off by default).

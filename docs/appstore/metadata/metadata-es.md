@@ -30,12 +30,14 @@ Anterior: «Graba y transcribe reuniones»)
 ```text
 kilde graba la pantalla y el audio juntos: una herramienta de código abierto
 para macOS que captura, con un clic, el audio del sistema que la grabación
-de pantalla integrada no puede registrar, y transcribe ese audio en este mismo Mac.
+de pantalla integrada no puede registrar, y puede transcribir ese audio en este mismo
+Mac si activas la transcripción en los ajustes (la transcripción requiere macOS 26 o
+posterior y los datos de voz del idioma).
 
 Graba reuniones y conferencias online, llamadas, clases y entrevistas con el
 audio del sistema y tu micrófono en un solo archivo, y conviértelas en
-transcripciones y notas de reunión en las que puedes buscar (los resúmenes y el acta
-son funciones Pro).
+transcripciones en las que puedes buscar, además de notas de reunión (los resúmenes y el
+acta son funciones Pro).
 
 PARA REUNIONES
 Graba reuniones online mezclando las voces de los demás participantes
