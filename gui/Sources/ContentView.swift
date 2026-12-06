@@ -28,6 +28,10 @@ struct ContentView: View {
     /// ポップオーバー内にインラインで出す (NSPopover はシートを表示できない
     /// ため。チップと同じ «パネル内に導線を置く» 構成)
     @State private var showsProPurchase = false
+    /// 録画完了パネルから押下したときに既存サイドカーを検出した録画 URL (issue #671)。
+    /// `recentRecordings` の再走査完了を待たずに即座に `hasTranscript` を true にし、
+    /// 既存サイドカーを開いた後にボタンが残り続けないようにする
+    @State private var knownTranscribedRecordings: Set<URL> = []
 
     private enum Mode: Hashable {
         case display, window, audioOnly
@@ -1138,6 +1142,7 @@ struct ContentView: View {
             .help("文字起こしを開く: \(transcript.lastPathComponent)")
         } else {
             let busy = transcription.isQueuedOrRunning(item.url)
+                || transcription.isCheckingSidecar(item.url)
             // アイコンと tooltip («要約も生成する») の要約付き/なしは «現在の» 設定で
             // 決まる。投入の中身は enqueueTranscription に集約した (録画完了パネルの
             // ボタン — issue #671 — と同じ Job を作る)。権利の判定は実行時ゲートに一任
@@ -1215,6 +1220,7 @@ struct ContentView: View {
         let hasTranscript =
             setup.recentRecordings.first(where: { $0.url == url })?.transcriptURL != nil
             || transcription.lastCompletion?.job.recordingURL == url
+            || knownTranscribedRecordings.contains(url)
         switch RecordingResultTranscriptionAction.decide(
             hasTranscript: hasTranscript,
             queuedOrRunning: transcription.isQueuedOrRunning(url),
@@ -1226,16 +1232,24 @@ struct ContentView: View {
             // 実行中・待機中の進捗と中止は transcriptionStatusView が出す
             EmptyView()
         case .start(let withSummary):
+            let checking = transcription.isCheckingSidecar(url)
             Button {
                 startTranscriptionFromResultPanel(url)
             } label: {
-                Label(withSummary
-                      ? String(localized: "文字起こしして要約も作る")
-                      : String(localized: "文字起こしする"),
-                      systemImage: withSummary ? "waveform.badge.waveform" : "waveform")
+                HStack(spacing: 4) {
+                    if checking {
+                        ProgressView()
+                            .controlSize(.mini)
+                    }
+                    Label(withSummary
+                          ? String(localized: "文字起こしして要約も作る")
+                          : String(localized: "文字起こしする"),
+                          systemImage: withSummary ? "waveform.badge.waveform" : "waveform")
+                }
             }
             .buttonStyle(.bordered)
             .controlSize(.small)
+            .disabled(checking)
             .help(withSummary
                   ? String(localized: "今の設定の言語で文字起こしして要約も作成します (出力は .md)")
                   : String(localized: "今の設定 (形式・言語) で文字起こしします"))
@@ -1259,6 +1273,8 @@ struct ContentView: View {
         // 計測の区分に渡す
         let job = makeTranscriptionJob(for: url, recordingDuration: recording.elapsed)
         transcription.enqueueIfNoExistingSidecar(job) { sidecar in
+            knownTranscribedRecordings.insert(url)
+            setup.reloadRecentRecordings()
             NSWorkspace.shared.open(sidecar)
         }
     }

@@ -107,8 +107,13 @@ final class TranscriptionCoordinator: ObservableObject {
     @Published private(set) var lastFailure: Failure?
     @Published private(set) var lastCompletion: Completion?
     /// 既存サイドカーの確認中 (`enqueueIfNoExistingSidecar`) の録画 URL。
-    /// `isQueuedOrRunning` に含めることで、非同期確認中の連打や二重投入を防ぐ (issue #671)
+    /// 同一録画への多重確認を防ぎつつ、UI 側 (`isCheckingSidecar`) から確認中状態を表示する (issue #671)
     @Published private var pendingSidecarChecks: Set<URL> = []
+    /// 実行中の既存サイドカー確認 Task (`cancelAll` でキャンセルするため保持)
+    private var pendingSidecarCheckTasks: [URL: (generation: Int, task: Task<Void, Never>)] = [:]
+    /// `cancelAll` の呼び出し世代。確認 Task が `await` から戻ったときに、その間に
+    /// 全件中止が走っていればジョブを投入しないようにする
+    private var cancelAllGeneration = 0
     /// 完了の世代番号 (`finish` のたびに増える)。`enqueueIfNoExistingSidecar` が
     /// 非同期の既存サイドカー探索中に別経路で完了が起きていないか検知するために使う
     private var completionRevision = 0
@@ -238,29 +243,38 @@ final class TranscriptionCoordinator: ObservableObject {
         onExistingSidecar: @escaping @MainActor (URL) -> Void
     ) {
         let url = job.recordingURL
-        guard !isQueuedOrRunning(url) else { return }
+        guard !isQueuedOrRunning(url), !pendingSidecarChecks.contains(url) else { return }
         let directory = url.deletingLastPathComponent()
         let bookmark = job.directoryBookmark
             ?? Self.directoryBookmarkData(forDirectory: directory)
             ?? preheldBookmark(matching: directory)
         var jobWithBookmark = job
         jobWithBookmark.directoryBookmark = bookmark
+        let checkGeneration = cancelAllGeneration
         pendingSidecarChecks.insert(url)
-        Task { @MainActor [weak self] in
-            defer { self?.pendingSidecarChecks.remove(url) }
+        let checkTask = Task { @MainActor [weak self] in
+            defer {
+                if let self,
+                   self.pendingSidecarCheckTasks[url]?.generation == checkGeneration {
+                    self.pendingSidecarCheckTasks.removeValue(forKey: url)
+                    self.pendingSidecarChecks.remove(url)
+                }
+            }
             while true {
-                guard let self else { return }
+                guard let self,
+                      !Task.isCancelled,
+                      self.cancelAllGeneration == checkGeneration else { return }
                 let revisionBefore = self.completionRevision
                 let sidecar = await Task.detached(priority: .userInitiated) {
                     Self.existingSidecar(for: url, directoryBookmark: bookmark)
                 }.value
+                guard !Task.isCancelled,
+                      self.cancelAllGeneration == checkGeneration else { return }
                 if let sidecar {
                     onExistingSidecar(sidecar)
                     return
                 }
-                // pendingSidecarChecks には自分自身が入っているため running / queue を直接確認する
-                guard self.running?.recordingURL != url,
-                      !self.queue.contains(where: { $0.recordingURL == url }) else { return }
+                guard !self.isQueuedOrRunning(url) else { return }
                 // 探索中に別のジョブが完了していたら、この録画のサイドカーが書かれた
                 // 可能性があるため、投入前にもう一度サイドカーを確認する
                 if self.completionRevision != revisionBefore {
@@ -270,15 +284,22 @@ final class TranscriptionCoordinator: ObservableObject {
                 return
             }
         }
+        pendingSidecarCheckTasks[url] = (generation: checkGeneration, task: checkTask)
+    }
+
+    /// 録画の既存サイドカー確認が進行中か (`enqueueIfNoExistingSidecar` — issue #671)。
+    /// `isQueuedOrRunning` と分離して持つことで、確認中に結果パネルのボタンを
+    /// いきなり消さず無効化 + 進捗表示に保てる
+    func isCheckingSidecar(_ recordingURL: URL) -> Bool {
+        pendingSidecarChecks.contains(recordingURL)
     }
 
     /// «後から文字起こしする» ボタン (issue #147) の無効化判定。
-    /// 同じ録画のジョブが実行中・待機中・既存サイドカー確認中なら true —
+    /// 同じ録画のジョブが実行中か待機中なら true — enqueue が捨てるので、
     /// «押せるのに押しても何も起きない» ではなく «押せない» を見せる
     func isQueuedOrRunning(_ recordingURL: URL) -> Bool {
         running?.recordingURL == recordingURL
             || queue.contains { $0.recordingURL == recordingURL }
-            || pendingSidecarChecks.contains(recordingURL)
     }
 
     /// «同じファイルが実行中・待機中か» を **canonical path で** 判定する (issue #523)。
@@ -316,6 +337,12 @@ final class TranscriptionCoordinator: ObservableObject {
     /// finish/fail は `running?.id == job.id` の guard で弾かれるため、hung の
     /// Task が後から戻ってきても状態を壊さない
     func cancelAll() {
+        cancelAllGeneration += 1
+        for entry in pendingSidecarCheckTasks.values {
+            entry.task.cancel()
+        }
+        pendingSidecarCheckTasks.removeAll()
+        pendingSidecarChecks.removeAll()
         queue.removeAll()
         let cancelledGeneration = runGeneration
         let hadRunningTask = task != nil
