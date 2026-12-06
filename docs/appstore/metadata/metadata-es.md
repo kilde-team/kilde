@@ -888,3 +888,19 @@ para el usuario, así que el texto de la tienda se limita a «solo se renueva la
 ```text
 Esta actualización solo renueva la página del producto. La grabación, la transcripción y el resto de funciones de la app no cambian.
 ```
+
+## Novedades (0.61.0)
+
+Refuerzo del camino desde una grabación terminada hasta la transcripción (issue #671). El
+panel que se muestra justo después de terminar una grabación (debajo de «Guardado») incorpora
+ahora un **botón para iniciar la transcripción**: ya no hace falta encontrar el icono del
+final de la fila de «Grabaciones recientes» (su significado solo aparece en el tooltip). La
+grabación y el guardado se comportan como antes, igual que la transcripción automática que se
+ejecuta al activar «Transcribir tras la grabación» (el pin del motor sigue en v0.28.0).
+Escribe solo lo que hace la implementación (la política de copy habitual). No menciones
+iniciar con un resumen —solo afecta a quien activó «Resumir la transcripción tras la
+grabación»— y no afirmes la precisión de la transcripción.
+
+```text
+Esta actualización añade un botón para iniciar la transcripción al panel que se muestra al terminar una grabación. Después de grabar, puedes iniciar la transcripción directamente desde el panel.
+```

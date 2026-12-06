@@ -356,6 +356,21 @@ KILDE_GUI_SELFTEST_TRANSCRIBE_RETRY=1 "$APP/Contents/MacOS/KildeGUI"
 (`log show --predicate 'category == "transcription"'`) と計測イベント
 (`transcription_retry`) によります。
 
+`KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE=1` は録画・文字起こしともに実行せず、**録画が
+終わった直後のパネルに出す文字起こしボタンの判定規則** (`RecordingResultTranscriptionAction`
+ — どの状態で «文字起こしする» / 何も出さない / 非対応の案内を出すか。issue #671) を
+合成入力で確かめて終わります。環境の対応可否は引数で渡すため、macOS 26 未満でも同じ
+結果になります:
+
+```sh
+KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE=1 "$APP/Contents/MacOS/KildeGUI"
+# → selftest: result-transcribe[ok] 環境非対応はサイドカー済みより優先する → unavailable(...)
+#   selftest: result-transcribe failures=0 (exit 0)
+```
+
+**このセルフテストで「通った」にできないもの**: パネルでの見た目 (ボタンの位置・幅) と、
+ボタンを押したときの投入 (実録画が要るため実機確認)。
+
 録画セルフテストに `KILDE_GUI_SELFTEST_RECORD_TRANSCRIBE=1` を付けると、**実録画の
 完了から «AppDelegate が文字起こしを自動で積む» 配線、文字起こし、サイドカー書き出し
 までを 1 回で確かめて終わります** (TRANSCRIBE 単体では確かめられない «録画完了 →

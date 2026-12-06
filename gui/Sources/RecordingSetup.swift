@@ -334,8 +334,17 @@ final class RecordingSetup: ObservableObject {
         if #available(macOS 26, *) {
             return String(localized: "この環境では文字起こしを利用できません (macOS 26 以降で、対応言語の音声データが必要です)")
         }
-        return String(localized: "文字起こしは macOS 26 以降で利用できます")
+        return Self.legacyTranscriptionUnsupportedReason
     }
+
+    /// macOS 26 未満での非対応案内の固定文。`transcriptionUnsupportedReason` のほか、
+    /// 録画完了パネルの文字起こしアクションの判定
+    /// (RecordingResultTranscriptionAction.decide — issue #671) が理由を渡されなかった
+    /// ときの既定文として使う。**文言の正本を 1 か所にするため**に定数にした
+    /// (同じリテラルを 2 か所に書くと、片方だけ直ったときに案内が食い違う)。
+    /// nonisolated: 呼び出し側が純関数 (MainActor に隔離しない) のため
+    nonisolated static let legacyTranscriptionUnsupportedReason = String(
+        localized: "文字起こしは macOS 26 以降で利用できます")
 
     /// config の locale を UI の選択値へ正規化する。空・空白のみは「自動」(nil) と同じ扱いにする —
     /// 手で編集した config.json に空文字が入っていても Picker が壊れないようにするため
