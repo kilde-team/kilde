@@ -337,6 +337,13 @@ enum SelfTest {
         if env["KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE"] == "1" {
             reportRecordingResultTranscriptionRules()
         }
+        // KILDE_GUI_SELFTEST_PRO_PREVIEW=1: 文字起こし完了画面の Pro 価値プレビュー行を
+        // 出す条件 (ProValuePreview.shouldShow — issue #174) を確かめる。4 入力の真理値を
+        // 全列挙して突き合わせる (SelfTestProPreview.swift)。実録画・実文字起こしを
+        // 伴わないため録画のスロット (権限・スピーカー) を占有しない
+        if env["KILDE_GUI_SELFTEST_PRO_PREVIEW"] == "1" {
+            reportProValuePreviewRules()
+        }
         // KILDE_GUI_SELFTEST_SUMMARY_NOTE=1: 要約の失敗を伝える note 経路 (issue #577)。
         // **実録画・実文字起こし・Apple Intelligence を伴わない** (TRANSCRIBE_RETRY と
         // 同じ規則検査。SelfTestSummaryNote.swift)。«要約が失敗しても文字起こしは

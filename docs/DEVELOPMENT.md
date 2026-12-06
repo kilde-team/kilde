@@ -371,6 +371,22 @@ KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE=1 "$APP/Contents/MacOS/KildeGUI"
 **このセルフテストで「通った」にできないもの**: パネルでの見た目 (ボタンの位置・幅) と、
 ボタンを押したときの投入 (実録画が要るため実機確認)。
 
+`KILDE_GUI_SELFTEST_PRO_PREVIEW=1` は録画・文字起こしともに実行せず、**文字起こしが
+終わった直後のパネルに出す Pro 価値プレビュー行を出す条件**
+(`ProValuePreview.shouldShow` — 購入済み / 要約が動く環境 / 完了あり / 実行中の 4 入力。
+issue #674 / エピック #174) の 16 通りすべてを合成入力で確かめ、サンプル文言が空でないことを
+確かめて終わります:
+
+```sh
+KILDE_GUI_SELFTEST_PRO_PREVIEW=1 "$APP/Contents/MacOS/KildeGUI"
+# → selftest: pro-preview[ok] isUnlocked=false summaryAvailable=true hasCompletion=true isBusy=false
+#   selftest: pro-preview failures=0 (exit 0)
+```
+
+**このセルフテストで「通った」にできないもの**: 行の見た目 («例を見る» の開閉と
+«Pro について» から購入導線を開く位置)。直接配布版は常にロック解除済みで行自体が
+出ないため、表示は MAS ビルドの実機で確認します。
+
 録画セルフテストに `KILDE_GUI_SELFTEST_RECORD_TRANSCRIBE=1` を付けると、**実録画の
 完了から «AppDelegate が文字起こしを自動で積む» 配線、文字起こし、サイドカー書き出し
 までを 1 回で確かめて終わります** (TRANSCRIBE 単体では確かめられない «録画完了 →

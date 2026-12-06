@@ -939,7 +939,9 @@ extension Notification.Name {
     /// ポップオーバーを開いた直後に発火 (ContentView の再読込トリガ)
     static let kildePopoverDidShow = Notification.Name("kildePopoverDidShow")
 
-    /// セルフテストの PANEL モードから Pro 購入導線を開くために使う (審査用
-    /// スクリーンショットの撮影 — issue #170)。通常操作では使わない
+    /// Pro 購入導線をロック行の見える位置まで開く。発火元は 2 つ: セルフテストの
+    /// PANEL モード (審査用スクリーンショットの撮影 — issue #170) と、文字起こし
+    /// 完了画面の Pro 価値プレビュー行の «Pro について» (issue #674 / エピック #174。受信側は
+    /// ContentView — proxy が見える位置で scrollTo するため通知で渡す)
     static let kildeProPurchaseReveal = Notification.Name("kildeProPurchaseReveal")
 }
