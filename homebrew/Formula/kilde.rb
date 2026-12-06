@@ -1,10 +1,10 @@
 class Kilde < Formula
   desc "Command-line screen and audio recorder for macOS"
   homepage "https://github.com/kilde-team/kilde"
-  url "https://github.com/kilde-team/kilde/releases/download/v0.62.0/kilde-0.62.0-macos.zip"
+  url "https://github.com/kilde-team/kilde/releases/download/v0.63.0/kilde-0.63.0-macos.zip"
   # DMG や zip 名からハッシュを推測して書かないこと (#369 の事故注意)。
-  # v0.62.0 の実配布物のハッシュ (Release からダウンロードした zip で計算)。
-  sha256 "263ee1b75140956ac2815f1c3fb37f9a2d6d809fce4a62a163c6509cb9032a29"
+  # v0.63.0 の実配布物のハッシュ (Release からダウンロードした zip で計算)。
+  sha256 "1173987f272e212977fe453f6c4ae5ba5502aa8ee560427e0e1404eccace2b58"
   # CLI バイナリは kilde-team/kilde-cli-swift (private) で開発されたプロプライエタリ
   # のため MIT ではない (README の License 節 — takezou621/kilde#377 で実態に合わせた)。
   # Homebrew の license 構文でプロプライエタリを表す値は :cannot_represent
