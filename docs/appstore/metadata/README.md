@@ -132,7 +132,8 @@ for f in fs:
   # ヒットが 1 つでもあれば終了コード 1 で失敗する (何も出なければ OK)。
   # 新着情報 (What's New) のブロック内の «App Store» だけは除外する — Apple のストア名
   # そのもので、0.8.2 / 0.23.0 / 0.45.0 の審査通過版と MAS 未提出の 0.25.0 の下書きが「App Store の製品ページ」
-  # 「App Store 版」という形で含む (検索取り込みではない)。名前・サブタイトル・説明・
+  # 「App Store 版」という形で含む (検索取り込みではない)。直後に «Connect» が続く
+  # «App Store Connect» は除外しない (ストア名単独ではない)。名前・サブタイトル・説明・
   # キーワードと、新着情報内のほかの語は従来どおり検出する。
   cd "$(git rev-parse --show-toplevel)/docs/appstore/metadata"
   python3 -c 'import re,glob,sys
@@ -145,7 +146,7 @@ whatsnew=re.compile(r"^\s*(?:what.?s.new|新着情報|새로운 기능|新功能
 sections=[(f,h,body) for f in fs for h,body in re.findall(r"(?ms)^## (.*?)\n(.*?)(?=^## |\Z)",open(f).read())]
 blocks=[(f,h,b) for f,h,body in sections for b in re.findall(r"```text\n(.*?)\n```",body,re.S)]
 assert len(blocks)==sum(len(re.findall(r"```text\n.*?\n```",open(f).read(),re.S)) for f in fs), "a code block fell outside the sections — fix the section regex"
-hits=[(f,m.group()) for f,h,b in blocks for m in pat.finditer(b) if not (whatsnew.search(h) and m.group().lower()=="app store" and not re.match(r"\s+connect\b",b[m.end():],re.I))]
+hits=[(f,m.group()) for f,h,b in blocks for m in pat.finditer(b) if not (whatsnew.search(h) and m.group().lower()=="app store" and not re.match(r"\s+connect(?![A-Za-z0-9_])",b[m.end():],re.I))]
 print(hits or "no trademark hits")
 sys.exit(1 if hits else 0)'
   ```

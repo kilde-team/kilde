@@ -31,7 +31,7 @@ Anterior: «Graba y transcribe reuniones»)
 kilde graba la pantalla y el audio juntos: una herramienta de código abierto
 para macOS que captura, con un clic, el audio del sistema que la grabación
 de pantalla integrada no puede registrar, y puede transcribir ese audio en este mismo
-Mac si activas la transcripción en los ajustes (la transcripción requiere macOS 26 o
+Mac si activas la transcripción (la transcripción requiere macOS 26 o
 posterior y los datos de voz del idioma).
 
 Graba reuniones y conferencias online, llamadas, clases y entrevistas con el
