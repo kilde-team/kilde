@@ -78,6 +78,8 @@ struct ProValuePreviewRow: View {
                     }
                 }
                 .buttonStyle(.link)
+                // 展開中もラベルは同じ «例を見る» のため、開閉状態を補助技術に公開する
+                .accessibilityAddTraits(showsExample ? .isSelected : [])
                 .font(.caption)
             }
             if showsExample {

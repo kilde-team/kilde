@@ -897,11 +897,12 @@ muted line** ("Pro can also create summaries and answer questions" + "See an exa
 below the completion row. "See an example" expands a static **sample of the output** (labelled
 as not being this recording's content), and "About Pro" opens the existing purchase sheet.
 Recording and transcription stay free; prices and the purchase flow are unchanged (the engine
-pin stays at v0.28.0).
+pin stays at v0.28.0). Summaries and Q&A require macOS 26 or later and Apple Intelligence,
+and the preview appears only while Pro is not purchased and summaries are supported.
 Write only what the implementation does (the standing copy policy). Do not claim the accuracy
 or the content of summaries / answers. Do not mention that the preview only appears in the
 App Store build while Pro is not purchased (the direct-distribution build never shows it).
 
 ```text
-After a transcription finishes, the panel now shows a small notice with an example of what Pro can add (summaries and Q&A). Recording and transcription remain free.
+After a transcription finishes, the panel now shows a small notice with an example of what Pro can add (summaries and Q&A). It appears only when Pro is not purchased and summaries are supported (summaries and Q&A require macOS 26 or later and Apple Intelligence). Recording and transcription are currently free.
 ```

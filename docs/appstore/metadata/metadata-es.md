@@ -912,11 +912,13 @@ Vista previa del valor de Pro en la pantalla de transcripción completada (issue
 **una única línea discreta** («Con Pro también puedes crear resúmenes y responder preguntas» +
 «Ver un ejemplo») justo debajo de la fila de finalización. «Ver un ejemplo» despliega una
 **muestra estática del resultado** (marcada como no perteneciente a esta grabación) y
-«Acerca de Pro» abre la hoja de compra existente. La grabación y la transcripción siguen siendo
-gratuitas; los precios y el flujo de compra no cambian (el pin del motor sigue en v0.28.0).
+«Acerca de Pro» abre la hoja de compra existente. La grabación y la transcripción son
+actualmente gratuitas; los precios y el flujo de compra no cambian (el pin del motor sigue en
+v0.28.0). Los resúmenes y las preguntas y respuestas requieren macOS 26 o posterior y Apple
+Intelligence, y la vista previa aparece solo si Pro no está comprado y el equipo admite resúmenes.
 Escribe solo lo que hace la implementación (la política de copy habitual). No afirmes la
 precisión ni el contenido de los resúmenes / respuestas.
 
 ```text
-Al terminar una transcripción, el panel muestra ahora un pequeño aviso con un ejemplo de lo que Pro puede añadir (resúmenes y preguntas y respuestas). La grabación y la transcripción siguen siendo gratuitas.
+Al terminar una transcripción, el panel muestra ahora un pequeño aviso con un ejemplo de lo que Pro puede añadir (resúmenes y preguntas y respuestas). Aparece solo si Pro no está comprado y el equipo admite resúmenes (los resúmenes y las preguntas y respuestas requieren macOS 26 o posterior y Apple Intelligence). La grabación y la transcripción son actualmente gratuitas.
 ```

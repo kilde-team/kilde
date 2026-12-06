@@ -918,7 +918,8 @@ struct ContentView: View {
                         // のとき。録画中は sessionView 側にもこの完了表示が出る («文字起こし中に
                         // 次の録画») が、その画面にはフォーム (ロック行と kildeProPurchaseReveal
                         // の受信側) が無いため、通知経路は届かない
-                        let lockRowOnScreen = setup.transcribeEnabled && !recording.isActive
+                        let lockRowOnScreen = setup.transcribeEnabled && setup.transcriptionAvailable
+                                        && !recording.isActive
                         ProValuePreviewRow(onOpenPurchase: {
                             if lockRowOnScreen {
                                 // ロック行があるときは PANEL_PRO のセルフテストと同じ経路に

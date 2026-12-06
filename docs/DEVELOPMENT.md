@@ -374,7 +374,7 @@ KILDE_GUI_SELFTEST_RESULT_TRANSCRIBE=1 "$APP/Contents/MacOS/KildeGUI"
 `KILDE_GUI_SELFTEST_PRO_PREVIEW=1` は録画・文字起こしともに実行せず、**文字起こしが
 終わった直後のパネルに出す Pro 価値プレビュー行を出す条件**
 (`ProValuePreview.shouldShow` — 購入済み / 要約が動く環境 / 完了あり / 実行中の 4 入力。
-issue #174) の 16 通りすべてを合成入力で確かめ、サンプル文言が空でないことを
+issue #674 / エピック #174) の 16 通りすべてを合成入力で確かめ、サンプル文言が空でないことを
 確かめて終わります:
 
 ```sh

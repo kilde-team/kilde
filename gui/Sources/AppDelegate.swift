@@ -941,7 +941,7 @@ extension Notification.Name {
 
     /// Pro 購入導線をロック行の見える位置まで開く。発火元は 2 つ: セルフテストの
     /// PANEL モード (審査用スクリーンショットの撮影 — issue #170) と、文字起こし
-    /// 完了画面の Pro 価値プレビュー行の «Pro について» (issue #174。受信側は
+    /// 完了画面の Pro 価値プレビュー行の «Pro について» (issue #674 / エピック #174。受信側は
     /// ContentView — proxy が見える位置で scrollTo するため通知で渡す)
     static let kildeProPurchaseReveal = Notification.Name("kildeProPurchaseReveal")
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// 文字起こし完了画面の Pro 価値プレビュー行 (ProValuePreview — issue #174) の
+/// 文字起こし完了画面の Pro 価値プレビュー行 (ProValuePreview — issue #674 / エピック #174) の
 /// 判定規則のセルフテスト (KILDE_GUI_SELFTEST_PRO_PREVIEW=1)。
 ///
 ///     KILDE_GUI_SELFTEST_PRO_PREVIEW=1 KildeGUI.app/Contents/MacOS/KildeGUI
