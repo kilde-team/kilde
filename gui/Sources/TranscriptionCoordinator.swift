@@ -106,6 +106,12 @@ final class TranscriptionCoordinator: ObservableObject {
     @Published private(set) var queue: [Job] = []
     @Published private(set) var lastFailure: Failure?
     @Published private(set) var lastCompletion: Completion?
+    /// 既存サイドカーの確認中 (`enqueueIfNoExistingSidecar`) の録画 URL。
+    /// `isQueuedOrRunning` に含めることで、非同期確認中の連打や二重投入を防ぐ (issue #671)
+    @Published private var pendingSidecarChecks: Set<URL> = []
+    /// 完了の世代番号 (`finish` のたびに増える)。`enqueueIfNoExistingSidecar` が
+    /// 非同期の既存サイドカー探索中に別経路で完了が起きていないか検知するために使う
+    private var completionRevision = 0
 
     /// Pro 権利の提供元 (issue #169 / #170)。AppDelegate が起動時に
     /// ProCoordinator の現在値を返すクロージャを渡す — **Job のスナップショット
@@ -217,12 +223,62 @@ final class TranscriptionCoordinator: ObservableObject {
         return held.bookmark
     }
 
+    /// 既存サイドカーが無いときだけジョブを投入する (issue #671)。
+    /// 録画完了パネルの «文字起こしする» から呼ぶ。
+    ///
+    /// - bookmark は MainActor 上で `directoryBookmarkData` → `preheldBookmark` の順に
+    ///   先取りして解決する。App Store 版で録画中・録画後に保存先フォルダを変えた場合でも、
+    ///   `holdDestinationForRecording` が保持した bookmark で旧フォルダの既存サイドカーを
+    ///   検出できる
+    /// - サイドカー確認と投入を Coordinator 側で直列化する (`pendingSidecarChecks` で
+    ///   同 URL の確認中を排他し、探索中に別経路が投入・完了していた場合は再確認・拒否する)
+    ///   ことで、確認直後の完了と競合して `-2` の重複サイドカーを作る経路を断つ
+    func enqueueIfNoExistingSidecar(
+        _ job: Job,
+        onExistingSidecar: @escaping @MainActor (URL) -> Void
+    ) {
+        let url = job.recordingURL
+        guard !isQueuedOrRunning(url) else { return }
+        let directory = url.deletingLastPathComponent()
+        let bookmark = job.directoryBookmark
+            ?? Self.directoryBookmarkData(forDirectory: directory)
+            ?? preheldBookmark(matching: directory)
+        var jobWithBookmark = job
+        jobWithBookmark.directoryBookmark = bookmark
+        pendingSidecarChecks.insert(url)
+        Task { @MainActor [weak self] in
+            defer { self?.pendingSidecarChecks.remove(url) }
+            while true {
+                guard let self else { return }
+                let revisionBefore = self.completionRevision
+                let sidecar = await Task.detached(priority: .userInitiated) {
+                    Self.existingSidecar(for: url, directoryBookmark: bookmark)
+                }.value
+                if let sidecar {
+                    onExistingSidecar(sidecar)
+                    return
+                }
+                // pendingSidecarChecks には自分自身が入っているため running / queue を直接確認する
+                guard self.running?.recordingURL != url,
+                      !self.queue.contains(where: { $0.recordingURL == url }) else { return }
+                // 探索中に別のジョブが完了していたら、この録画のサイドカーが書かれた
+                // 可能性があるため、投入前にもう一度サイドカーを確認する
+                if self.completionRevision != revisionBefore {
+                    continue
+                }
+                self.enqueue(jobWithBookmark)
+                return
+            }
+        }
+    }
+
     /// «後から文字起こしする» ボタン (issue #147) の無効化判定。
-    /// 同じ録画のジョブが実行中か待機中なら true — enqueue が捨てるので、
+    /// 同じ録画のジョブが実行中・待機中・既存サイドカー確認中なら true —
     /// «押せるのに押しても何も起きない» ではなく «押せない» を見せる
     func isQueuedOrRunning(_ recordingURL: URL) -> Bool {
         running?.recordingURL == recordingURL
             || queue.contains { $0.recordingURL == recordingURL }
+            || pendingSidecarChecks.contains(recordingURL)
     }
 
     /// «同じファイルが実行中・待機中か» を **canonical path で** 判定する (issue #523)。
@@ -1063,6 +1119,7 @@ final class TranscriptionCoordinator: ObservableObject {
         lastFailure = nil
         let completion = Completion(
             job: job, sidecarURL: sidecarURL, summary: summary, summaryNote: summaryNote)
+        completionRevision += 1
         lastCompletion = completion
         // 通知 (issue #147) は **@Published 更新の後に** 呼ぶ — フック側が
         // coordinator の状態 (isQueuedOrRunning 等) を読んでも整合する順序にする

@@ -1161,9 +1161,9 @@ struct ContentView: View {
         }
     }
 
-    /// «後から文字起こしする» の投入 (issue #147 / #671)。**«現在の» 設定** (形式・言語・
-    /// 要約・カスタム指示) で Job を作る — «録画したときの設定» ではない点が録画完了の
-    /// 自動投入 (AppDelegate) と違う。要約トグルがオンなら要約付き (.md) で走る。
+    /// «後から文字起こしする» の Job を組み立てる (issue #147 / #671)。**«現在の» 設定**
+    /// (形式・言語・要約・カスタム指示) で Job を作る — «録画したときの設定» ではない点が
+    /// 録画完了の自動投入 (AppDelegate) と違う。要約トグルがオンなら要約付き (.md) で走る。
     ///
     /// 呼び出し元は 2 つで、違いは録音長だけ:
     /// - «最近の録画» の行末のアクション (recentTranscriptAction) — 長さを知り得ないため nil
@@ -1174,19 +1174,25 @@ struct ContentView: View {
     /// Pro の権利はここで見ない (録画完了のスナップショットと同じ理由 — 権利の
     /// 組み立て中・購入直後にテンプレートを失わないよう、判定は実行時のゲートに
     /// 一任する — cubic レビュー指摘)
-    private func enqueueTranscription(for url: URL, recordingDuration: TimeInterval?) {
+    private func makeTranscriptionJob(
+        for url: URL, recordingDuration: TimeInterval?
+    ) -> TranscriptionCoordinator.Job {
         // カスタム指示 (issue #472)。要約を生成する経路なので、録画完了時と同じ条件
         // (summaryEnabled && summaryAvailable) で写像を運ぶ。«実質空» は写像側で nil に
         // なる (RecordingSetup.composerInstructions)。権利の判定は実行時ゲート
         // (coordinator の pre-check) に一任する
         let withSummary = setup.summaryEnabled && setup.summaryAvailable
-        transcription.enqueue(TranscriptionCoordinator.Job(
+        return TranscriptionCoordinator.Job(
             recordingURL: url,
             format: setup.transcriptFormat,
             summaryTemplate: withSummary ? setup.summaryTemplate : nil,
             summaryInstructions: withSummary ? setup.composerInstructions : nil,
             localeID: setup.transcriptLocale,
-            recordingDuration: recordingDuration))
+            recordingDuration: recordingDuration)
+    }
+
+    private func enqueueTranscription(for url: URL, recordingDuration: TimeInterval?) {
+        transcription.enqueue(makeTranscriptionJob(for: url, recordingDuration: recordingDuration))
     }
 
     /// 録画完了直後のパネル (resultView) に出す文字起こしへの導線 (issue #671)。
@@ -1243,26 +1249,17 @@ struct ContentView: View {
     }
 
     /// 録画完了パネルの «文字起こしする» を押したときの投入 (issue #671)。
-    /// 既存サイドカーの探索はファイルシステムを触るため **MainActor の外** で行う
-    /// (existingSidecar のコメント参照 — 遅いボリュームで UI を止めない)。
-    /// 見つかれば通知の «文字起こし» アクション (RecordingNotifier — issue #392) と
-    /// 同じく、再実行せずそれを開く — TranscriptWriter は上書きせず連番退避するため、
-    /// 2 回走らせると `-2` の重複サイドカーができる
+    /// 既存サイドカーの確認と投入は `TranscriptionCoordinator.enqueueIfNoExistingSidecar`
+    /// に直列化して委ねる (旧保存先の bookmark 解決と、確認〜投入間の競合による `-2`
+    /// 重複サイドカー防止を含む)。既存があれば通知の «文字起こし» アクション
+    /// (RecordingNotifier — issue #392) と同じく、再実行せずそれを開く
     private func startTranscriptionFromResultPanel(_ url: URL) {
         // elapsed は .finished の時点で最後の progress 値のまま (次の start() まで
-        // リセットされない)。非同期探索の待ち中に次の録画が始まると上書きされるため、
-        // 押下時点で退避し、自動投入 (AppDelegate) と同じ値を計測の区分に渡す
-        let recordingDuration = recording.elapsed
-        Task { @MainActor in
-            let sidecar = await Task.detached(priority: .userInitiated) {
-                TranscriptionCoordinator.existingSidecar(
-                    for: url, directoryBookmark: nil)
-            }.value
-            if let sidecar {
-                NSWorkspace.shared.open(sidecar)
-                return
-            }
-            enqueueTranscription(for: url, recordingDuration: recordingDuration)
+        // リセットされない)。押下時点で Job に載せ、自動投入 (AppDelegate) と同じ値を
+        // 計測の区分に渡す
+        let job = makeTranscriptionJob(for: url, recordingDuration: recording.elapsed)
+        transcription.enqueueIfNoExistingSidecar(job) { sidecar in
+            NSWorkspace.shared.open(sidecar)
         }
     }
 

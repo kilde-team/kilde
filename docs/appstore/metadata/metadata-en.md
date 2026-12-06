@@ -886,5 +886,5 @@ with a summary — that only concerns users who turned "Summarize transcript aft
 on — and do not claim transcription accuracy.
 
 ```text
-Adds a button to start transcription to the panel shown after a recording ends. After a recording, you can start transcription right from the panel.
+Adds a button to start transcription to the panel shown after a recording ends. On macOS 26 or later with speech data for a supported language, you can start transcription right from the panel.
 ```

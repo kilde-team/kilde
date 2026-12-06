@@ -902,5 +902,5 @@ iniciar con un resumen —solo afecta a quien activó «Resumir la transcripció
 grabación»— y no afirmes la precisión de la transcripción.
 
 ```text
-Esta actualización añade un botón para iniciar la transcripción al panel que se muestra al terminar una grabación. Después de grabar, puedes iniciar la transcripción directamente desde el panel.
+Esta actualización añade un botón para iniciar la transcripción al panel que se muestra al terminar una grabación. Después de grabar, puedes iniciar la transcripción directamente desde el panel (la transcripción requiere macOS 26 o posterior y los datos de voz del idioma).
 ```

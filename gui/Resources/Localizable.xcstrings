@@ -11243,13 +11243,13 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "텍스트 변환"
+            "value": "텍스트 변환 만들기"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "转写"
+            "value": "创建转写"
           }
         }
       }
