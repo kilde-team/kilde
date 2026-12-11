@@ -2,13 +2,14 @@ import Foundation
 import KildeCore
 
 /// 文字起こしサイドカー (.md) と要約の出力言語配線のセルフテスト
-/// (KILDE_GUI_SELFTEST_OUTPUT_LANGUAGE=1、kilde#681 / kilde-cli-swift#159)。
+/// (KILDE_GUI_SELFTEST_OUTPUT_LANGUAGE=1、kilde#681 / #688、kilde-cli-swift#159 / #161)。
 ///
 ///     KILDE_GUI_SELFTEST_OUTPUT_LANGUAGE=1 KildeGUI.app/Contents/MacOS/KildeGUI
 ///
 /// **実録画・実文字起こしを伴わない** — 純粋関数 (`outputLanguage(forLocaleID:)` と
-/// `detectedOutputLanguage(from:)`) の対応表と、`TranscriptionCoordinator.summarizeAndWrite`
-/// へ要約ステップのスタブ (`SummaryStep`) を注入した en / ja 書き出しを決定的に確かめる
+/// `detectedOutputLanguage(from:)`) の対応 5 ロケール (ja / en / es / ko / zh-Hans) と
+/// フォールバックの対応表、および `TranscriptionCoordinator.summarizeAndWrite` へ
+/// 要約ステップのスタブ (`SummaryStep`) を注入した多言語書き出しを決定的に確かめる
 /// (`SelfTestTranscriptStash.swift` と同じ一時ディレクトリ + スタブ注入方式)。
 ///
 /// 要約ステップに入るケースは `MeetingSummarizer.unsupportedReason` が nil の環境
@@ -58,7 +59,7 @@ extension SelfTest {
 
         /// `.md` の先頭から最初のタイムスタンプ見出し (`## HH:MM:SS`) の直前まで
         /// (タイトル・メタデータ・要約節の見出しと箇条書き) の行を返す。
-        /// 英語出力のヘッダー行に日本語の固定文言が混ざっていないことを確かめるため
+        /// 日本語以外の出力 (en / es / ko / zh-Hans) のヘッダー行に日本語の固定文言が混ざっていないことを確かめるため
         func headerLines(of markdown: String) -> [String] {
             var result: [String] = []
             for line in markdown.split(separator: "\n", omittingEmptySubsequences: false) {
@@ -75,10 +76,25 @@ extension SelfTest {
             return result
         }
 
-        let forbiddenJapaneseHeaders = ["文字起こし", "要約", "録画日時", "セグメント数", "要点", "決定事項", "アクション"]
+        // 見出し・メタデータ行の接頭辞・完全一致で日本語固定文言の混入を検出する。
+        // 単純な部分一致 ("要点" など) にしない理由: zh-Hans の "### 核心要点" は
+        // 簡体字の「要点」が日本語の新字体と同じ符号点 (U+8981 U+70B9) で部分一致して
+        // 誤検知するため。行構造 ("### 要点" の完全一致等) で判定することで、
+        // ja 以外の全 4 言語 (en / es / ko / zh-Hans) の要約なし・要約ありの両方で
+        // そのまま使える
+        let forbiddenJapaneseHeaderPrefixes = ["# 文字起こし", "- 録画日時:", "- セグメント数:"]
+        let forbiddenExactJapaneseHeaders = ["## 要約", "### 要点", "### 決定事項", "### アクション"]
         func leakedJapaneseHeaders(in markdown: String) -> [String] {
-            let headers = headerLines(of: markdown).joined(separator: "\n")
-            return forbiddenJapaneseHeaders.filter { headers.contains($0) }
+            let lines = headerLines(of: markdown)
+            var leaked: [String] = []
+            for prefix in forbiddenJapaneseHeaderPrefixes
+            where lines.contains(where: { $0.hasPrefix(prefix) }) {
+                leaked.append(prefix)
+            }
+            for exact in forbiddenExactJapaneseHeaders where lines.contains(exact) {
+                leaked.append(exact)
+            }
+            return leaked
         }
 
         func makeJob(
@@ -106,10 +122,24 @@ extension SelfTest {
              "localeID \"en-US\" → .en")
         mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "en-GB") == .en,
              "localeID \"en-GB\" → .en")
-        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "ko-KR") == .en,
-             "localeID \"ko-KR\" → .en")
-        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "zh-Hans") == .en,
-             "localeID \"zh-Hans\" → .en")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "ko-KR") == .ko,
+             "localeID \"ko-KR\" → .ko")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "es-ES") == .es,
+             "localeID \"es-ES\" → .es")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "es-419") == .es,
+             "localeID \"es-419\" → .es")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "zh-Hans") == .zhHans,
+             "localeID \"zh-Hans\" → .zhHans")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "zh-CN") == .zhHans,
+             "localeID \"zh-CN\" → .zhHans")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "zh") == .zhHans,
+             "localeID \"zh\" → .zhHans")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "fr-FR") == .en,
+             "localeID \"fr-FR\" → .en (対応外フォールバック)")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "zh-Hant") == .en,
+             "localeID \"zh-Hant\" → .en (繁体字は対応外フォールバック)")
+        mark(TranscriptionCoordinator.outputLanguage(forLocaleID: "zh-TW") == .en,
+             "localeID \"zh-TW\" → .en (繁体字地域は対応外フォールバック)")
         // nil / "auto" は端末言語に依存するため固定値ではなく、クラッシュせず
         // 有効な OutputLanguage に解決されること (エンジンと同じ値になること) を確認する
         let nilLang = TranscriptionCoordinator.outputLanguage(forLocaleID: nil)
@@ -138,8 +168,16 @@ extension SelfTest {
              "detectedOutputLanguage([\"en-US\", \"ja-JP\"]) → .en (先頭優先)")
         mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["ja-JP", "en-US"]) == .ja,
              "detectedOutputLanguage([\"ja-JP\", \"en-US\"]) → .ja (先頭優先)")
-        mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["ko-KR"]) == .en,
-             "detectedOutputLanguage([\"ko-KR\"]) → .en")
+        mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["ko-KR"]) == .ko,
+             "detectedOutputLanguage([\"ko-KR\"]) → .ko")
+        mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["es-419"]) == .es,
+             "detectedOutputLanguage([\"es-419\"]) → .es")
+        mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["zh-Hans"]) == .zhHans,
+             "detectedOutputLanguage([\"zh-Hans\"]) → .zhHans")
+        mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["fr-FR"]) == .en,
+             "detectedOutputLanguage([\"fr-FR\"]) → .en (対応外フォールバック)")
+        mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["zh-Hant"]) == .en,
+             "detectedOutputLanguage([\"zh-Hant\"]) → .en (繁体字は対応外フォールバック)")
         mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["", "   ", "auto"]) == nil,
              "detectedOutputLanguage([\"\", \"   \", \"auto\"]) → nil (非具体値は読み飛ばす)")
         mark(TranscriptionCoordinator.detectedOutputLanguage(from: ["   ", "auto", "en-US"]) == .en,
@@ -161,6 +199,26 @@ extension SelfTest {
             points: ["来週のリリース計画を確認した"],
             decisions: ["金曜日に公開する"],
             actions: ["告知文を準備する"])
+        let koSegments = [
+            TranscriptSegment(start: 0, end: 1.0, text: "다음 주 출시 일정을 확인하겠습니다.", speaker: nil),
+            TranscriptSegment(start: 1.0, end: 2.0, text: "금요일 배포를 목표로 진행합니다.", speaker: nil),
+        ]
+        let esSegments = [
+            TranscriptSegment(start: 0, end: 1.0, text: "Revisemos el calendario de lanzamiento de la próxima semana.", speaker: nil),
+            TranscriptSegment(start: 1.0, end: 2.0, text: "El lanzamiento está previsto para el viernes.", speaker: nil),
+        ]
+        let zhHansSegments = [
+            TranscriptSegment(start: 0, end: 1.0, text: "我们来确认下周的发布计划。", speaker: nil),
+            TranscriptSegment(start: 1.0, end: 2.0, text: "预计在周五正式上线。", speaker: nil),
+        ]
+        let koStubSummary = MeetingSummary(
+            points: ["다음 주 출시 일정을 확인함"],
+            decisions: ["금요일에 배포하기로 결정"],
+            actions: ["공지 문구를 준비"])
+        let zhHansStubSummary = MeetingSummary(
+            points: ["确认了下周的发布计划"],
+            decisions: ["定于周五上线"],
+            actions: ["准备发布公告"])
 
         // MARK: 3. summarizeAndWrite (要約なし — 環境非依存で常に実行)
 
@@ -204,7 +262,103 @@ extension SelfTest {
             cleanup(directory)
         }
 
-        // MARK: 4. summarizeAndWrite + 要約スタブ注入 (en / ja / auto 判定上書き)
+        do {
+            let (directory, recording) = makeWorkspace("lang-ko-no-summary")
+            let coordinator = TranscriptionCoordinator()
+            var thrown: Error?
+            var sidecarURL: URL?
+            do {
+                let completion = try await coordinator.summarizeAndWrite(
+                    koSegments, job: makeJob(recording: recording, template: nil, localeID: "ko-KR"))
+                sidecarURL = completion.sidecarURL
+            } catch {
+                thrown = error
+            }
+            mark(thrown == nil, "ko (要約なし) の summarizeAndWrite が成功する", "error: \(String(describing: thrown))")
+            let content = sidecarURL.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+            mark(content.contains("# 녹취록") && content.contains("- 녹화 일시:") && content.contains("- 세그먼트:"),
+                 "ko (要約なし) の .md が韓国語ヘッダーで書かれる", "content: \(content.prefix(200))")
+            let leaked = leakedJapaneseHeaders(in: content)
+            mark(leaked.isEmpty, "ko (要約なし) のヘッダー行に日本語が無い", "leaked: \(leaked)")
+            cleanup(directory)
+        }
+
+        do {
+            let (directory, recording) = makeWorkspace("lang-es-no-summary")
+            let coordinator = TranscriptionCoordinator()
+            var thrown: Error?
+            var sidecarURL: URL?
+            do {
+                let completion = try await coordinator.summarizeAndWrite(
+                    esSegments, job: makeJob(recording: recording, template: nil, localeID: "es-ES"))
+                sidecarURL = completion.sidecarURL
+            } catch {
+                thrown = error
+            }
+            mark(thrown == nil, "es (要約なし) の summarizeAndWrite が成功する", "error: \(String(describing: thrown))")
+            let content = sidecarURL.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+            mark(content.contains("# Transcripción") && content.contains("- Grabado:") && content.contains("- Segmentos:"),
+                 "es (要約なし) の .md がスペイン語ヘッダーで書かれる", "content: \(content.prefix(200))")
+            let leaked = leakedJapaneseHeaders(in: content)
+            mark(leaked.isEmpty, "es (要約なし) のヘッダー行に日本語が無い", "leaked: \(leaked)")
+            cleanup(directory)
+        }
+
+        do {
+            let (directory, recording) = makeWorkspace("lang-zh-hans-no-summary")
+            let coordinator = TranscriptionCoordinator()
+            var thrown: Error?
+            var sidecarURL: URL?
+            do {
+                let completion = try await coordinator.summarizeAndWrite(
+                    zhHansSegments, job: makeJob(recording: recording, template: nil, localeID: "zh-Hans"))
+                sidecarURL = completion.sidecarURL
+            } catch {
+                thrown = error
+            }
+            mark(thrown == nil, "zh-Hans (要約なし) の summarizeAndWrite が成功する", "error: \(String(describing: thrown))")
+            let content = sidecarURL.flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+            mark(content.contains("# 转录") && content.contains("- 录制时间:") && content.contains("- 片段数:"),
+                 "zh-Hans (要約なし) の .md が簡体字中国語ヘッダーで書かれる", "content: \(content.prefix(200))")
+            let leaked = leakedJapaneseHeaders(in: content)
+            mark(leaked.isEmpty, "zh-Hans (要約なし) のヘッダー行に日本語が無い", "leaked: \(leaked)")
+            cleanup(directory)
+        }
+
+        // zh-Hans 要約見出し («### 核心要点» «### 决定事项» «### 行动项») と
+        // ja 要約見出し («### 要点» «### 決定事項» «### アクション») が混ざらず、
+        // かつ leakedJapaneseHeaders が «### 核心要点» を誤検知せず ja だけを検知することを
+        // Apple Intelligence の有無に依らず確かめる
+        do {
+            let zhSummaryMarkdown = TranscriptFormatter.markdown(
+                zhHansSegments,
+                title: "Weekly",
+                recordedAt: Date(timeIntervalSince1970: 1_798_761_601),
+                summary: zhHansStubSummary,
+                language: .zhHans)
+            mark(zhSummaryMarkdown.contains("# 转录") && zhSummaryMarkdown.contains("## 摘要")
+                 && zhSummaryMarkdown.contains("### 核心要点")
+                 && zhSummaryMarkdown.contains("### 决定事项")
+                 && zhSummaryMarkdown.contains("### 行动项"),
+                 "zh-Hans (要約あり整形) が簡体字中国語の要約見出しで書かれる",
+                 "content: \(zhSummaryMarkdown.prefix(300))")
+            let zhLeaked = leakedJapaneseHeaders(in: zhSummaryMarkdown)
+            mark(zhLeaked.isEmpty,
+                 "zh-Hans の要約見出し («核心要点» «决定事项» «行动项») に日本語見出しが混ざらず誤検知もしない",
+                 "leaked: \(zhLeaked)")
+            let jaSummaryMarkdown = TranscriptFormatter.markdown(
+                jaSegments,
+                title: "Weekly",
+                recordedAt: Date(timeIntervalSince1970: 1_798_761_601),
+                summary: jaStubSummary,
+                language: .ja)
+            let jaDetected = Set(leakedJapaneseHeaders(in: jaSummaryMarkdown))
+            mark(jaDetected.isSuperset(of: ["## 要約", "### 要点", "### 決定事項", "### アクション"]),
+                 "leakedJapaneseHeaders が日本語要約見出しを確実に検知する",
+                 "detected: \(jaDetected.sorted())")
+        }
+
+        // MARK: 4. summarizeAndWrite + 要約スタブ注入 (en / ja / ko / auto 判定上書き)
 
         let canRunSummaryStep = MeetingSummarizer.unsupportedReason == nil
         if canRunSummaryStep {
@@ -367,6 +521,51 @@ extension SelfTest {
                 mark(content.contains("# 文字起こし") && content.contains("## 要約"),
                      "auto job + 明示 language: .ja の .md が日本語ヘッダーである",
                      "content: \(content.prefix(300))")
+                cleanup(directory)
+            }
+
+            // 4d. ko の job ("ko-KR") → 退避・要約ステップ・確定 .md すべて韓国語
+            do {
+                let (directory, recording) = makeWorkspace("lang-ko-summary")
+                let parentPath = directory.path
+                let coordinator = TranscriptionCoordinator()
+                coordinator.licenseProvider = { LicenseContext(entitlement: .macAppStore) }
+                let observed = Observed()
+                let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, lang, _ in
+                    observed.language = lang
+                    observed.stashContent = readSingleStash(in: parentPath)
+                    return koStubSummary
+                }
+                var completion: TranscriptionCoordinator.Completion?
+                var thrown: Error?
+                do {
+                    completion = try await coordinator.summarizeAndWrite(
+                        koSegments,
+                        job: makeJob(recording: recording, template: .standard, localeID: "ko-KR"),
+                        summarize: step)
+                } catch {
+                    thrown = error
+                }
+                mark(thrown == nil, "ko (要約あり) の summarizeAndWrite が成功する", "error: \(String(describing: thrown))")
+                mark(completion?.summary != nil && completion?.summaryNote == nil,
+                     "ko (要約あり) は要約付きで完了する", "completion: \(String(describing: completion))")
+                mark(observed.language == .ko, "ko job では要約ステップへ .ko が渡る",
+                     "observed: \(String(describing: observed.language))")
+                let stash = observed.stashContent ?? ""
+                mark(stash.contains("# 녹취록") && stash.contains("- 녹화 일시:") && stash.contains("- 세그먼트:")
+                     && leakedJapaneseHeaders(in: stash).isEmpty,
+                     "ko job の退避ファイルも韓国語ヘッダーで日本語を含まない", "stash: \(stash.prefix(200))")
+                let content = completion.flatMap { try? String(contentsOf: $0.sidecarURL, encoding: .utf8) } ?? ""
+                mark(content.contains("# 녹취록") && content.contains("- 녹화 일시:") && content.contains("- 세그먼트:")
+                     && content.contains("## 요약") && content.contains("### 핵심 요점")
+                     && content.contains("### 결정 사항") && content.contains("### 실행 항목"),
+                     "ko job の .md に # 녹취록 と ## 요약 (各節) が含まれる",
+                     "content: \(content.prefix(300))")
+                let leaked = leakedJapaneseHeaders(in: content)
+                mark(leaked.isEmpty, "ko job のヘッダー行に日本語 («# 文字起こし» «## 要約» 等) が無い",
+                     "leaked: \(leaked)")
+                mark(stashNames(in: directory).isEmpty, "ko job の完了後に退避が残らない",
+                     "remaining: \(stashNames(in: directory))")
                 cleanup(directory)
             }
         } else {
