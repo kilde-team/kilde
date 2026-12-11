@@ -146,10 +146,12 @@ enum SelfTestLibrarySearch {
         // 検証する — メインの合成 (100 件) の時間計測と件数検証の前提を壊さないため
         runSpeakerIndexChecks()
 
-        // 英語ヘッダーの .md (issue #681): エンジンが language: .en で書く
-        // «# Transcript» / «## Summary» / «### Key points» 等が時刻なしの見出しとして
-        // 無視され、セグメント本文だけが正しく復元・検索されることを別ディレクトリで確かめる
+        // 多言語ヘッダーの .md (issue #681 / #688): エンジンが language: .en / .es / .ko / .zhHans で
+        // 書く見出し («# Transcript» / «## Summary»、«# Transcripción» / «## Resumen»、
+        // «# 녹취록» / «## 요약»、«# 转录» / «## 摘要» 等) が時刻なしの見出しとして無視され、
+        // セグメント本文だけが正しく復元・検索されることを別ディレクトリで確かめる
         runEnglishMarkdownChecks()
+        runAdditionalLocalizedMarkdownChecks()
 
         try? FileManager.default.removeItem(at: directory)
         print("selftest: library failures=\(failures)")
@@ -468,7 +470,23 @@ enum SelfTestLibrarySearch {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    // MARK: - 英語ヘッダーの .md (issue #681)
+    // MARK: - 多言語ヘッダーの .md (issue #681 / #688)
+
+    /// 言語別 .md パース・検索検証の入力 1 件
+    private struct LocalizedMarkdownCase {
+        let label: String
+        let language: OutputLanguage
+        let stem: String
+        let title: String
+        let segments: [TranscriptSegment]
+        let summary: MeetingSummary
+        let expectedHeaders: [String]
+        let forbiddenHeaderTokens: [String]
+        let summaryTokens: [String]
+        let firstBodyQuery: String
+        let closingBodyQuery: String
+        let forbiddenHeadingQueries: [String]
+    }
 
     /// エンジンが `language: .en` で書き出す Markdown (`# Transcript` / `## Summary` /
     /// `### Key points` / `### Decisions` / `### Action items`) を `LibraryIndex`
@@ -478,84 +496,205 @@ enum SelfTestLibrarySearch {
     /// - 要約の箇条書きや見出し文言がセグメント本文や検索索引に混ざらない
     /// を **パーサ本体を変えずに** 確認する (kilde#681 / kilde-cli-swift#159)
     private static func runEnglishMarkdownChecks() {
+        runLocalizedMarkdownCheck(LocalizedMarkdownCase(
+            label: "英語",
+            language: .en,
+            stem: "kilde-en-summary",
+            title: "Weekly Sync",
+            segments: [
+                TranscriptSegment(
+                    start: 0, end: 10,
+                    text: "We should finalize the release schedule today.", speaker: "相手"),
+                TranscriptSegment(
+                    start: 10, end: 20,
+                    text: "Agreed, let us target Monday morning.", speaker: "自分"),
+                TranscriptSegment(
+                    start: 20, end: 30,
+                    text: "No speaker label on this closing note.", speaker: nil),
+            ],
+            summary: MeetingSummary(
+                points: ["SummaryPointToken agreed on schedule"],
+                decisions: ["SummaryDecisionToken ship on Monday"],
+                actions: ["SummaryActionToken draft release notes"]),
+            expectedHeaders: [
+                "# Transcript", "- Recorded:", "- Segments:",
+                "## Summary", "### Key points", "### Decisions", "### Action items",
+            ],
+            forbiddenHeaderTokens: [
+                "## Summary", "### Key points", "### Decisions", "### Action items",
+                "# Transcript", "- Recorded:", "- Segments:",
+            ],
+            summaryTokens: ["SummaryPointToken", "SummaryDecisionToken", "SummaryActionToken"],
+            firstBodyQuery: "release schedule",
+            closingBodyQuery: "closing note",
+            forbiddenHeadingQueries: ["Key points", "Summary", "Transcript"]))
+    }
+
+    /// エンジンが `language: .es` / `.ko` / `.zhHans` で書き出す Markdown でも同様に
+    /// セグメント復元と本文検索が動き、見出し・要約文言が本文や索引に混ざらないことを
+    /// **パーサ本体を変えずに** 確認する (kilde#688 / kilde-cli-swift#161)
+    private static func runAdditionalLocalizedMarkdownChecks() {
+        let cases: [LocalizedMarkdownCase] = [
+            LocalizedMarkdownCase(
+                label: "スペイン語",
+                language: .es,
+                stem: "kilde-es-summary",
+                title: "Reunión Semanal",
+                segments: [
+                    TranscriptSegment(
+                        start: 0, end: 10,
+                        text: "Debemos cerrar el calendario de lanzamiento hoy.", speaker: "相手"),
+                    TranscriptSegment(
+                        start: 10, end: 20,
+                        text: "De acuerdo, apuntemos al lunes por la mañana.", speaker: "自分"),
+                    TranscriptSegment(
+                        start: 20, end: 30,
+                        text: "Sin etiqueta de hablante en esta nota final.", speaker: nil),
+                ],
+                summary: MeetingSummary(
+                    points: ["EsPointToken acordado sobre fechas"],
+                    decisions: ["EsDecisionToken publicar el lunes"],
+                    actions: ["EsActionToken redactar notas"]),
+                expectedHeaders: [
+                    "# Transcripción", "- Grabado:", "- Segmentos:",
+                    "## Resumen", "### Puntos clave", "### Decisiones", "### Acciones",
+                ],
+                forbiddenHeaderTokens: [
+                    "## Resumen", "### Puntos clave", "### Decisiones", "### Acciones",
+                    "# Transcripción", "- Grabado:", "- Segmentos:",
+                ],
+                summaryTokens: ["EsPointToken", "EsDecisionToken", "EsActionToken"],
+                firstBodyQuery: "calendario de lanzamiento",
+                closingBodyQuery: "nota final",
+                forbiddenHeadingQueries: ["Puntos clave", "Resumen", "Transcripción"]),
+            LocalizedMarkdownCase(
+                label: "韓国語",
+                language: .ko,
+                stem: "kilde-ko-summary",
+                title: "주간 회의",
+                segments: [
+                    TranscriptSegment(
+                        start: 0, end: 10,
+                        text: "오늘 출시 일정을 확정해야 합니다.", speaker: "相手"),
+                    TranscriptSegment(
+                        start: 10, end: 20,
+                        text: "좋습니다, 월요일 오전으로 맞추죠.", speaker: "自分"),
+                    TranscriptSegment(
+                        start: 20, end: 30,
+                        text: "화자 표기가 없는 마무리 메모입니다.", speaker: nil),
+                ],
+                summary: MeetingSummary(
+                    points: ["KoPointToken 합의 내용"],
+                    decisions: ["KoDecisionToken 월요일 배포"],
+                    actions: ["KoActionToken 공지 초안 작성"]),
+                expectedHeaders: [
+                    "# 녹취록", "- 녹화 일시:", "- 세그먼트:",
+                    "## 요약", "### 핵심 요점", "### 결정 사항", "### 실행 항목",
+                ],
+                forbiddenHeaderTokens: [
+                    "## 요약", "### 핵심 요점", "### 결정 사항", "### 실행 항목",
+                    "# 녹취록", "- 녹화 일시:", "- 세그먼트:",
+                ],
+                summaryTokens: ["KoPointToken", "KoDecisionToken", "KoActionToken"],
+                firstBodyQuery: "출시 일정",
+                closingBodyQuery: "마무리 메모",
+                forbiddenHeadingQueries: ["핵심 요점", "요약", "녹취록"]),
+            LocalizedMarkdownCase(
+                label: "簡体字中国語",
+                language: .zhHans,
+                stem: "kilde-zh-hans-summary",
+                title: "每周例会",
+                segments: [
+                    TranscriptSegment(
+                        start: 0, end: 10,
+                        text: "今天需要确定版本发布计划。", speaker: "相手"),
+                    TranscriptSegment(
+                        start: 10, end: 20,
+                        text: "同意，目标定在周一上午。", speaker: "自分"),
+                    TranscriptSegment(
+                        start: 20, end: 30,
+                        text: "这条结束备注没有说话人标签。", speaker: nil),
+                ],
+                summary: MeetingSummary(
+                    points: ["ZhPointToken 确认日程"],
+                    decisions: ["ZhDecisionToken 周一上线"],
+                    actions: ["ZhActionToken 起草发布说明"]),
+                expectedHeaders: [
+                    "# 转录", "- 录制时间:", "- 片段数:",
+                    "## 摘要", "### 核心要点", "### 决定事项", "### 行动项",
+                ],
+                forbiddenHeaderTokens: [
+                    "## 摘要", "### 核心要点", "### 决定事项", "### 行动项",
+                    "# 转录", "- 录制时间:", "- 片段数:",
+                ],
+                summaryTokens: ["ZhPointToken", "ZhDecisionToken", "ZhActionToken"],
+                firstBodyQuery: "版本发布计划",
+                closingBodyQuery: "结束备注",
+                forbiddenHeadingQueries: ["核心要点", "摘要", "转录"]),
+        ]
+        for spec in cases {
+            runLocalizedMarkdownCheck(spec)
+        }
+    }
+
+    private static func runLocalizedMarkdownCheck(_ spec: LocalizedMarkdownCase) {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("kilde-selftest-library-en-md-\(UUID().uuidString)")
+            .appendingPathComponent("kilde-selftest-library-\(spec.stem)-\(UUID().uuidString)")
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         } catch {
-            check(false, "英語 .md 検証用の一時ディレクトリを作成できる: \(error)")
+            check(false, "\(spec.label) .md 検証用の一時ディレクトリを作成できる: \(error)")
             return
         }
-        let sourceSegments = [
-            TranscriptSegment(
-                start: 0, end: 10,
-                text: "We should finalize the release schedule today.", speaker: "相手"),
-            TranscriptSegment(
-                start: 10, end: 20,
-                text: "Agreed, let us target Monday morning.", speaker: "自分"),
-            TranscriptSegment(
-                start: 20, end: 30,
-                text: "No speaker label on this closing note.", speaker: nil),
-        ]
-        let summary = MeetingSummary(
-            points: ["SummaryPointToken agreed on schedule"],
-            decisions: ["SummaryDecisionToken ship on Monday"],
-            actions: ["SummaryActionToken draft release notes"])
         let markdown = TranscriptFormatter.markdown(
-            sourceSegments,
-            title: "Weekly Sync",
+            spec.segments,
+            title: spec.title,
             recordedAt: Date(timeIntervalSince1970: 1_798_761_601),
-            summary: summary,
-            language: .en)
-        check(markdown.contains("# Transcript") && markdown.contains("## Summary")
-              && markdown.contains("### Key points") && markdown.contains("### Decisions")
-              && markdown.contains("### Action items"),
-              "英語 .md の合成出力に英語ヘッダー (# Transcript / ## Summary / ### Key points 等) が含まれる")
+            summary: spec.summary,
+            language: spec.language)
+        check(spec.expectedHeaders.allSatisfy { markdown.contains($0) },
+              "\(spec.label) .md の合成出力に期待ヘッダーが含まれる")
 
-        let stem = "kilde-en-summary"
         FileManager.default.createFile(
-            atPath: directory.appendingPathComponent("\(stem).mov").path, contents: Data())
+            atPath: directory.appendingPathComponent("\(spec.stem).mov").path, contents: Data())
         FileManager.default.createFile(
-            atPath: directory.appendingPathComponent("\(stem).md").path,
+            atPath: directory.appendingPathComponent("\(spec.stem).md").path,
             contents: Data(markdown.utf8))
 
         let entries = LibraryStore.scan(directory: directory) ?? []
-        check(entries.count == 1, "英語 .md サイドカー付き録画 1 件を走査できる (実際 \(entries.count) 件)")
+        check(entries.count == 1, "\(spec.label) .md サイドカー付き録画 1 件を走査できる (実際 \(entries.count) 件)")
         let segments = entries.first?.segments ?? []
-        check(segments.count == sourceSegments.count,
-              "英語 .md から \(sourceSegments.count) セグメントを復元する (実際 \(segments.count) 件)")
-        for (offset, expected) in sourceSegments.enumerated() where offset < segments.count {
+        check(segments.count == spec.segments.count,
+              "\(spec.label) .md から \(spec.segments.count) セグメントを復元する (実際 \(segments.count) 件)")
+        for (offset, expected) in spec.segments.enumerated() where offset < segments.count {
             let actual = segments[offset]
             check(actual.start == expected.start,
-                  "英語 .md seg \(offset) の開始時刻が一致する (実際 \(actual.start))")
+                  "\(spec.label) .md seg \(offset) の開始時刻が一致する (実際 \(actual.start))")
             check(actual.speaker == expected.speaker,
-                  "英語 .md seg \(offset) の話者が一致する (実際 \(actual.speaker ?? "nil"))")
+                  "\(spec.label) .md seg \(offset) の話者が一致する (実際 \(actual.speaker ?? "nil"))")
             check(actual.text == expected.text,
-                  "英語 .md seg \(offset) の本文が一致する (実際 «\(actual.text)»)")
+                  "\(spec.label) .md seg \(offset) の本文が一致する (実際 «\(actual.text)»)")
         }
-        let forbiddenSummaryTokens = [
-            "SummaryPointToken", "SummaryDecisionToken", "SummaryActionToken",
-            "## Summary", "### Key points", "### Decisions", "### Action items",
-            "# Transcript", "- Recorded:", "- Segments:",
-        ]
+        let forbiddenSummaryTokens = spec.summaryTokens + spec.forbiddenHeaderTokens
         let leakedTokens = forbiddenSummaryTokens.filter { token in
             segments.contains { $0.text.contains(token) }
         }
         check(leakedTokens.isEmpty,
-              "英語ヘッダー・要約の箇条書きがセグメント本文に混ざらない (混入: \(leakedTokens))")
+              "\(spec.label)ヘッダー・要約の箇条書きがセグメント本文に混ざらない (混入: \(leakedTokens))")
 
-        let enIndex = LibraryIndex(entries: entries)
-        let bodyHit = enIndex.search("release schedule")
+        let localizedIndex = LibraryIndex(entries: entries)
+        let bodyHit = localizedIndex.search(spec.firstBodyQuery)
         check(bodyHit.count == 1 && bodyHit.first?.segmentIndex == 0 && bodyHit.first?.start == 0,
-              "英語 .md の書き起こし本文が検索できる (ヒット \(bodyHit.count) 件)")
-        let closingHit = enIndex.search("closing note")
-        check(closingHit.count == 1 && closingHit.first?.segmentIndex == 2 && closingHit.first?.start == 20,
-              "英語 .md の末尾セグメント (話者なし) が検索できる (ヒット \(closingHit.count) 件)")
-        check(enIndex.search("SummaryPointToken").isEmpty
-              && enIndex.search("SummaryDecisionToken").isEmpty
-              && enIndex.search("SummaryActionToken").isEmpty
-              && enIndex.search("Key points").isEmpty,
-              "英語要約の箇条書き・見出しは本文検索にヒットしない")
+              "\(spec.label) .md の書き起こし本文が検索できる (ヒット \(bodyHit.count) 件)")
+        let closingHit = localizedIndex.search(spec.closingBodyQuery)
+        let expectedLastIndex = spec.segments.count - 1
+        let expectedLastStart = spec.segments.last?.start ?? 0
+        check(closingHit.count == 1 && closingHit.first?.segmentIndex == expectedLastIndex
+              && closingHit.first?.start == expectedLastStart,
+              "\(spec.label) .md の末尾セグメント (話者なし) が検索できる (ヒット \(closingHit.count) 件)")
+        let forbiddenSearchQueries = spec.summaryTokens + spec.forbiddenHeadingQueries
+        check(forbiddenSearchQueries.allSatisfy { localizedIndex.search($0).isEmpty },
+              "\(spec.label)要約の箇条書き・見出しは本文検索にヒットしない")
 
         try? FileManager.default.removeItem(at: directory)
     }

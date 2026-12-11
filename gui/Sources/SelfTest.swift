@@ -368,10 +368,10 @@ enum SelfTest {
             return
         }
         // KILDE_GUI_SELFTEST_OUTPUT_LANGUAGE=1: サイドカーと要約の出力言語の配線
-        // (kilde#681 — エンジン kilde-cli-swift#159 の OutputLanguage の GUI 適用)。
+        // (kilde#681 / #688 — エンジン kilde-cli-swift#159 / #161 の OutputLanguage の GUI 適用)。
         // **実録画・実文字起こしを伴わない** (SelfTestOutputLanguage.swift)。
         // «Job.localeID → OutputLanguage»・自動判定ロケール列からの解決の純関数と、
-        // 要約ステップをスタブに差し替えた summarizeAndWrite の en / ja 出力
+        // 要約ステップをスタブに差し替えた summarizeAndWrite の対応 5 ロケール出力
         // (退避・要約ステップ引数・確定 .md のヘッダー言語) を決定的に確かめる
         if env["KILDE_GUI_SELFTEST_OUTPUT_LANGUAGE"] == "1" {
             runOutputLanguage()
@@ -1276,17 +1276,30 @@ enum SelfTest {
                 let text = (try? String(contentsOf: completion.sidecarURL, encoding: .utf8)) ?? ""
                 let trimmedLocale = completion.job.localeID?
                     .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if trimmedLocale.isEmpty || trimmedLocale.lowercased() == "auto" {
-                    // 端末言語・自動判定では出力言語が ja / en のどちらにもなりうるため、
-                    // エンジンの parseSummary で両言語の要約節を判定する (issue #681)
-                    guard TranscriptFormatter.parseSummary(fromMarkdown: text) != nil else {
-                        fail("サイドカーに要約節 («## 要約» / «## Summary») がありません: \(completion.sidecarURL.path)")
+                func summaryHeading(for language: OutputLanguage) -> String {
+                    switch language {
+                    case .ja: return "## 要約"
+                    case .en: return "## Summary"
+                    case .es: return "## Resumen"
+                    case .ko: return "## 요약"
+                    case .zhHans: return "## 摘要"
                     }
-                    let label = text.contains("## Summary") ? "Summary" : "要約"
+                }
+                if trimmedLocale.isEmpty || trimmedLocale.lowercased() == "auto" {
+                    // 端末言語・自動判定では出力言語が対応 5 ロケールのいずれにもなりうるため、
+                    // エンジンの parseSummary で全出力言語の要約節を判定する (issue #681 / #688)
+                    guard TranscriptFormatter.parseSummary(fromMarkdown: text) != nil else {
+                        fail("サイドカーに要約節がありません: \(completion.sidecarURL.path)")
+                    }
+                    let matchedHeading = OutputLanguage.allCases
+                        .map(summaryHeading(for:))
+                        .first(where: { text.contains($0) })
+                    let label = matchedHeading.map { String($0.dropFirst(3)) } ?? "parsed"
                     print("selftest: summary sections=\(label) confirmed")
                 } else {
-                    let expectedHeading = TranscriptionCoordinator.outputLanguage(
-                        forLocaleID: completion.job.localeID) == .ja ? "## 要約" : "## Summary"
+                    let expectedHeading = summaryHeading(
+                        for: TranscriptionCoordinator.outputLanguage(
+                            forLocaleID: completion.job.localeID))
                     guard text.contains(expectedHeading) else {
                         fail("サイドカーに «\(expectedHeading)» がありません: \(completion.sidecarURL.path)")
                     }
