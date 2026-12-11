@@ -219,6 +219,10 @@ extension SelfTest {
             points: ["确认了下周的发布计划"],
             decisions: ["定于周五上线"],
             actions: ["准备发布公告"])
+        let esStubSummary = MeetingSummary(
+            points: ["Se revisó el calendario de lanzamiento"],
+            decisions: ["Lanzar el viernes"],
+            actions: ["Preparar el anuncio"])
 
         // MARK: 3. summarizeAndWrite (要約なし — 環境非依存で常に実行)
 
@@ -565,6 +569,75 @@ extension SelfTest {
                 mark(leaked.isEmpty, "ko job のヘッダー行に日本語 («# 文字起こし» «## 要約» 等) が無い",
                      "leaked: \(leaked)")
                 mark(stashNames(in: directory).isEmpty, "ko job の完了後に退避が残らない",
+                     "remaining: \(stashNames(in: directory))")
+                cleanup(directory)
+            }
+
+            // 4e. es / zh-Hans の job — 4d (ko) と同じ検証を表で回す。退避・要約ステップ・
+            //     確定 .md のすべてで選択言語が渡ること (要約ステップへ誤った言語を渡す
+            //     回帰と、要約付きサイドカーの退避・確定処理の回帰を拾う)
+            struct StubCase {
+                let name: String
+                let language: OutputLanguage
+                let localeID: String
+                let segments: [TranscriptSegment]
+                let summary: MeetingSummary
+                let headers: [String]
+            }
+            let stubCases = [
+                StubCase(
+                    name: "es", language: .es, localeID: "es-ES", segments: esSegments,
+                    summary: esStubSummary,
+                    headers: ["# Transcripción", "- Grabado:", "- Segmentos:", "## Resumen",
+                              "### Puntos clave", "### Decisiones", "### Acciones"]),
+                StubCase(
+                    name: "zh-Hans", language: .zhHans, localeID: "zh-Hans", segments: zhHansSegments,
+                    summary: zhHansStubSummary,
+                    headers: ["# 转录", "- 录制时间:", "- 片段数:", "## 摘要",
+                              "### 核心要点", "### 决定事项", "### 行动项"]),
+            ]
+            for stubCase in stubCases {
+                let (directory, recording) = makeWorkspace("lang-\(stubCase.name)-summary")
+                let parentPath = directory.path
+                let coordinator = TranscriptionCoordinator()
+                coordinator.licenseProvider = { LicenseContext(entitlement: .macAppStore) }
+                let observed = Observed()
+                let stubSummary = stubCase.summary
+                let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, lang, _ in
+                    observed.language = lang
+                    observed.stashContent = readSingleStash(in: parentPath)
+                    return stubSummary
+                }
+                var completion: TranscriptionCoordinator.Completion?
+                var thrown: Error?
+                do {
+                    completion = try await coordinator.summarizeAndWrite(
+                        stubCase.segments,
+                        job: makeJob(recording: recording, template: .standard, localeID: stubCase.localeID),
+                        summarize: step)
+                } catch {
+                    thrown = error
+                }
+                mark(thrown == nil, "\(stubCase.name) (要約あり) の summarizeAndWrite が成功する",
+                     "error: \(String(describing: thrown))")
+                mark(completion?.summary != nil && completion?.summaryNote == nil,
+                     "\(stubCase.name) (要約あり) は要約付きで完了する",
+                     "completion: \(String(describing: completion))")
+                mark(observed.language == stubCase.language,
+                     "\(stubCase.name) job では要約ステップへ \(stubCase.language) が渡る",
+                     "observed: \(String(describing: observed.language))")
+                let stash = observed.stashContent ?? ""
+                mark(stash.contains(stubCase.headers[0]) && leakedJapaneseHeaders(in: stash).isEmpty,
+                     "\(stubCase.name) job の退避ファイルも選択言語のヘッダーで日本語を含まない",
+                     "stash: \(stash.prefix(200))")
+                let content = completion.flatMap { try? String(contentsOf: $0.sidecarURL, encoding: .utf8) } ?? ""
+                let missing = stubCase.headers.filter { !content.contains($0) }
+                mark(missing.isEmpty, "\(stubCase.name) job の .md に全ヘッダーが含まれる",
+                     "missing: \(missing), content: \(content.prefix(300))")
+                let leaked = leakedJapaneseHeaders(in: content)
+                mark(leaked.isEmpty, "\(stubCase.name) job のヘッダー行に日本語 («# 文字起こし» «## 要約» 等) が無い",
+                     "leaked: \(leaked)")
+                mark(stashNames(in: directory).isEmpty, "\(stubCase.name) job の完了後に退避が残らない",
                      "remaining: \(stashNames(in: directory))")
                 cleanup(directory)
             }
