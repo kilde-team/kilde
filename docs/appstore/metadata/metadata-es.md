@@ -965,3 +965,17 @@ contenido de los resúmenes.
 ```text
 Se ha corregido un problema por el que los encabezados del acta (.md) y el resumen automático se generaban en japonés al seleccionar como idioma de transcripción un idioma distinto del japonés (por ejemplo, inglés). Al seleccionar un idioma distinto del japonés, los encabezados y el resumen se generan ahora en inglés. Los resúmenes automáticos requieren macOS 26 o posterior con Apple Intelligence y se procesan en el dispositivo. Solo se crean si está activada la opción «Resumir la transcripción tras la grabación»; en caso contrario, se guarda únicamente la transcripción. Lo mismo aplica cuando el idioma se detecta automáticamente de la grabación y resulta ser distinto del japonés.
 ```
+
+## Novedades (0.65.0)
+
+Ampliación de los idiomas de salida de transcripciones y resúmenes a las cinco localizaciones
+compatibles (issue #688, parte pendiente de #681). Hasta 0.64.0, al seleccionar coreano, español o
+chino (simplificado) los encabezados del acta (.md) y el resumen automático seguían generándose en
+inglés (el pin del motor pasa de v0.29.0 a v0.30.0). El comportamiento con japonés e inglés no
+cambia. Escribe solo lo que hace la implementación (la política de copy habitual). No toques la
+precisión ni el contenido de los resúmenes. El chino tradicional no está incluido (sigue en inglés):
+escribe «chino (simplificado)», no solo «chino».
+
+```text
+Se ha corregido un problema por el que los encabezados del acta y el resumen automático se generaban en inglés al seleccionar coreano, español o chino (simplificado) como idioma de transcripción. Con estos idiomas, los encabezados y el resumen automático se generan ahora en el idioma seleccionado. El comportamiento con japonés e inglés no cambia. Los resúmenes automáticos requieren macOS 26 o posterior con Apple Intelligence y se procesan en el dispositivo. Solo se crean si está activada la opción «Resumir la transcripción tras la grabación». Lo mismo aplica cuando el idioma se detecta automáticamente de la grabación.
+```

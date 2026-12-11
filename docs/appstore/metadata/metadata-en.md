@@ -942,3 +942,16 @@ Do not touch the accuracy or the content of summaries.
 ```text
 Fixed an issue where the headings of the minutes (.md) and the automatic summary were written in Japanese when a language other than Japanese (such as English) was selected as the transcription language. When a language other than Japanese is selected, the headings and the summary are now written in English. Automatic summaries require macOS 26 or later with Apple Intelligence and are processed on the device. They are created only when “Summarize transcript after recording” is turned on; otherwise the transcript is saved without a summary. The same applies when the language is detected automatically from the recording and resolves to a language other than Japanese.
 ```
+
+## What's New (0.65.0)
+
+Transcript and summary output languages extended to the five supported locales (issue #688, the
+remaining part of #681). Up to 0.64.0, selecting Korean, Spanish or Chinese (Simplified) still
+produced English headings in the minutes (.md) and an English automatic summary (engine pin moves
+from v0.29.0 to v0.30.0). Japanese and English behavior is unchanged. Copy states only what ships
+(the standing copy policy). Do not touch the accuracy or the content of summaries. Traditional
+Chinese is not covered (still English): write "Simplified Chinese", not just "Chinese".
+
+```text
+Fixed an issue where the headings of the minutes and the automatic summary were written in English when Korean, Spanish, or Chinese (Simplified) was selected as the transcription language. With these languages, the headings and the automatic summary are now written in the selected language. The behavior with Japanese and English is unchanged. Automatic summaries require macOS 26 or later with Apple Intelligence and are processed on the device. They are created only when “Summarize transcript after recording” is turned on. The same applies when the language is detected automatically from the recording.
+```
