@@ -140,7 +140,13 @@ packages:
     # 文字起こしを失わない。GUI の要約経路 (TranscriptionCoordinator) は
     # エンジンの TranscriptionRun を経由しないため、TranscriptStash /
     # recoverOrphans / remove をこの版から GUI 側でも使う (kilde#629)
-    exactVersion: 0.28.0
+    # v0.29.0: 文字起こし・要約の出力言語 (kilde-cli-swift#159 — GUI の kilde#681 が消費)。
+    # サイドカー (.md) のヘッダー (# 文字起こし / ## 要約 など) と要約の指示文が
+    # 日本語に固定されていて、文字起こし言語に日本語以外を選んでも日本語で
+    # 出力されていた (issue #681)。この版から出力言語 (ja 既定 / en) を受け付け、
+    # 英語のときヘッダーと要約が英語で書き出される。GUI は文字起こし言語が
+    # 日本語以外のとき英語の出力言語を渡す。日本語のときの挙動は従前どおり
+    exactVersion: 0.29.0
   # GUI の自動更新 (issue #122)。Sparkle 2 のバイナリターゲット (macOS 12+) で、
   # リンクすると Sparkle.framework が Contents/Frameworks に埋め込まれる。
   # バージョンを固定する理由は kilde-cli-swift と同じ: 浮動参照だと上流の push が

@@ -928,3 +928,17 @@ that the app itself is unchanged. Do not promise better search visibility.
 ```text
 This is a maintenance release. There are no changes to the recording or transcription features. The description, search keywords and subtitle on the product page have been updated.
 ```
+
+## What's New (0.64.0)
+
+Localization fix for transcripts and summaries (issue #681). With a transcription language
+other than Japanese (such as English) selected, the headings of the minutes (.md sidecar)
+and the automatic summary were written in Japanese (the engine pin moves from v0.28.0 to
+v0.29.0; behavior with Japanese selected is unchanged). Copy states only what ships (the
+standing copy policy). With a non-Japanese language the output is **English** — do not write
+that the output is "in the selected language" (Korean, Spanish and Chinese also get English).
+Do not touch the accuracy or the content of summaries.
+
+```text
+Fixed an issue where the headings of the minutes (.md) and the automatic summary were written in Japanese when a language other than Japanese (such as English) was selected as the transcription language. When a language other than Japanese is selected, the headings and the summary are now written in English. Automatic summaries require macOS 26 or later with Apple Intelligence and are processed on the device. They are created only when “Summarize transcript after recording” is turned on; otherwise the transcript is saved without a summary. The same applies when the language is detected automatically from the recording and resolves to a language other than Japanese.
+```

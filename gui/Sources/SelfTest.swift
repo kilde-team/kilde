@@ -367,6 +367,16 @@ enum SelfTest {
             // 終わり、スタッシュの検査結果が失われる
             return
         }
+        // KILDE_GUI_SELFTEST_OUTPUT_LANGUAGE=1: サイドカーと要約の出力言語の配線
+        // (kilde#681 — エンジン kilde-cli-swift#159 の OutputLanguage の GUI 適用)。
+        // **実録画・実文字起こしを伴わない** (SelfTestOutputLanguage.swift)。
+        // «Job.localeID → OutputLanguage»・自動判定ロケール列からの解決の純関数と、
+        // 要約ステップをスタブに差し替えた summarizeAndWrite の en / ja 出力
+        // (退避・要約ステップ引数・確定 .md のヘッダー言語) を決定的に確かめる
+        if env["KILDE_GUI_SELFTEST_OUTPUT_LANGUAGE"] == "1" {
+            runOutputLanguage()
+            return
+        }
         // KILDE_GUI_SELFTEST_UPDATE=1: Sparkle 自動更新の配線と設定を確かめる (issue #122)。
         // 終了は reportUpdateSetup の中 (canCheckForUpdates の待ちがあるため)。
         // App Store ビルドには Sparkle が無い (issue #126) のでこの検証は対象外
@@ -1264,10 +1274,24 @@ enum SelfTest {
                     fail("要約がサイドカーに反映されていません (summary == nil)")
                 }
                 let text = (try? String(contentsOf: completion.sidecarURL, encoding: .utf8)) ?? ""
-                guard text.contains("## 要約") else {
-                    fail("サイドカーに «## 要約» がありません: \(completion.sidecarURL.path)")
+                let trimmedLocale = completion.job.localeID?
+                    .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                if trimmedLocale.isEmpty || trimmedLocale.lowercased() == "auto" {
+                    // 端末言語・自動判定では出力言語が ja / en のどちらにもなりうるため、
+                    // エンジンの parseSummary で両言語の要約節を判定する (issue #681)
+                    guard TranscriptFormatter.parseSummary(fromMarkdown: text) != nil else {
+                        fail("サイドカーに要約節 («## 要約» / «## Summary») がありません: \(completion.sidecarURL.path)")
+                    }
+                    let label = text.contains("## Summary") ? "Summary" : "要約"
+                    print("selftest: summary sections=\(label) confirmed")
+                } else {
+                    let expectedHeading = TranscriptionCoordinator.outputLanguage(
+                        forLocaleID: completion.job.localeID) == .ja ? "## 要約" : "## Summary"
+                    guard text.contains(expectedHeading) else {
+                        fail("サイドカーに «\(expectedHeading)» がありません: \(completion.sidecarURL.path)")
+                    }
+                    print("selftest: summary sections=\(expectedHeading.dropFirst(3)) confirmed")
                 }
-                print("selftest: summary sections=要約 confirmed")
             }
             fflush(stdout)
             exit(0)

@@ -147,7 +147,7 @@ extension SelfTest {
             // sleep だと MainActor の遅れで cancel がスタブ開始前に着地し、
             // «道中の中止» を再現できずに断言が外れうる
             let (started, startedContinuation) = AsyncStream.makeStream(of: Void.self)
-            let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, _ in
+            let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, _, _ in
                 // 要約の開始時点で退避が在ること («窓が塞がっている» の証拠)。
                 // 退避は隠しファイルの命名規約 (. 接頭辞 + .stash- マーカー) に従う
                 let names = ((try? FileManager.default.contentsOfDirectory(atPath: parentPath)) ?? [])
@@ -197,7 +197,7 @@ extension SelfTest {
             let coordinator = TranscriptionCoordinator()
             coordinator.licenseProvider = { LicenseContext(entitlement: .macAppStore) }
             let (started, startedContinuation) = AsyncStream.makeStream(of: Void.self)
-            let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, _ in
+            let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, _, _ in
                 // cancel が届くまで待ってから正常に返す — «要約は成功したが
                 // そのあとで中止» の経路。開始だけは親に知らせる (上と同じ理由)
                 startedContinuation.yield()
@@ -242,7 +242,7 @@ extension SelfTest {
             do {
                 completion = try await coordinator.summarizeAndWrite(
                     segments, job: job(recording: recording, template: .standard),
-                    summarize: { _, _, _, _, _ in stubSummary })
+                    summarize: { _, _, _, _, _, _ in stubSummary })
             } catch {
                 thrown = error
             }
@@ -276,7 +276,7 @@ extension SelfTest {
             do {
                 completion = try await coordinator.summarizeAndWrite(
                     segments, job: job(recording: recording, template: .standard),
-                    summarize: { _, _, _, _, _ in throw StubSummaryError() })
+                    summarize: { _, _, _, _, _, _ in throw StubSummaryError() })
             } catch {
                 thrown = error
             }
@@ -402,7 +402,7 @@ extension SelfTest {
                 var reachedSummary = false
             }
             let box = Box()
-            let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, _ in
+            let step: TranscriptionCoordinator.SummaryStep = { _, _, _, _, _, _ in
                 box.reachedSummary = true
                 return stubSummary
             }
