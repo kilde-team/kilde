@@ -963,5 +963,5 @@ seleccionado» (coreano, español y chino también reciben inglés). No toques l
 contenido de los resúmenes.
 
 ```text
-Se ha corregido un problema por el que los encabezados del acta (.md) y el resumen automático se generaban en japonés al seleccionar como idioma de transcripción un idioma distinto del japonés (por ejemplo, inglés). Al seleccionar un idioma distinto del japonés, los encabezados y el resumen se generan ahora en inglés. Los resúmenes automáticos requieren macOS 26 o posterior con Apple Intelligence y solo se crean si está activada la opción «Resumir la transcripción tras la grabación»; en caso contrario, se guarda únicamente la transcripción.
+Se ha corregido un problema por el que los encabezados del acta (.md) y el resumen automático se generaban en japonés al seleccionar como idioma de transcripción un idioma distinto del japonés (por ejemplo, inglés). Al seleccionar un idioma distinto del japonés, los encabezados y el resumen se generan ahora en inglés. Los resúmenes automáticos requieren macOS 26 o posterior con Apple Intelligence y se procesan en el dispositivo. Solo se crean si está activada la opción «Resumir la transcripción tras la grabación»; en caso contrario, se guarda únicamente la transcripción.
 ```
