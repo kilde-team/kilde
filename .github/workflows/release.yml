@@ -87,7 +87,10 @@ jobs:
           # gui/project.yml と同じ pin)
           # v0.28.0: 退避書き出し (TranscriptStash — kilde-cli-swift#153)。
           # gui/project.yml と同じ pin (kilde#629)
-          ref: v0.28.0
+          # v0.29.0: 文字起こし・要約の出力言語 (kilde-cli-swift#159 — GUI の
+          # kilde#681 が消費。サイドカー (.md) のヘッダーと要約の指示文が
+          # 出力言語 (ja 既定 / en) に従う)。gui/project.yml と同じ pin
+          ref: v0.29.0
           # private リポジトリ: GITHUB_TOKEN は他リポジトリを読めないため
           # fine-grained PAT (contents:read) を使う
           token: ${{ secrets.KILDE_CLI_SWIFT_TOKEN }}
