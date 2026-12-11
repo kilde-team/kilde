@@ -940,5 +940,5 @@ that the output is "in the selected language" (Korean, Spanish and Chinese also 
 Do not touch the accuracy or the content of summaries.
 
 ```text
-Fixed an issue where the headings of the minutes (.md) and the automatic summary were written in Japanese when a language other than Japanese (such as English) was selected as the transcription language. When a language other than Japanese is selected, the headings and the summary are now written in English.
+Fixed an issue where the headings of the minutes (.md) and the automatic summary were written in Japanese when a language other than Japanese (such as English) was selected as the transcription language. When a language other than Japanese is selected, the headings and the summary are now written in English. Automatic summaries require macOS 26 or later with Apple Intelligence and are created only when “Summarize transcript after recording” is turned on; otherwise the transcript is saved without a summary.
 ```

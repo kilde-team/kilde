@@ -517,8 +517,16 @@ final class TranscriptionCoordinator: ObservableObject {
                 // 決めて渡す (issue #681)。判定が無いときは nil (= summarizeAndWrite が
                 // job.localeID から決める既定経路。日本語のときは従来どおり変わらない)
                 let detectedLanguage = Self.detectedOutputLanguage(from: perTrackLocales)
+// 判定が無い «端末の言語設定» のジョブは、**文字起こしに実際に渡したロケール**で
+                // 決める (レビュー指摘 — PR #685)。要約完了時に `Locale.current` から
+                // 決め直すと、長い文字起こしの道中に macOS の言語が変わったときに
+                // «文字起こしは旧言語、見出しと要約だけ新言語» になりうる。明示ロケールの
+                // ジョブは nil のまま (summarizeAndWrite が job.localeID から決める既定経路)
+                let resolvedLanguage = detectedLanguage
+                    ?? ((localeAuto || job.localeID == nil)
+                        ? OutputLanguage(localeID: localeID) : nil)
                 let completion = try await self.summarizeAndWrite(
-                    segments, job: job, language: detectedLanguage)
+                    segments, job: job, language: resolvedLanguage)
                 self.finish(job: job, sidecarURL: completion.sidecarURL,
                             summary: completion.summary, summaryNote: completion.summaryNote)
             } catch {
