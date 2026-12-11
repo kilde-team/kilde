@@ -955,7 +955,7 @@ Esta es una versión de mantenimiento. No hay cambios en las funciones de grabac
 
 Corrección de localización de transcripciones y resúmenes (issue #681). Al seleccionar como
 idioma de transcripción un idioma distinto del japonés (por ejemplo, inglés), los encabezados
-del archivo de transcripción (.md) y el resumen automático se generaban en japonés (el pin
+del acta (.md) y el resumen automático se generaban en japonés (el pin
 del motor pasa de v0.28.0 a v0.29.0; con japonés seleccionado el comportamiento no cambia).
 Escribe solo lo que hace la implementación (la política de copy habitual). Con un idioma
 distinto del japonés la salida es **en inglés**: no escribas que la salida está «en el idioma
@@ -963,5 +963,5 @@ seleccionado» (coreano, español y chino también reciben inglés). No toques l
 contenido de los resúmenes.
 
 ```text
-Se ha corregido un problema por el que los encabezados del archivo de transcripción (.md) y el resumen automático se generaban en japonés al seleccionar como idioma de transcripción un idioma distinto del japonés (por ejemplo, inglés). Al seleccionar un idioma distinto del japonés, los encabezados y el resumen se generan ahora en inglés.
+Se ha corregido un problema por el que los encabezados del acta (.md) y el resumen automático se generaban en japonés al seleccionar como idioma de transcripción un idioma distinto del japonés (por ejemplo, inglés). Al seleccionar un idioma distinto del japonés, los encabezados y el resumen se generan ahora en inglés.
 ```
