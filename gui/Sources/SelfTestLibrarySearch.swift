@@ -1,4 +1,5 @@
 import Foundation
+import KildeCore
 
 /// 録画ライブラリ (issue #165) の UI 無し検証。
 /// 一時ディレクトリに **合成した文字起こしサイドカー 100 件** を書き、
@@ -144,6 +145,11 @@ enum SelfTestLibrarySearch {
         // 話者つき索引 (issue #566): 5 形式での話者復元は **別の臨時ディレクトリ** で
         // 検証する — メインの合成 (100 件) の時間計測と件数検証の前提を壊さないため
         runSpeakerIndexChecks()
+
+        // 英語ヘッダーの .md (issue #681): エンジンが language: .en で書く
+        // «# Transcript» / «## Summary» / «### Key points» 等が時刻なしの見出しとして
+        // 無視され、セグメント本文だけが正しく復元・検索されることを別ディレクトリで確かめる
+        runEnglishMarkdownChecks()
 
         try? FileManager.default.removeItem(at: directory)
         print("selftest: library failures=\(failures)")
@@ -459,6 +465,98 @@ enum SelfTestLibrarySearch {
               "話者つき索引で «予算» が \(stems.count) 件ヒット (実際 \(budget.count) 件)")
         check(speakerIndex.search("自分").isEmpty,
               "話者ラベルは本文検索に載らない («自分» は 0 件)")
+        try? FileManager.default.removeItem(at: directory)
+    }
+
+    // MARK: - 英語ヘッダーの .md (issue #681)
+
+    /// エンジンが `language: .en` で書き出す Markdown (`# Transcript` / `## Summary` /
+    /// `### Key points` / `### Decisions` / `### Action items`) を `LibraryIndex`
+    /// (`LibraryTranscriptParser.parseMarkdown`) が読んだとき:
+    /// - 英語の要約見出しは時刻が取れないため従来どおり無視される
+    /// - セグメントの開始時刻・話者・本文が正しく復元される
+    /// - 要約の箇条書きや見出し文言がセグメント本文や検索索引に混ざらない
+    /// を **パーサ本体を変えずに** 確認する (kilde#681 / kilde-cli-swift#159)
+    private static func runEnglishMarkdownChecks() {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kilde-selftest-library-en-md-\(UUID().uuidString)")
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        } catch {
+            check(false, "英語 .md 検証用の一時ディレクトリを作成できる: \(error)")
+            return
+        }
+        let sourceSegments = [
+            TranscriptSegment(
+                start: 0, end: 10,
+                text: "We should finalize the release schedule today.", speaker: "相手"),
+            TranscriptSegment(
+                start: 10, end: 20,
+                text: "Agreed, let us target Monday morning.", speaker: "自分"),
+            TranscriptSegment(
+                start: 20, end: 30,
+                text: "No speaker label on this closing note.", speaker: nil),
+        ]
+        let summary = MeetingSummary(
+            points: ["SummaryPointToken agreed on schedule"],
+            decisions: ["SummaryDecisionToken ship on Monday"],
+            actions: ["SummaryActionToken draft release notes"])
+        let markdown = TranscriptFormatter.markdown(
+            sourceSegments,
+            title: "Weekly Sync",
+            recordedAt: Date(timeIntervalSince1970: 1_798_761_601),
+            summary: summary,
+            language: .en)
+        check(markdown.contains("# Transcript") && markdown.contains("## Summary")
+              && markdown.contains("### Key points") && markdown.contains("### Decisions")
+              && markdown.contains("### Action items"),
+              "英語 .md の合成出力に英語ヘッダー (# Transcript / ## Summary / ### Key points 等) が含まれる")
+
+        let stem = "kilde-en-summary"
+        FileManager.default.createFile(
+            atPath: directory.appendingPathComponent("\(stem).mov").path, contents: Data())
+        FileManager.default.createFile(
+            atPath: directory.appendingPathComponent("\(stem).md").path,
+            contents: Data(markdown.utf8))
+
+        let entries = LibraryStore.scan(directory: directory) ?? []
+        check(entries.count == 1, "英語 .md サイドカー付き録画 1 件を走査できる (実際 \(entries.count) 件)")
+        let segments = entries.first?.segments ?? []
+        check(segments.count == sourceSegments.count,
+              "英語 .md から \(sourceSegments.count) セグメントを復元する (実際 \(segments.count) 件)")
+        for (offset, expected) in sourceSegments.enumerated() where offset < segments.count {
+            let actual = segments[offset]
+            check(actual.start == expected.start,
+                  "英語 .md seg \(offset) の開始時刻が一致する (実際 \(actual.start))")
+            check(actual.speaker == expected.speaker,
+                  "英語 .md seg \(offset) の話者が一致する (実際 \(actual.speaker ?? "nil"))")
+            check(actual.text == expected.text,
+                  "英語 .md seg \(offset) の本文が一致する (実際 «\(actual.text)»)")
+        }
+        let forbiddenSummaryTokens = [
+            "SummaryPointToken", "SummaryDecisionToken", "SummaryActionToken",
+            "## Summary", "### Key points", "### Decisions", "### Action items",
+            "# Transcript", "- Recorded:", "- Segments:",
+        ]
+        let leakedTokens = forbiddenSummaryTokens.filter { token in
+            segments.contains { $0.text.contains(token) }
+        }
+        check(leakedTokens.isEmpty,
+              "英語ヘッダー・要約の箇条書きがセグメント本文に混ざらない (混入: \(leakedTokens))")
+
+        let enIndex = LibraryIndex(entries: entries)
+        let bodyHit = enIndex.search("release schedule")
+        check(bodyHit.count == 1 && bodyHit.first?.segmentIndex == 0 && bodyHit.first?.start == 0,
+              "英語 .md の書き起こし本文が検索できる (ヒット \(bodyHit.count) 件)")
+        let closingHit = enIndex.search("closing note")
+        check(closingHit.count == 1 && closingHit.first?.segmentIndex == 2 && closingHit.first?.start == 20,
+              "英語 .md の末尾セグメント (話者なし) が検索できる (ヒット \(closingHit.count) 件)")
+        check(enIndex.search("SummaryPointToken").isEmpty
+              && enIndex.search("SummaryDecisionToken").isEmpty
+              && enIndex.search("SummaryActionToken").isEmpty
+              && enIndex.search("Key points").isEmpty,
+              "英語要約の箇条書き・見出しは本文検索にヒットしない")
+
         try? FileManager.default.removeItem(at: directory)
     }
 }

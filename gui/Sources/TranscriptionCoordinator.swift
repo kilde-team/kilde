@@ -512,7 +512,13 @@ final class TranscriptionCoordinator: ObservableObject {
                 // 残らない» をセルフテスト (SelfTestTranscriptStash) で決定的に
                 // 確かめられることにすること (エンジンの TranscriptionRun.summarizeAndWrite
                 // と同じ検証方式)
-                let completion = try await self.summarizeAndWrite(segments, job: job)
+                // «自動 (録音から判定)» (または非対応端末フォールバック) でトラックの
+                // ロケールが判定されていたら、その先頭の非 nil ロケールから出力言語を
+                // 決めて渡す (issue #681)。判定が無いときは nil (= summarizeAndWrite が
+                // job.localeID から決める既定経路。日本語のときは従来どおり変わらない)
+                let detectedLanguage = Self.detectedOutputLanguage(from: perTrackLocales)
+                let completion = try await self.summarizeAndWrite(
+                    segments, job: job, language: detectedLanguage)
                 self.finish(job: job, sidecarURL: completion.sidecarURL,
                             summary: completion.summary, summaryNote: completion.summaryNote)
             } catch {
@@ -521,7 +527,32 @@ final class TranscriptionCoordinator: ObservableObject {
         }
     }
 
-    /// 要約 1 ステップのシグネチャ (MeetingSummarizer.summarize と同じ形)。
+    /// 文字起こしジョブの言語設定 (`Job.localeID`) から出力言語を決める純関数
+    /// (issue #681 — エンジン kilde-cli-swift#159 の `OutputLanguage` への橋渡し)。
+    /// `summarizeAndWrite` で明示の `language` が渡されなかったときの既定計算に使う。
+    /// nil / «auto» はエンジン側の `OutputLanguage.init(localeID:)` が端末の言語へ解決する
+    nonisolated static func outputLanguage(forLocaleID localeID: String?) -> OutputLanguage {
+        OutputLanguage(localeID: localeID)
+    }
+
+    /// 録音からの自動判定で得たトラックごとのロケール列 (`perTrackLocales`) から
+    /// 出力言語を決める純関数 (issue #681)。空文字・空白のみ・«auto» を除いた先頭の
+    /// 具体的なロケールがあれば `OutputLanguage(localeID:)` を返し、無ければ nil
+    /// (`summarizeAndWrite` 側で `job.localeID` から決める既定経路) を返す
+    nonisolated static func detectedOutputLanguage(
+        from perTrackLocales: [String?]?
+    ) -> OutputLanguage? {
+        guard let perTrackLocales else { return nil }
+        for locale in perTrackLocales {
+            guard let trimmed = locale?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !trimmed.isEmpty,
+                  trimmed.lowercased() != "auto" else { continue }
+            return OutputLanguage(localeID: trimmed)
+        }
+        return nil
+    }
+
+    /// 要約 1 ステップのシグネチャ (MeetingSummarizer.summarize と同じ引数順)。
     /// summarizeAndWrite の `summarize` 引数の注入口 — 検証時はモデルに依らない
     /// スタブを渡す (エンジンの TranscriptionRun.summarize と同じ方式)
     typealias SummaryStep = (
@@ -529,6 +560,7 @@ final class TranscriptionCoordinator: ObservableObject {
         _ template: MeetingTemplate,
         _ license: LicenseContext,
         _ instructions: ComposerInstructions?,
+        _ language: OutputLanguage,
         _ onProgress: @escaping @Sendable (Double) -> Void
     ) async throws -> MeetingSummary
 
@@ -564,6 +596,7 @@ final class TranscriptionCoordinator: ObservableObject {
     func summarizeAndWrite(
         _ segments: [TranscriptSegment],
         job: Job,
+        language: OutputLanguage? = nil,
         summarize: SummaryStep? = nil
     ) async throws -> Completion {
         // 要約ありのときは出力を .md に強制する (要約は Markdown の先頭側に載る)。
@@ -575,6 +608,10 @@ final class TranscriptionCoordinator: ObservableObject {
         // 依らずファイル名だけで決まる
         let outputFormat = job.summaryTemplate != nil ? .markdown : job.format
         let title = Self.meetingTitle(fromRecordingName: job.recordingURL)
+        // 出力言語 (issue #681)。呼び出し元から判定済みの言語が渡されなければ
+        // job.localeID から決める («auto» / nil はエンジン側で端末言語へ解決)。
+        // 退避・要約・確定書き出しの 3 か所に同じ値を渡し、ヘッダーと要約の言語を揃える
+        let outputLanguage = language ?? Self.outputLanguage(forLocaleID: job.localeID)
 
         // 退避書き出し (kilde#629 — エンジン kilde-cli-swift#153)。
         var stashURL: URL?
@@ -588,7 +625,7 @@ final class TranscriptionCoordinator: ObservableObject {
             do {
                 stashURL = try TranscriptStash.write(
                     segments, as: outputFormat, besideRecording: job.recordingURL,
-                    title: title)
+                    title: title, language: outputLanguage)
             } catch {
                 // 退避の書き出しに失敗した場合は要約に進まず失敗させる
                 // (fail loud — エンジンと同じ。退避なしで要約に進むと、この変更が
@@ -651,16 +688,17 @@ final class TranscriptionCoordinator: ObservableObject {
                         if let summarize {
                             step = summarize
                         } else {
-                            step = { segs, tmpl, lic, inst, onProgress in
+                            step = { segs, tmpl, lic, inst, lang, onProgress in
                                 try await MeetingSummarizer.summarize(
                                     transcript: segs, template: tmpl,
                                     license: lic, instructions: inst,
-                                    onProgress: onProgress)
+                                    language: lang, onProgress: onProgress)
                             }
                         }
                         do {
                             summary = try await step(
                                 segments, template, license, job.summaryInstructions,
+                                outputLanguage,
                                 { progress in
                                     Task { @MainActor in
                                         self.setPhase(.summarizing(progress: progress), for: job)
@@ -717,7 +755,7 @@ final class TranscriptionCoordinator: ObservableObject {
             // 残らない — «キャンセルで出力ファイルが残らない» の根拠
             let writtenURL = try TranscriptWriter.write(
                 segments, as: outputFormat, besideRecording: job.recordingURL,
-                title: title, summary: summary)
+                title: title, summary: summary, language: outputLanguage)
             if let stashURL {
                 // 退避を消す**前に**確定サイドカーを耐久化する (エンジンの
                 // TranscriptionRun と同じ順序 — fsync は synchronizeSidecarForDurability)。
