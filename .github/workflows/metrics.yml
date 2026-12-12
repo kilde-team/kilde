@@ -22,6 +22,10 @@ name: ASC metrics ledger
 #   `git show FETCH_HEAD:data/metrics/sales-daily.csv` のように読む
 #   (main 作業コピーに data/metrics/ は現れない — CodeRabbit レビュー指摘 2026-11-19)
 #   **ブランチはデータストアであり main にはマージしない**
+# - **App Analytics の CSV はデータ日が鍵** (issue #691)。日次インスタンスは数日分の
+#   ローリング窓で後から改訂されるため、スクリプトは直近 5 インスタンスを読み、
+#   同じデータ日は一番新しい処理日付の行で上書く (列は date / processing_date + Apple の列)。
+#   遡って補完するときは workflow_dispatch の analytics-instances を大きくする
 # - **IAP の検知は CSV から再検査する** (実行中のメモリに依存しない)。issue 起票が
 #   失敗しても次回の実行が CSV の対象範囲を再検査して検知を回復できる (cubic レビュー
 #   指摘 2026-11-19)。重複起票の防止は «タイトルに日付範囲を含める» + 起票前の検索
@@ -45,6 +49,10 @@ on:
         description: "App Analytics の取得をスキップする (デバッグ用)"
         type: boolean
         default: false
+      analytics-instances:
+        description: "App Analytics で読む日次インスタンスの数 (空なら既定の 5。遡って補完するときは大きくする)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -121,6 +129,7 @@ jobs:
           ASC_KEY_B64: ${{ secrets.ASC_CI_KEY_B64 }}
           ASC_KEY_ID: ${{ secrets.ASC_CI_KEY_ID }}
           ASC_ISSUER: ${{ secrets.ASC_CI_ISSUER }}
+          INSTANCES: ${{ inputs.analytics-instances }}
         run: |
           # インスタンス未生成の日は 0 件で正常終了する設計 (スクリプト側で処理)。
           # レポート生成が始まれば翌日以降の実行で自動的に溜まり始める
@@ -128,7 +137,7 @@ jobs:
             --key-id "$ASC_KEY_ID" --issuer-id "$ASC_ISSUER" \
             --key-b64 "$ASC_KEY_B64" \
             analytics --app-id "$APP_ID" --reports "$ANALYTICS_REPORTS" \
-            --csv-dir "$DATA_DIR"
+            --csv-dir "$DATA_DIR" --instances "${INSTANCES:-5}"
 
       - name: Commit the fetched data
         id: commit

@@ -18,12 +18,16 @@ workflow の env 値を変えるだけで流用できる (kilde での設定値�
             アップデート) / IA1・IA1-M・FI1 (IAP — 接尾辞 M は Mac) を対象にする。
             定義の詳細は docs/metrics.md «IAP 販売数と DL の月次台帳» を参照
   analytics App Analytics API (analyticsReportRequests) の ONGOING リクエストを
-            (無ければ) 作成し、指定レポート名の日次インスタンスを CSV に追記する。
+            (無ければ) 作成し、指定レポート名の日次インスタンスを CSV に反映する。
             データは `analyticsReportInstances/{id}/segments` のダウンロード URL
-            (gzip CSV) から取得する — **これが ASC の実契約** (cubic レビュー指摘
+            (gzip TSV) から取得する — **これが ASC の実契約** (cubic レビュー指摘
             2026-11-19。instances 直下に data エンドポイントは存在しない)。
             インスタンスは Apple 側が翌日以降に生成するため、**未生成の日は 0 件で
-            正常終了する** (ジョブを失敗させない)
+            正常終了する** (ジョブを失敗させない)。
+            CSV は **データ日 (Apple の Date 列) を鍵** にし、同じ日は一番新しい
+            処理日付のインスタンスの行で上書く (日次インスタンスは数日分のローリング
+            窓で、後から改訂されるため — 詳細は _fetch_instances の docstring)
+            selftest  ネットワーク無しで CSV 反映ロジックを検証する
 
 重複排除: 両サブコマンドとも、既存 CSV を読み込んで同一キーの行は追記しない。
 Sales Report は配信が後になる地域があるため、同じ日付を複数回取得しても安全に
@@ -47,6 +51,11 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+
+# API / セグメント (S3 の署名 URL) それぞれのリクエストのタイムアウト秒。S3 は
+# まれに応答が戻らないことがあり (2026-12-12 実測)、タイムアウトが無いと日次ジョブが
+# ジョブ全体の制限時間まで止まる
+REQUEST_TIMEOUT = 120
 
 # JWT は発行から 19 分有効 (Apple の上限は 20 分)。サブコマンド 1 回の実行で共有する
 _TOKEN: dict[str, str] = {}
@@ -142,7 +151,7 @@ def _get(url: str, token: str, gzip_ok: bool = False):
         headers["Accept"] = "application/a-gzip"
     rq = urllib.request.Request(url, headers=headers)
     try:
-        resp = urllib.request.urlopen(rq)
+        resp = urllib.request.urlopen(rq, timeout=REQUEST_TIMEOUT)
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")
         raise SystemExit(f"ASC API error {e.code} for {url}: {body[:300]}")
@@ -305,13 +314,24 @@ def cmd_analytics(args: argparse.Namespace) -> None:
             _fetch_instances(token, rid, name, args)
 
 
-def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) -> None:
-    """日次インスタンスを列挙し、segments のダウンロード URL (gzip CSV) を
-    そのまま CSV に蓄積する。CSV の列は Apple が出した形式をそのまま保持する
-    (date 列はインスタンスの processingDate — granularity は «DAILY» という
-    粒度の値で日付ではないため、重複排除キーには使えない)。"""
-    url = f"{REPORT_INSTANCES_URL}/{rid}/instances?filter[granularity]=DAILY&limit=200"
-    instances: list[dict] = []
+# 1 回の実行で読む日次インスタンスの数。日次インスタンスは «処理日付の数日前〜前日» の
+# ローリング窓で、**同じデータ日は最大 3 インスタンスに現れ、後のインスタンスで値が
+# 改訂される** (2026-12-12 実測: 11-20 の表示が 3 → 5 に増えた)。直近 5 件を読めば
+# 前回実行以降の新しい日と、改訂の入り切った直近日をカバーできる
+ANALYTICS_LOOKBACK_INSTANCES = 5
+# インスタンス一覧のページサイズ。**大きくしてはいけない** — limit=200 は応答まで
+# 60 秒を超えるか一部のインスタンスしか返らないことを 2026-12-12 に実測した
+# (limit=10 なら 1〜2 秒で全ページ取れる)。その結果、旧実装は最古の 2 インスタンス
+# しか読めず、CSV が 2026-11-17 分で止まっていた
+INSTANCE_PAGE_SIZE = 10
+CSV_KEY_COLUMNS = ["date", "processing_date"]
+
+
+def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, str]]:
+    """日次インスタンスを (processingDate, id) の古い順で返す (新しいものほど count 件)。
+    一覧は処理日付の昇順で、本文の links.next でページングする。"""
+    url = f"{REPORT_INSTANCES_URL}/{rid}/instances?filter[granularity]=DAILY&limit={INSTANCE_PAGE_SIZE}"
+    instances: list[tuple[str, str]] = []
     while url:
         try:
             data, url = _get(url, token)
@@ -319,78 +339,155 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
             # レポートのインスタンスがまだ生えていない日は 404 になる
             # («relationship 'instances' does not exist» など) — 未生成として 0 件で続行
             if "404" in str(e):
-                print(f"analytics: {name} — インスタンス未生成 (404, 0 件)")
-                return
+                print("analytics: インスタンス未生成 (404, 0 件)")
+                return []
             raise
-        instances += data.get("data", [])
+        for inst in data.get("data", []):
+            pdate = (inst.get("attributes", {}) or {}).get("processingDate", "")
+            if pdate:
+                instances.append((pdate, inst["id"]))
+    return instances[-count:] if count > 0 else []
+
+
+def latest_rows_by_date(instance_rows: list[tuple[str, list[list[str]]]],
+                        columns: list[str]) -> dict[str, tuple[str, list[list[str]]]]:
+    """インスタンス別の行を **データ日 (Apple の Date 列) ごと**にまとめ、同じ日は
+    一番新しい処理日付のインスタンスの行セットで上書きする → {データ日: (processingDate, 行)}。
+    instance_rows は処理日付の古い順に渡す。Date 列が空の行は読み捨てる。"""
+    if "Date" not in columns:
+        raise SystemExit(f"セグメントに Date 列がありません: {columns}")
+    di = columns.index("Date")
+    out: dict[str, tuple[str, list[list[str]]]] = {}
+    for pdate, rows in instance_rows:
+        # インスタンス内でまとめてから代入する (古いインスタンスの行に足さない)
+        by_date: dict[str, list[list[str]]] = {}
+        for row in rows:
+            if len(row) == len(columns) and row[di]:
+                by_date.setdefault(row[di], []).append(row)
+        for ddate, grouped in by_date.items():
+            out[ddate] = (pdate, grouped)
+    return out
+
+
+def merge_by_date(existing: dict[str, tuple[str, list]], latest: dict[str, tuple[str, list]]) -> list[str]:
+    """既存 CSV に最新インスタンスの行セットを日付単位で反映し、変更のあったデータ日を返す。
+    既存に無い日、または **より新しい処理日付** で生成し直された日だけを上書きする
+    (Apple は数日遅れで値を改訂するため)。それ以外の日は触らない。"""
+    changed = []
+    for ddate in sorted(latest):
+        pdate = latest[ddate][0]
+        if ddate not in existing or existing[ddate][0] < pdate:
+            existing[ddate] = latest[ddate]
+            changed.append(ddate)
+    return changed
+
+
+def _read_ledger(csv_path: Path) -> tuple[list[str], dict[str, tuple[str, list[list[str]]]], int]:
+    """既存 CSV を (Apple の列, {データ日: (processing_date, 行のリスト)}, 旧形式の行数) に読む。
+    2026-12-11 までの実装は `date` 列を空のまま行を追記していたため、date が空の行は
+    **重複した無効行** として除外する (元の行は metrics-data ブランチの git 履歴に残る)。"""
+    header = _read_header(csv_path)
+    if not header:
+        return [], {}, 0
+    columns = [c for c in header if c not in CSV_KEY_COLUMNS]
+    rows: dict[str, tuple[str, list[list[str]]]] = {}
+    legacy = 0
+    with csv_path.open(newline="") as f:
+        for row in csv.DictReader(f):
+            if not (row.get("date") or ""):
+                if any((v or "") for v in row.values()):
+                    legacy += 1
+                continue
+            pdate = row.get("processing_date", "")
+            rows.setdefault(row["date"], (pdate, []))[1].append([row.get(c, "") for c in columns])
+    return columns, rows, legacy
+
+
+def _write_ledger(csv_path: Path, columns: list[str],
+                  rows: dict[str, tuple[str, list[list[str]]]]) -> None:
+    """{データ日: (processing_date, 行のリスト)} を日付順で書き出す (一時ファイル → 置換)。"""
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = csv_path.with_suffix(csv_path.suffix + ".tmp")
+    with tmp.open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(CSV_KEY_COLUMNS + columns)
+        for ddate in sorted(rows):
+            pdate, values = rows[ddate]
+            for row in values:
+                writer.writerow([ddate, pdate] + row)
+    tmp.replace(csv_path)
+
+
+def _merged_columns(existing_columns: list[str], existing: dict, seg_columns: list[str]) -> list | None:
+    """CSV に書き出す Apple の列順を返す。既存の有効な行が無い (空ファイル、または旧形式の
+    行だけ) 場合は新データの列に合わせて作り直す。既存の有効な行に有る列が新データに
+    無い場合は None (後退 — 何も書かない)。
+    旧形式だけのファイルで既存ヘッダをそのまま «既存列» にすると、初期に一度だけ
+    取れた別の列構成のせいで以後の行がすべて «後退» で弾かれるため、有効な行で判定する。"""
+    if not existing:
+        return list(seg_columns)
+    if set(existing_columns) - set(seg_columns):
+        return None
+    return existing_columns + [c for c in seg_columns if c not in existing_columns]
+
+
+def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) -> None:
+    """日次インスタンスの新しい方から N 件のセグメント (gzip TSV) を読み、
+    **データ日ごとに一番新しいインスタンスの行** を CSV に反映する。
+
+    CSV の列は `date` (データ日 = Apple の Date 列) / `processing_date` (生成した
+    インスタンスの処理日付) + Apple が出した列をそのまま保持する。1 データ日 = 複数行
+    (イベント × ソース × 地域…) で、**データ日はファイル内で一意**。反映は日付単位の
+    上書きなので、巻き戻ることはない (古い処理日付の行が新しい行を置くことはない)。"""
+    slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+    out_path = Path(args.csv_dir) / f"{slug}.csv"
+    instances = _list_daily_instances(token, rid, args.instances)
     if not instances:
         print(f"analytics: {name} — インスタンス未生成 (0 件)")
         return
-    slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
-    out_path = Path(args.csv_dir) / f"{slug}.csv"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    seen = _read_keys(out_path, ("date",))
-    new_rows = 0
-    fetched_days = 0
-    for inst in instances:
-        date = (inst.get("attributes", {}) or {}).get("processingDate", "")
-        iid = inst["id"]
-        if not date or date in seen:
-            continue
+    fetched: list[tuple[str, list[list[str]]]] = []
+    seg_columns: list[str] = []
+    for pdate, iid in instances:
         try:
-            rows, columns = _download_segment_rows(token, iid)
+            rows, cols = _download_segment_rows(token, iid)
         except SystemExit as e:
             print(f"analytics: {name} {iid} データ取得失敗 (スキップ): {e}")
             continue
-        if not columns:
-            # セグメントに本文が無い日 (集計中) は記録しない — 次回の実行で
-            # まだ seen に入っていないので再取得される
+        if not cols:
+            # セグメントに本文が無い日 (集計中) は記録しない — 次回の実行で再取得される
             continue
-        # 既存 CSV のヘッダと列名を突き合わせる (Apple は列の位置・集合を変えることが
-        # あるため、位置合わせのまま追記すると値が別の列に入る — CodeRabbit /
-        # cubic レビュー指摘 2026-11-19)
-        existing_header = _read_header(out_path)
-        header = ["date"] + columns
-        if existing_header and header != existing_header:
-            # 集合ではなく **順序を含めて** 比較する (同じ列集合が別順序で来た日に
-            # 検知しないと、以降の追記が既存の列にずれて一次データを壊す — cubic
-            # レビュー指摘 2026-11-19)
-            if set(header) == set(existing_header):
-                # 列順だけの変化: 既存ヘッダを維持し、名前で対応付けて追記する
-                header = existing_header
-            elif not set(existing_header) < set(header):
-                # 既存列が新データに無い場合 (レポート定義の後退や、削除と追加の
-                # 同時発生 — cubic レビュー指摘 2026-11-19: これを «追加» 扱いに
-                # すると削除された列の履歴が消える) は安全のためスキップし、
-                # 手動確認を促す
-                print(f"analytics: {name} {date} 列構成の後退を検知 — スキップ (手動確認が必要)")
-                continue
-            else:
-                # 新列の追加 (既存列はすべて維持): 既存行を新ヘッダに合わせて
-                # 書き直し (旧分の新列は空欄) — 捨てずにヘッダを拡張する
-                # (cubic レビュー指摘 2026-11-19)
-                with out_path.open(newline="") as f:
-                    old_rows = list(csv.reader(f))
-                with out_path.open("w", newline="") as f:
-                    writer = csv.writer(f)
-                    writer.writerow(header)
-                    for orow in old_rows[1:]:
-                        orowd = dict(zip(existing_header, orow))
-                        writer.writerow([orowd.get(c, "") for c in header])
-                print(f"analytics: {name} 列構成の変化を検知 — 既存 {len(old_rows) - 1} 行を新ヘッダに書き直した")
-                existing_header = header
-        idx = {c: i for i, c in enumerate(columns)}
-        with out_path.open("a", newline="") as f:
-            writer = csv.writer(f)
-            if out_path.stat().st_size == 0 or not existing_header:
-                writer.writerow(header)
-            for row in rows:
-                drow = dict(zip(columns, row))
-                writer.writerow([drow.get(c, "") for c in header])
-                new_rows += 1
-        seen.add(date)
-        fetched_days += 1
-    print(f"analytics: {name} — {len(instances)} インスタンス中 {fetched_days} 日分・{new_rows} 行追記")
+        if seg_columns and cols != seg_columns:
+            # 列構成はインスタンス間で同じはず。違う日は値が別の列に入るため読まない
+            print(f"analytics: {name} {pdate} 列構成が他のインスタンスと違う — スキップ (手動確認が必要)")
+            continue
+        seg_columns = cols
+        fetched.append((pdate, rows))
+    if not fetched:
+        print(f"analytics: {name} — {len(instances)} インスタンス中 0 件取得 (0 日)")
+        return
+    existing_columns, existing, legacy = _read_ledger(out_path)
+    if legacy:
+        print(f"analytics: {name} 旧形式の行 (date 空) {legacy} 行を除外しました "
+              f"(重複した無効行 — 元は metrics-data の git 履歴に残る)")
+    columns = _merged_columns(existing_columns, existing, seg_columns)
+    if columns is None:
+        print(f"analytics: {name} 列構成の後退を検知 — スキップ (手動確認が必要): "
+              f"{sorted(set(existing_columns) - set(seg_columns))}")
+        return
+    by_name = {d: (p, [dict(zip(existing_columns, r)) for r in rs]) for d, (p, rs) in existing.items()}
+    latest = {d: (p, [dict(zip(seg_columns, r)) for r in rs])
+              for d, (p, rs) in latest_rows_by_date(fetched, seg_columns).items()}
+    changed = merge_by_date(by_name, latest)
+    if not changed:
+        print(f"analytics: {name} — {len(instances)} インスタンス中 {len(fetched)} 件取得・"
+              f"変更なし ({len(by_name)} 日分)")
+        return
+    rows = {d: (p, [[v.get(c, "") for c in columns] for v in vs]) for d, (p, vs) in by_name.items()}
+    _write_ledger(out_path, columns, rows)
+    n_rows = sum(len(rs) for _, rs in rows.values())
+    print(f"analytics: {name} — {len(instances)} インスタンス中 {len(fetched)} 件取得・"
+          f"{len(changed)} 日を反映 ({changed[0]} 〜 {changed[-1]}), "
+          f"全 {len(rows)} 日・{n_rows} 行")
 
 
 def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]], list[str]]:
@@ -407,11 +504,12 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
                 continue
             rq = urllib.request.Request(dl)
             try:
-                with urllib.request.urlopen(rq) as resp:
+                with urllib.request.urlopen(rq, timeout=REQUEST_TIMEOUT) as resp:
                     raw = resp.read()
-            except urllib.error.URLError as e:
-                # 署名 URL の期限切れ・一時障害 (403/404 など)。1 セグメントの
-                # 失敗で日次ジョブ全体が落ちないように、空の結果を返す
+            except OSError as e:  # URLError / HTTPError / TimeoutError
+                # 署名 URL の期限切れ・一時障害 (403/404 など) とタイムアウト。
+                # 1 セグメントの失敗で日次ジョブ全体が落ちないように、空の結果を返す
+                # (空で返したインスタンスは «集計中» と同じ扱いで次回に読み直される)
                 print(f"analytics: セグメントのダウンロード失敗 (スキップ): {e}")
                 return [], []
             if raw[:2] == b"\x1f\x8b":
@@ -452,9 +550,18 @@ def main() -> None:
     a.add_argument("--app-id", required=True)
     a.add_argument("--reports", required=True, help="カンマ区切りのレポート名")
     a.add_argument("--csv-dir", required=True, help="CSV の保存先ディレクトリ")
+    a.add_argument("--instances", type=int, default=ANALYTICS_LOOKBACK_INSTANCES,
+                   help=f"読む日次インスタンスの数 (既定: {ANALYTICS_LOOKBACK_INSTANCES}。"
+                        "遡って補完するときは大きくする)")
     a.set_defaults(func=cmd_analytics)
 
+    t = sub.add_parser("selftest", help="オフライン検証 (CSV 反映ロジック)")
+    t.set_defaults(func=lambda _args: selftest())
+
     args = ap.parse_args()
+    if args.cmd == "selftest":
+        args.func(args)
+        return
     if not (args.key_id and args.issuer_id):
         raise SystemExit("--key-id / --issuer-id (または ASC_KEY_ID / ASC_ISSUER 環境変数) は必須です")
     tmp_key = None
@@ -471,6 +578,74 @@ def main() -> None:
     finally:
         if tmp_key and os.path.exists(tmp_key):
             os.unlink(tmp_key)
+
+
+
+
+def selftest() -> None:
+    """オフライン検証: CSV 反映ロジック (ローリング窓・日付単位の上書き・旧形式の除外)。"""
+    import tempfile
+
+    cols = ["Date", "Event", "Counts"]
+    # 1) ローリング窓: 同じデータ日は一番新しい処理日付のインスタンスの «行セット» で
+    #    上書く (行を足さない)。Date が空の行は読み捨てる
+    latest = latest_rows_by_date([
+        ("2026-11-19", [["2026-11-17", "Impression", "3"], ["2026-11-17", "Tap", "1"]]),
+        ("2026-11-20", [["2026-11-17", "Impression", "5"], ["2026-11-18", "Impression", "4"],
+                        ["", "x", "1"]]),
+        ("2026-11-21", [["2026-11-18", "Impression", "7"]]),
+    ], cols)
+    assert latest == {
+        "2026-11-17": ("2026-11-20", [["2026-11-17", "Impression", "5"]]),
+        "2026-11-18": ("2026-11-21", [["2026-11-18", "Impression", "7"]]),
+    }, latest
+
+    # 2) 反映: 新しい日と、より新しい処理日付の日は上書き。同じ・古い処理日付は触らない
+    existing = {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-22", ["b"])}
+    cand = {"2026-11-17": ("2026-11-19", ["A"]), "2026-11-18": ("2026-11-21", ["B"]),
+            "2026-11-19": ("2026-11-21", ["C"])}
+    assert merge_by_date(existing, cand) == ["2026-11-19"], existing
+    assert existing == {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-22", ["b"]),
+                        "2026-11-19": ("2026-11-21", ["C"])}, existing
+
+    # 3) 旧形式の行 (date 空) は除外し、有効な行は 1 データ日複数行で読む。書き出しは日付順
+    with tempfile.TemporaryDirectory() as tmp:
+        p = Path(tmp) / "x.csv"
+        p.write_text("date,processing_date,Date,Event,Counts\n"
+                     ",,2026-11-17,Impression,5\n"
+                     ",,2026-11-17,Impression,5\n"
+                     "2026-11-18,2026-11-21,2026-11-18,Impression,4\n"
+                     "2026-11-18,2026-11-21,2026-11-18,Page view,10\n"
+                     "2026-11-19,2026-11-21,2026-11-19,Tap,2\n", encoding="utf-8")
+        columns, rows, legacy = _read_ledger(p)
+        assert columns == ["Date", "Event", "Counts"] and legacy == 2, (columns, legacy)
+        assert rows == {"2026-11-18": ("2026-11-21", [["2026-11-18", "Impression", "4"],
+                                                       ["2026-11-18", "Page view", "10"]]),
+                        "2026-11-19": ("2026-11-21", [["2026-11-19", "Tap", "2"]])}, rows
+        del rows["2026-11-19"]
+        _write_ledger(p, columns, rows)
+        assert p.read_text(encoding="utf-8").splitlines() == [
+            "date,processing_date,Date,Event,Counts",
+            "2026-11-18,2026-11-21,2026-11-18,Impression,4",
+            "2026-11-18,2026-11-21,2026-11-18,Page view,10"], p.read_text(encoding="utf-8")
+        assert _read_ledger(p)[1] == rows
+        assert _read_ledger(Path(tmp) / "none.csv") == ([], {}, 0)
+
+    # 4) 列構成: 有効な行が無ければ作り直す / 後退は None / 追加は末尾に足す
+    assert _merged_columns(["Campaign", "Date"], {}, ["Date", "Event"]) == ["Date", "Event"]
+    assert _merged_columns(["Date", "Event"], {"2026-11-18": ("x", [])}, ["Date"]) is None
+    assert _merged_columns(["Event", "Date"], {"2026-11-18": ("x", [])},
+                           ["Date", "Event", "Counts"]) == ["Event", "Date", "Counts"]
+
+    # 5) Date 列が無いセグメントは受け付けない (値が別の列に入るのを防ぐ)
+    try:
+        latest_rows_by_date([("2026-11-19", [])], ["Event", "Counts"])
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("Date 列が無い場合は失敗すべき")
+
+    print("SELFTEST_OK")
 
 
 if __name__ == "__main__":
