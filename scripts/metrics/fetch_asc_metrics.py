@@ -146,19 +146,20 @@ def _get(url: str, token: str, gzip_ok: bool = False):
     """GET を実行して (body, next_url) を返す。gzip_ok は Sales Report 用
     (Accept: application/a-gzip 必須 — JSON だと 406 で拒否される)。
     next_url は HTTP の Link ヘッダと JSON 本文の links.next の両方を見る
-    (Analytics 系は本文側でページングするため)。"""
+    (Analytics 系は本文側でページングするため)。
+    失敗はすべて SystemExit (HTTP エラーは AscHttpError) に揃える — 呼び出し側は
+    «未生成» と «失敗» を例外の型で区別できる。"""
     headers = {"Authorization": f"Bearer {token}"}
     if gzip_ok:
         headers["Accept"] = "application/a-gzip"
     rq = urllib.request.Request(url, headers=headers)
     try:
         resp = urllib.request.urlopen(rq, timeout=REQUEST_TIMEOUT)
+        raw = resp.read()
     except urllib.error.HTTPError as e:
-        body = e.read().decode(errors="replace")
-        raise SystemExit(f"ASC API error {e.code} for {url}: {body[:300]}")
-    except OSError as e:  # URLError / TimeoutError など (HTTP 以外の失敗)
+        raise AscHttpError(e.code, e.read().decode(errors="replace"), url) from e
+    except (OSError, http.client.HTTPException) as e:  # URLError / TimeoutError / IncompleteRead など
         raise SystemExit(f"ASC API request failed for {url}: {type(e).__name__}: {e}") from e
-    raw = resp.read()
     if gzip_ok:
         if raw[:2] == b"\x1f\x8b":
             raw = gzip.decompress(raw)
@@ -166,7 +167,10 @@ def _get(url: str, token: str, gzip_ok: bool = False):
     link = resp.headers.get("Link") or ""
     m = re.search(r'<([^>]+)>; rel="next"', link)
     next_url = m.group(1) if m else None
-    data = json.loads(raw)
+    try:
+        data = json.loads(raw)
+    except ValueError as e:
+        raise SystemExit(f"ASC API returned invalid JSON for {url}: {e}") from e
     if not next_url:
         # 本文側のページング (Analytics の reports / instances / segments はこちら)
         body_next = (data.get("links", {}) or {}).get("next")
@@ -285,11 +289,13 @@ def _pick_ongoing_request(token: str, app_id: str) -> str | None:
 
 def _is_auth_error(error: BaseException) -> bool:
     """ASC API の 401 / 403 (鍵の失効・権限不足) かどうか。"""
-    message = str(error)
-    return "ASC API error 401" in message or "ASC API error 403" in message
+    return isinstance(error, AscHttpError) and error.code in (401, 403)
 
 
 def cmd_analytics(args: argparse.Namespace) -> None:
+    if args.instances < 1:
+        # レポート単位の例外処理に捕まらせず、ここで即座に拒否する
+        raise SystemExit("--instances は 1 以上を指定してください")
     token = make_token(args.key_id, args.issuer_id, _key_file(args))
     # ONGOING のリクエストが無ければ作る。レポート一覧の生成は Apple 側で
     # 翌日以降に行われる (docs/appstore/metadata/metrics.md の既知制約)
@@ -317,21 +323,30 @@ def cmd_analytics(args: argparse.Namespace) -> None:
     if missing:
         # レポート一覧は Apple 側の生成が終わるまで現れない名前がある — 0 件で続行
         print(f"analytics: レポート未生成 (0 件で続行): {', '.join(missing)}")
+    failed: list[str] = []
     for name in wanted:
         rid = reports.get(name)
         if not rid:
             continue
         try:
-            _fetch_instances(token, rid, name, args)
+            _fetch_instances(token, rid, name, args, failed)
+        except LedgerFormatError:
+            # レポート/CSV の形式が前提と違い、放置しても直らない — 手動確認させる
+            raise
         except (SystemExit, OSError, http.client.HTTPException) as e:
-            # レポート単位で失敗を隔離する。ここを落とすと analytics ステップ全体が
-            # 失敗し、後段の «Commit the fetched data» (sales の行も一緒にコミットする)
-            # と IAP の再検査まで飛んでしまう
             if _is_auth_error(e):
                 # 認証・権限の失敗は «未生成» とは別物。握りつぶすと権限が外れた間ずっと
                 # 欠測に気づけないため、ジョブを失敗させる
                 raise
-            print(f"analytics: {name} の取得に失敗しました (スキップ): {e}")
+            # レポート単位の失敗は他のレポートに波及させないが、最後に必ず失敗として
+            # 表面化する (下の SystemExit) — «成功» のまま欠測を残さない
+            print(f"analytics: {name} の取得に失敗しました: {e}")
+            failed.append(name)
+    if failed:
+        raise SystemExit(
+            f"analytics: {len(failed)} 件の取得に失敗しました ({', '.join(failed[:8])}) — "
+            "タイムアウト等は次回の実行で読み直されます。窓の外れた分は analytics-instances "
+            "を広げた手動実行で補ってください")
 
 
 # 1 回の実行で読む日次インスタンスの数。日次インスタンスは «処理日付の数日前〜前日» の
@@ -345,6 +360,30 @@ ANALYTICS_LOOKBACK_INSTANCES = 5
 # しか読めず、CSV が 2026-11-17 分で止まっていた
 INSTANCE_PAGE_SIZE = 10
 CSV_KEY_COLUMNS = ["date", "processing_date"]
+# 集計値の列。行の同一判定 (改訂の上書き) には使わない — これ以外の列が同じ行は
+# «同じ内訳の改訂» とみなす
+COUNT_COLUMNS = ("Counts", "Unique Counts")
+
+
+class AscHttpError(SystemExit):
+    """HTTP エラー応答。code / body を持つ (呼び出し側が «未生成 404» と認証エラーを
+    エラー本文・コードで判定するために、メッセージ文字列ではなく構造化して持つ)。"""
+
+    def __init__(self, code: int, body: str, url: str) -> None:
+        super().__init__(f"ASC API error {code} for {url}: {body[:300]}")
+        self.code = code
+        self.body = body
+        self.url = url
+
+
+class LedgerFormatError(SystemExit):
+    """レポートまたは CSV の形式が前提と違う (Date 列の消失など)。放置しても直らず、
+    «未生成» や «一時的な失敗» とは別に手動確認が必要な状態。"""
+
+
+def _row_key(columns: list[str], row: list[str]) -> tuple:
+    """行の同一判定に使う鍵 (集計値の列を除く全列)。"""
+    return tuple(v for c, v in zip(columns, row) if c not in COUNT_COLUMNS)
 
 
 def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, str]]:
@@ -353,18 +392,18 @@ def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, s
     ページングする。新しい方を取るには末尾まで読む必要があるため、リクエスト数は
     日数とともに増える (1 ページ 10 件・0.5 秒程度)。ジョブの制限時間を押し上げる
     ようになったら、絞り込み (filter[processingDate]) の利用を検討する。"""
+    if count < 1:
+        raise SystemExit("--instances は 1 以上を指定してください")
     url = f"{REPORT_INSTANCES_URL}/{rid}/instances?filter[granularity]=DAILY&limit={INSTANCE_PAGE_SIZE}"
     instances: list[tuple[str, str]] = []
     while url:
         try:
             data, url = _get(url, token)
-        except SystemExit as e:
-            # レポートのインスタンスがまだ生えていない日は 404 になる
-            # («relationship 'instances' does not exist» など) — 未生成として 0 件で続行
-            if "404" in str(e) and "instances" in str(e):
-                # «relationship 'instances' does not exist» など、インスタンスが
-                # 未生成であることを示す 404 だけを «0 件» にする。それ以外の 404
-                # (レポート ID の誤りなど) は失敗として扱い、欠落を検知できるようにする
+        except AscHttpError as e:
+            if e.code == 404 and "instances" in e.body:
+                # «relationship 'instances' does not exist» など、インスタンスが未生成である
+                # ことを示す 404 だけを «0 件» にする。それ以外の 404 (レポート ID の誤り
+                # など) は失敗として扱い、欠落を検知できるようにする
                 print("analytics: インスタンス未生成 (404, 0 件)")
                 return []
             raise
@@ -372,8 +411,6 @@ def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, s
             pdate = (inst.get("attributes", {}) or {}).get("processingDate", "")
             if pdate:
                 instances.append((pdate, inst["id"]))
-    if count < 1:
-        raise SystemExit("--instances は 1 以上を指定してください")
     # 並びは API の昇順を前提にせず、ここで処理日付順に並べ替える
     instances.sort()
     return instances[-count:]
@@ -383,9 +420,11 @@ def latest_rows_by_date(instance_rows: list[tuple[str, list[list[str]]]],
                         columns: list[str]) -> dict[str, tuple[str, list[list[str]]]]:
     """インスタンス別の行を **データ日 (Apple の Date 列) ごと**にまとめ、同じ日は
     一番新しい処理日付のインスタンスの行セットで上書きする → {データ日: (processingDate, 行)}。
+    同じ処理日付のインスタンスが複数ある場合は、内訳 (集計値以外の列) が同じ行を
+    «改訂» として後のインスタンスで置き換え、新しい内訳の行だけ足す。
     instance_rows は処理日付の古い順に渡す。Date 列が空の行は読み捨てる。"""
     if "Date" not in columns:
-        raise SystemExit(f"セグメントに Date 列がありません: {columns}")
+        raise LedgerFormatError(f"セグメントに Date 列がありません: {columns}")
     di = columns.index("Date")
     out: dict[str, tuple[str, list[list[str]]]] = {}
     for pdate, rows in instance_rows:
@@ -397,18 +436,22 @@ def latest_rows_by_date(instance_rows: list[tuple[str, list[list[str]]]],
         for ddate, grouped in by_date.items():
             prev = out.get(ddate)
             if prev is not None and prev[0] == pdate:
-                # 同じ処理日付の別インスタンスが同じデータ日を持つ場合は行を併せる
-                # (同一内容の行は重複させない)。片方だけ残すと行が欠ける
-                seen = {tuple(r) for r in prev[1]}
-                grouped = prev[1] + [r for r in grouped if tuple(r) not in seen]
+                merged = {_row_key(columns, r): r for r in prev[1]}
+                merged.update((_row_key(columns, r), r) for r in grouped)
+                grouped = list(merged.values())
             out[ddate] = (pdate, grouped)
     return out
 
 
-def merge_by_date(existing: dict[str, tuple[str, list]], latest: dict[str, tuple[str, list]]) -> list[str]:
+def merge_by_date(existing: dict[str, tuple[str, list[dict]]],
+                  latest: dict[str, tuple[str, list[dict]]]) -> list[str]:
     """既存 CSV に最新インスタンスの行セットを日付単位で反映し、変更のあったデータ日を返す。
     既存に無い日、または **より新しい処理日付** で生成し直された日だけを上書きする
-    (Apple は数日遅れで値を改訂するため)。それ以外の日は触らない。"""
+    (Apple は数日遅れで値を改訂するため)。同じ処理日付どうしは、内訳が同じ行を改訂として
+    置き換え、新しい内訳の行だけ足す。行は dict (列名 → 値)。"""
+    def key(row: dict) -> tuple:
+        return tuple(sorted((c, v) for c, v in row.items() if c not in COUNT_COLUMNS))
+
     changed = []
     for ddate in sorted(latest):
         pdate = latest[ddate][0]
@@ -417,15 +460,12 @@ def merge_by_date(existing: dict[str, tuple[str, list]], latest: dict[str, tuple
             changed.append(ddate)
         elif existing[ddate][0] == pdate:
             # 同じ処理日付のインスタンスが複数ある場合 (実在する — 同じ処理日付でも
-            # 別の ID で生成されることがある)。片方だけ残すと行が欠けるため、
-            # 同じ処理日付どうしは行を併せる (同一内容の行は重複させない)。
-            # 行は dict でも list でもよい (正規化した鍵で同一判定する)
-            def key(v):
-                return tuple(sorted(v.items())) if isinstance(v, dict) else tuple(v)
-            seen = {key(v) for v in existing[ddate][1]}
-            added = [v for v in latest[ddate][1] if key(v) not in seen]
-            if added:
-                existing[ddate] = (pdate, [*existing[ddate][1], *added])
+            # 別の ID で生成されることがある)。片方だけ残すと行が欠けるため併せる
+            merged = {key(v): v for v in existing[ddate][1]}
+            merged.update((key(v), v) for v in latest[ddate][1])
+            rows = list(merged.values())
+            if rows != existing[ddate][1]:
+                existing[ddate] = (pdate, rows)
                 changed.append(ddate)
     return changed
 
@@ -437,6 +477,10 @@ def _read_ledger(csv_path: Path) -> tuple[list[str], dict[str, tuple[str, list[l
     header = _read_header(csv_path)
     if not header:
         return [], {}, 0
+    if "date" not in header:
+        # 中身が有るのに date 列が無い = このスクリプトの CSV ではない (壊れている)。
+        # ここで «全行が旧形式» と扱って消すと台帳が無言で空になるため、失敗させる
+        raise LedgerFormatError(f"{csv_path}: ヘッダに date 列がありません — 手動確認が必要")
     columns = [c for c in header if c not in CSV_KEY_COLUMNS]
     rows: dict[str, tuple[str, list[list[str]]]] = {}
     legacy = 0
@@ -453,17 +497,23 @@ def _read_ledger(csv_path: Path) -> tuple[list[str], dict[str, tuple[str, list[l
 
 def _write_ledger(csv_path: Path, columns: list[str],
                   rows: dict[str, tuple[str, list[list[str]]]]) -> None:
-    """{データ日: (processing_date, 行のリスト)} を日付順で書き出す (一時ファイル → 置換)。"""
+    """{データ日: (processing_date, 行のリスト)} を日付順で書き出す (一時ファイル → 置換)。
+    書き込みに失敗したときは一時ファイルを残さない (ワークフローが $DATA_DIR 全体を
+    コミットするため)。"""
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = csv_path.with_suffix(csv_path.suffix + ".tmp")
-    with tmp.open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(CSV_KEY_COLUMNS + columns)
-        for ddate in sorted(rows):
-            pdate, values = rows[ddate]
-            for row in values:
-                writer.writerow([ddate, pdate] + row)
-    tmp.replace(csv_path)
+    try:
+        with tmp.open("w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(CSV_KEY_COLUMNS + columns)
+            for ddate in sorted(rows):
+                pdate, values = rows[ddate]
+                for row in values:
+                    writer.writerow([ddate, pdate] + row)
+        tmp.replace(csv_path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def _merged_columns(existing_columns: list[str], existing: dict, seg_columns: list[str]) -> list | None:
@@ -479,14 +529,23 @@ def _merged_columns(existing_columns: list[str], existing: dict, seg_columns: li
     return existing_columns + [c for c in seg_columns if c not in existing_columns]
 
 
-def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) -> None:
+def _rows_as_dicts(columns: list[str], source_columns: list[str], rows: list[list[str]]) -> list[dict]:
+    """行 (リスト) を、指定した列順の dict に揃える (無い列は空欄)。既存行と新行で
+    列集合が違っても同じ鍵で比べられるようにする。"""
+    return [{c: dict(zip(source_columns, r)).get(c, "") for c in columns} for r in rows]
+
+
+def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace,
+                     failed: list[str] | None = None) -> None:
     """日次インスタンスの新しい方から N 件のセグメント (gzip TSV) を読み、
     **データ日ごとに一番新しいインスタンスの行** を CSV に反映する。
 
     CSV の列は `date` (データ日 = Apple の Date 列) / `processing_date` (生成した
     インスタンスの処理日付) + Apple が出した列をそのまま保持する。1 データ日 = 複数行
     (イベント × ソース × 地域…) で、**データ日はファイル内で一意**。反映は日付単位の
-    上書きなので、巻き戻ることはない (古い処理日付の行が新しい行を置くことはない)。"""
+    上書きなので、巻き戻ることはない (古い処理日付の行が新しい行を置くことはない)。
+    セグメントを取得できなかったインスタンスは `failed` に記録する (呼び出し側が
+    ジョブを失敗として表面化する)。"""
     slug = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
     out_path = Path(args.csv_dir) / f"{slug}.csv"
     instances = _list_daily_instances(token, rid, args.instances)
@@ -498,18 +557,20 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
         try:
             rows, cols = _download_segment_rows(token, iid)
         except SystemExit as e:
-            if _is_auth_error(e):
+            if _is_auth_error(e) or isinstance(e, LedgerFormatError):
                 raise  # インスタンス単位の失敗ではなく、ジョブ全体を失敗させる
-            # 失敗したインスタンスは次回の窓 (直近 5 件) に入っていれば読み直される。
-            # 窓の端のインスタンスは広めの --instances での再実行が必要
             print(f"analytics: {name} {iid} データ取得失敗 (スキップ — 窓の外れた場合は "
                   f"analytics-instances を広げて再実行): {e}")
+            if failed is not None:
+                failed.append(f"{name}/{iid}")
             continue
         if cols:
             # セグメントに本文が無い日 (cols が空 = 集計中) は記録しない — 次回に再取得される
             downloaded.append((pdate, rows, cols))
     if not downloaded:
         print(f"analytics: {name} — {len(instances)} インスタンス中 0 件取得 (0 日)")
+        if failed is not None:
+            failed.append(name)
         return
     # 列は **一番新しいインスタンスを基準に列名で正規化** する。古いインスタンスを
     # 基準にしたり列順の違いで行を捨てると、Apple が列を増やした/並べ替えた日に
@@ -524,8 +585,8 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
             continue
         fetched.append((pdate, [[dict(zip(cols, r)).get(c, "") for c in seg_columns] for r in rows]))
     if not fetched:
-        print(f"analytics: {name} — {len(downloaded)} 件中 0 件取得 (列構成が不一致)")
-        return
+        raise LedgerFormatError(
+            f"analytics: {name} — {len(downloaded)} 件すべての列構成が新しいインスタンスと一致しません")
     existing_columns, existing, legacy = _read_ledger(out_path)
     if legacy:
         print(f"analytics: {name} 旧形式の行 (date 空) {legacy} 行を除外しました "
@@ -535,25 +596,29 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
         print(f"analytics: {name} 列構成の後退を検知 — スキップ (手動確認が必要): "
               f"{sorted(set(existing_columns) - set(seg_columns))}")
         return
-    by_name = {d: (p, [dict(zip(existing_columns, r)) for r in rs]) for d, (p, rs) in existing.items()}
-    latest = {d: (p, [dict(zip(seg_columns, r)) for r in rs])
+    # 既存行と新行を同じ列順の dict に揃えてから比べる (列が増えた直後にキーがずれて
+    # 同じ行を «別の行» と誤判定しないため)
+    by_name = {d: (p, _rows_as_dicts(columns, existing_columns, rs)) for d, (p, rs) in existing.items()}
+    latest = {d: (p, _rows_as_dicts(columns, seg_columns, rs))
               for d, (p, rs) in latest_rows_by_date(fetched, seg_columns).items()}
     changed = merge_by_date(by_name, latest)
     if not changed and not legacy:
         print(f"analytics: {name} — {len(instances)} インスタンス中 {len(fetched)} 件取得・"
               f"変更なし ({len(by_name)} 日分)")
         return
-    rows = {d: (p, [[v.get(c, "") for c in columns] for v in vs]) for d, (p, vs) in by_name.items()}
+    rows = {d: (p, [[v[c] for c in columns] for v in vs]) for d, (p, vs) in by_name.items()}
     _write_ledger(out_path, columns, rows)
     n_rows = sum(len(rs) for _, rs in rows.values())
+    what = f"{len(changed)} 日を反映 ({changed[0]} 〜 {changed[-1]})" if changed else "変更なし (旧形式の行を除外)"
     print(f"analytics: {name} — {len(instances)} インスタンス中 {len(fetched)} 件取得・"
-          f"{len(changed)} 日を反映 ({changed[0]} 〜 {changed[-1]}), "
-          f"全 {len(rows)} 日・{n_rows} 行")
+          f"{what}, 全 {len(rows)} 日・{n_rows} 行")
 
 
 def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]], list[str]]:
-    """`analyticsReportInstances/{id}/segments` の各セグメントから gzip CSV を
-    ダウンロードして (rows, columns) を返す。"""
+    """`analyticsReportInstances/{id}/segments` の各セグメントから gzip TSV を
+    ダウンロードして (rows, columns) を返す。セグメントが無い・本文が空の場合は
+    ([], []) (集計中 — 未生成扱い)。ダウンロードの失敗は SystemExit (インスタンス単位の
+    «失敗» として呼び出し側で扱う)。"""
     url = f"{REPORT_INSTANCE_URL}/{instance_id}/segments?limit=200"
     rows: list[list[str]] = []
     columns: list[str] = []
@@ -567,12 +632,12 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
             try:
                 with urllib.request.urlopen(rq, timeout=REQUEST_TIMEOUT) as resp:
                     raw = resp.read()
-            except (OSError, http.client.HTTPException) as e:  # URLError / TimeoutError / IncompleteRead など
-                # 署名 URL の期限切れ・一時障害 (403/404 など) とタイムアウト。
-                # 1 セグメントの失敗で日次ジョブ全体が落ちないように、空の結果を返す
-                # (空で返したインスタンスは «集計中» と同じ扱いで次回に読み直される)
-                print(f"analytics: セグメントのダウンロード失敗 (スキップ): {e}")
-                return [], []
+            except (OSError, http.client.HTTPException) as e:
+                # 署名 URL の期限切れ・一時障害 (403/404 など) とタイムアウト・切断。
+                # ここで失敗を返し、呼び出し側がそのインスタンスを «失敗» として
+                # 記録する (次回の実行で読み直す)
+                raise SystemExit(
+                    f"segment download failed for instance {instance_id}: {type(e).__name__}: {e}") from e
             if raw[:2] == b"\x1f\x8b":
                 raw = gzip.decompress(raw)
             text = raw.decode("utf-8-sig")
@@ -670,23 +735,37 @@ def selftest() -> None:
         "2026-11-18": ("2026-11-21", [["2026-11-18", "Impression", "7"]]),
     }, latest
 
-    # 1b) 同じ処理日付の複数インスタンスが同じデータ日を持つ場合も行を併せる
+    # 1b) 同じ処理日付の複数インスタンス: 内訳が同じ行は改訂として置き換え、新しい内訳だけ足す
     both = latest_rows_by_date([
-        ("2026-11-20", [["2026-11-18", "Impression", "4"]]),
-        ("2026-11-20", [["2026-11-18", "Tap", "1"], ["2026-11-18", "Impression", "4"]]),
+        ("2026-11-20", [["2026-11-18", "Impression", "3"], ["2026-11-18", "Page view", "9"]]),
+        ("2026-11-20", [["2026-11-18", "Impression", "5"], ["2026-11-18", "Tap", "1"]]),
     ], cols)
-    assert both == {"2026-11-18": ("2026-11-20", [["2026-11-18", "Impression", "4"],
+    assert both == {"2026-11-18": ("2026-11-20", [["2026-11-18", "Impression", "5"],
+                                                   ["2026-11-18", "Page view", "9"],
                                                    ["2026-11-18", "Tap", "1"]])}, both
-    assert _is_auth_error(SystemExit("ASC API error 401 for https://x: …"))
-    assert not _is_auth_error(SystemExit("ASC API error 404 for https://x: …"))
 
-    # 2) 反映: 新しい日と、より新しい処理日付の日は上書き。同じ・古い処理日付は触らない
-    existing = {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-22", ["b"])}
-    cand = {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-21", ["B"]),
-            "2026-11-19": ("2026-11-21", ["C"])}
-    assert merge_by_date(existing, cand) == ["2026-11-19"], existing
-    assert existing == {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-22", ["b"]),
-                        "2026-11-19": ("2026-11-21", ["C"])}, existing
+    # 2) 反映 (行は dict): 新しい日と、より新しい処理日付の日は上書き。同じ・古い処理日付は
+    #    触らない。同じ処理日付は内訳が同じ行を改訂として置き換え、新しい内訳だけ足す
+    existing = {"2026-11-17": ("2026-11-19", [{"Event": "Impression", "Counts": "3"}]),
+                "2026-11-18": ("2026-11-22", [{"Event": "Impression", "Counts": "9"}]),
+                "2026-11-19": ("2026-11-21", [{"Event": "Tap", "Counts": "2"}])}
+    cand = {"2026-11-17": ("2026-11-19", [{"Event": "Impression", "Counts": "3"}]),
+            "2026-11-18": ("2026-11-21", [{"Event": "Impression", "Counts": "5"}]),
+            "2026-11-19": ("2026-11-21", [{"Event": "Tap", "Counts": "4"},
+                                           {"Event": "Page view", "Counts": "10"}]),
+            "2026-11-20": ("2026-11-21", [{"Event": "Impression", "Counts": "1"}])}
+    assert merge_by_date(existing, cand) == ["2026-11-19", "2026-11-20"], existing
+    assert existing["2026-11-17"][1] == [{"Event": "Impression", "Counts": "3"}]
+    assert existing["2026-11-18"][1] == [{"Event": "Impression", "Counts": "9"}]
+    assert existing["2026-11-19"][1] == [{"Event": "Tap", "Counts": "4"},
+                                         {"Event": "Page view", "Counts": "10"}]
+    assert merge_by_date(existing, cand) == []  # 同じ内容なら変更なし
+
+    # 2b) 列集合が違う行も、同じ列順の dict に揃えれば同じ行と判定できる
+    a = _rows_as_dicts(["Event", "Counts"], ["Event", "Counts"], [["Tap", "1"]])
+    b = _rows_as_dicts(["Event", "Counts"], ["Counts", "Event"], [["1", "Tap"]])
+    assert a == b == [{"Event": "Tap", "Counts": "1"}]
+    assert _rows_as_dicts(["Event", "Counts"], ["Event"], [["Tap"]]) == [{"Event": "Tap", "Counts": ""}]
 
     # 3) 旧形式の行 (date 空) は除外し、有効な行は 1 データ日複数行で読む。書き出しは日付順
     with tempfile.TemporaryDirectory() as tmp:
@@ -710,15 +789,17 @@ def selftest() -> None:
             "2026-11-18,2026-11-21,2026-11-18,Page view,10"], p.read_text(encoding="utf-8")
         assert _read_ledger(p)[1] == rows
         assert _read_ledger(Path(tmp) / "none.csv") == ([], {}, 0)
+        assert not list(Path(tmp).glob("*.tmp"))
 
-    # 3b) 同じ処理日付のインスタンスが複数: 行を併せる (同一内容は重複させない)
-    for row_a, row_b in (["Impression", "3"], ["Impression", "3"]), \
-                         ({"Event": "Impression"}, {"Event": "Impression"}):
-        a = {"2026-11-17": ("2026-11-20", [row_a])}
-        b = {"2026-11-17": ("2026-11-20", [row_b, ["Tap", "1"] if isinstance(row_b, list) else {"Event": "Tap"}])}
-        assert merge_by_date(a, b) == ["2026-11-17"]
-        assert a["2026-11-17"][1] == b["2026-11-17"][1], a
-        assert merge_by_date(a, b) == []  # 同じ内容なら変更なし
+        # 3b) date 列が無い中身ありの CSV は «全行が旧形式» として消さず、失敗させる
+        bad = Path(tmp) / "bad.csv"
+        bad.write_text("foo,bar\n1,2\n", encoding="utf-8")
+        try:
+            _read_ledger(bad)
+        except LedgerFormatError:
+            pass
+        else:
+            raise AssertionError("date 列が無い場合は失敗すべき")
 
     # 4) 列構成: 有効な行が無ければ作り直す / 後退は None / 追加は末尾に足す
     assert _merged_columns(["Campaign", "Date"], {}, ["Date", "Event"]) == ["Date", "Event"]
@@ -726,13 +807,24 @@ def selftest() -> None:
     assert _merged_columns(["Event", "Date"], {"2026-11-18": ("x", [])},
                            ["Date", "Event", "Counts"]) == ["Event", "Date", "Counts"]
 
-    # 5) Date 列が無いセグメントは受け付けない (値が別の列に入るのを防ぐ)
+    # 5) Date 列が無いセグメントは «直らない失敗» (LedgerFormatError)
     try:
         latest_rows_by_date([("2026-11-19", [])], ["Event", "Counts"])
-    except SystemExit:
+    except LedgerFormatError:
         pass
     else:
         raise AssertionError("Date 列が無い場合は失敗すべき")
+
+    # 6) HTTP エラーは構造化され、認証エラー (401/403) だけを «権限» として扱う
+    try:
+        raise AscHttpError(401, "x", "https://x")
+    except SystemExit as e:
+        assert _is_auth_error(e) and "ASC API error 401" in str(e)
+    try:
+        raise AscHttpError(404, "x", "https://x")
+    except SystemExit as e:
+        assert not _is_auth_error(e)
+    assert not _is_auth_error(SystemExit("ASC API error 403 for https://x"))
 
     print("SELFTEST_OK")
 
