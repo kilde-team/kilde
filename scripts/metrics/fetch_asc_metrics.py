@@ -283,6 +283,12 @@ def _pick_ongoing_request(token: str, app_id: str) -> str | None:
     return None
 
 
+def _is_auth_error(error: BaseException) -> bool:
+    """ASC API の 401 / 403 (鍵の失効・権限不足) かどうか。"""
+    message = str(error)
+    return "ASC API error 401" in message or "ASC API error 403" in message
+
+
 def cmd_analytics(args: argparse.Namespace) -> None:
     token = make_token(args.key_id, args.issuer_id, _key_file(args))
     # ONGOING のリクエストが無ければ作る。レポート一覧の生成は Apple 側で
@@ -321,6 +327,10 @@ def cmd_analytics(args: argparse.Namespace) -> None:
             # レポート単位で失敗を隔離する。ここを落とすと analytics ステップ全体が
             # 失敗し、後段の «Commit the fetched data» (sales の行も一緒にコミットする)
             # と IAP の再検査まで飛んでしまう
+            if _is_auth_error(e):
+                # 認証・権限の失敗は «未生成» とは別物。握りつぶすと権限が外れた間ずっと
+                # 欠測に気づけないため、ジョブを失敗させる
+                raise
             print(f"analytics: {name} の取得に失敗しました (スキップ): {e}")
 
 
@@ -385,6 +395,12 @@ def latest_rows_by_date(instance_rows: list[tuple[str, list[list[str]]]],
             if len(row) == len(columns) and row[di]:
                 by_date.setdefault(row[di], []).append(row)
         for ddate, grouped in by_date.items():
+            prev = out.get(ddate)
+            if prev is not None and prev[0] == pdate:
+                # 同じ処理日付の別インスタンスが同じデータ日を持つ場合は行を併せる
+                # (同一内容の行は重複させない)。片方だけ残すと行が欠ける
+                seen = {tuple(r) for r in prev[1]}
+                grouped = prev[1] + [r for r in grouped if tuple(r) not in seen]
             out[ddate] = (pdate, grouped)
     return out
 
@@ -482,6 +498,8 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
         try:
             rows, cols = _download_segment_rows(token, iid)
         except SystemExit as e:
+            if _is_auth_error(e):
+                raise  # インスタンス単位の失敗ではなく、ジョブ全体を失敗させる
             # 失敗したインスタンスは次回の窓 (直近 5 件) に入っていれば読み直される。
             # 窓の端のインスタンスは広めの --instances での再実行が必要
             print(f"analytics: {name} {iid} データ取得失敗 (スキップ — 窓の外れた場合は "
@@ -651,6 +669,16 @@ def selftest() -> None:
         "2026-11-17": ("2026-11-20", [["2026-11-17", "Impression", "5"]]),
         "2026-11-18": ("2026-11-21", [["2026-11-18", "Impression", "7"]]),
     }, latest
+
+    # 1b) 同じ処理日付の複数インスタンスが同じデータ日を持つ場合も行を併せる
+    both = latest_rows_by_date([
+        ("2026-11-20", [["2026-11-18", "Impression", "4"]]),
+        ("2026-11-20", [["2026-11-18", "Tap", "1"], ["2026-11-18", "Impression", "4"]]),
+    ], cols)
+    assert both == {"2026-11-18": ("2026-11-20", [["2026-11-18", "Impression", "4"],
+                                                   ["2026-11-18", "Tap", "1"]])}, both
+    assert _is_auth_error(SystemExit("ASC API error 401 for https://x: …"))
+    assert not _is_auth_error(SystemExit("ASC API error 404 for https://x: …"))
 
     # 2) 反映: 新しい日と、より新しい処理日付の日は上書き。同じ・古い処理日付は触らない
     existing = {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-22", ["b"])}

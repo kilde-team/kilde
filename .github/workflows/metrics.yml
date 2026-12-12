@@ -126,10 +126,12 @@ jobs:
             --csv "$DATA_DIR/sales-daily.csv"
 
       - name: Fetch the App Analytics daily instances
+        id: analytics
         if: ${{ !inputs.skip-analytics }}
         # App Analytics は «未生成なら 0 件で正常終了» が設計だが、Apple 側の応答不全などで
         # このステップが落ちても、直前の sales の行はコミットしたい (Commit は
-        # $DATA_DIR 全体を対象にする)。そのためこのステップだけ失敗を許容する
+        # $DATA_DIR 全体を対象にする)。そのためこのステップの失敗はいったん許容し、
+        # コミットのあとに «失敗» を復元する (下の最後のステップ — 欠測を検知できるように)
         continue-on-error: true
         env:
           ASC_KEY_B64: ${{ secrets.ASC_CI_KEY_B64 }}
@@ -227,3 +229,11 @@ jobs:
             } > body.md
             gh issue create --title "$TITLE" --body-file body.md
           done < iap-days.txt
+
+      - name: Fail the run if the App Analytics step failed
+        if: ${{ steps.analytics.outcome == 'failure' }}
+        run: |
+          # 上の «Fetch the App Analytics daily instances» は continue-on-error なので、
+          # ここで明示的に失敗させる。sales のコミットと IAP の再検査は済んでいる
+          echo "App Analytics の取得ステップが失敗しました (sales のコミットは済み)。ログを確認してください"
+          exit 1

@@ -423,8 +423,12 @@ def selftest() -> int:
     # 1) 窓: 終了日を含む N 日
     s, e = compute_window(date(2026, 12, 11), 7)
     assert (s, e) == (date(2026, 12, 5), date(2026, 12, 11)), (s, e)
-    assert resolve_end(None) < date.today()
-    assert resolve_end(None, "UTC") == (datetime.now(ZoneInfo("UTC")) - timedelta(days=1)).date()
+    # 現在時刻は 1 回だけ読み、評価の前後で許容する (日付境界での間欠失敗を防ぐ)
+    before = datetime.now(ZoneInfo("UTC"))
+    ended = resolve_end(None, "UTC")
+    after = datetime.now(ZoneInfo("UTC"))
+    assert (before - timedelta(days=1)).date() <= ended <= (after - timedelta(days=1)).date()
+    assert resolve_end(None) <= date.today()
     assert resolve_end("2026-12-10") == date(2026, 12, 10)
     assert resolve_windows("30,7,7") == [7, 30]
     for bad in ("", "7,x", "0"):
