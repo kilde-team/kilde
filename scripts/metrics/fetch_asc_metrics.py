@@ -51,6 +51,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import zlib
 from pathlib import Path
 
 # API / セグメント (S3 の署名 URL) それぞれのリクエストのタイムアウト秒。S3 は
@@ -690,7 +691,7 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
             if raw[:2] == b"\x1f\x8b":
                 try:
                     raw = gzip.decompress(raw)
-                except (OSError, EOFError) as e:  # 切断などでトレーラが欠けた gzip
+                except (OSError, EOFError, zlib.error) as e:  # 切断・破損した gzip (トレーラ欠け、deflate の破綻)
                     raise SystemExit(
                         f"segment decompression failed for instance {instance_id}: "
                         f"{type(e).__name__}: {e}") from e
