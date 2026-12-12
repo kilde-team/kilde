@@ -159,7 +159,7 @@ def _get(url: str, token: str, gzip_ok: bool = False):
     except urllib.error.HTTPError as e:
         try:
             body = e.read().decode(errors="replace")
-        except OSError as read_error:  # エラー本文の読み出し中の切断など
+        except (OSError, http.client.HTTPException) as read_error:  # エラー本文の読み出し中の切断など
             body = f"<body unavailable: {read_error}>"
         raise AscHttpError(e.code, body, url) from e
     except (OSError, http.client.HTTPException) as e:  # URLError / TimeoutError / IncompleteRead など
@@ -469,8 +469,12 @@ def latest_rows_by_date(instance_rows: list[tuple[str, list[list[str]]]],
             grouped = _fold_rows(columns, grouped)
             prev = out.get(ddate)
             if prev is not None and prev[0] == pdate:
+                # 同じ処理日付どうしは «追加のみ» (既にある内訳の値を置き換えない)。
+                # 同じ処理日付の別インスタンスが今回は取得失敗していた場合に、
+                # 取れた方の古い値で新しい値を巻き戻すのを防ぐ
                 merged = {_row_key(columns, r): r for r in prev[1]}
-                merged.update((_row_key(columns, r), r) for r in grouped)
+                for r in grouped:
+                    merged.setdefault(_row_key(columns, r), r)
                 grouped = list(merged.values())
             out[ddate] = (pdate, grouped)
     return out
@@ -494,8 +498,11 @@ def merge_by_date(existing: dict[str, tuple[str, list[dict]]],
         elif existing[ddate][0] == pdate:
             # 同じ処理日付のインスタンスが複数ある場合 (実在する — 同じ処理日付でも
             # 別の ID で生成されることがある)。片方だけ残すと行が欠けるため併せる
+            # 追加のみ — 既にある内訳の値は置き換えない (同じ処理日付の別インスタンスが
+            # 今回取得失敗していた場合に、取れた方の値で巻き戻すのを防ぐ)
             merged = {key(v): v for v in existing[ddate][1]}
-            merged.update((key(v), v) for v in latest[ddate][1])
+            for v in latest[ddate][1]:
+                merged.setdefault(key(v), v)
             rows = list(merged.values())
             if rows != existing[ddate][1]:
                 existing[ddate] = (pdate, rows)
@@ -593,6 +600,8 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace,
         except SystemExit as e:
             if _is_auth_error(e):
                 raise  # インスタンス単位の失敗ではなく、ジョブ全体を失敗させる
+            if isinstance(e, LedgerFormatError):
+                raise  # 形式の問題は «一部分だけ書いて先へ» にせず、手動確認させる
             print(f"analytics: {name} {iid} データ取得失敗 (スキップ — 窓の外れた場合は "
                   f"analytics-instances を広げて再実行): {e}")
             if failed is not None:
@@ -679,7 +688,12 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
                 raise SystemExit(
                     f"segment download failed for instance {instance_id}: {type(e).__name__}: {e}") from e
             if raw[:2] == b"\x1f\x8b":
-                raw = gzip.decompress(raw)
+                try:
+                    raw = gzip.decompress(raw)
+                except (OSError, EOFError) as e:  # 切断などでトレーラが欠けた gzip
+                    raise SystemExit(
+                        f"segment decompression failed for instance {instance_id}: "
+                        f"{type(e).__name__}: {e}") from e
             text = raw.decode("utf-8-sig")
             # Analytics レポートのセグメントは **タブ区切り** (CodeRabbit レビュー
             # 指摘 2026-11-19 — csv.reader の既定はカンマで、列が 1 つに潰れる)
@@ -788,7 +802,7 @@ def selftest() -> None:
         ("2026-11-20", [["2026-11-18", "Impression", "3"], ["2026-11-18", "Page view", "9"]]),
         ("2026-11-20", [["2026-11-18", "Impression", "5"], ["2026-11-18", "Tap", "1"]]),
     ], cols)
-    assert both == {"2026-11-18": ("2026-11-20", [["2026-11-18", "Impression", "5"],
+    assert both == {"2026-11-18": ("2026-11-20", [["2026-11-18", "Impression", "3"],
                                                    ["2026-11-18", "Page view", "9"],
                                                    ["2026-11-18", "Tap", "1"]])}, both
 
@@ -805,7 +819,7 @@ def selftest() -> None:
     assert merge_by_date(existing, cand) == ["2026-11-19", "2026-11-20"], existing
     assert existing["2026-11-17"][1] == [{"Event": "Impression", "Counts": "3"}]
     assert existing["2026-11-18"][1] == [{"Event": "Impression", "Counts": "9"}]
-    assert existing["2026-11-19"][1] == [{"Event": "Tap", "Counts": "4"},
+    assert existing["2026-11-19"][1] == [{"Event": "Tap", "Counts": "2"},
                                          {"Event": "Page view", "Counts": "10"}]
     assert merge_by_date(existing, cand) == []  # 同じ内容なら変更なし
 

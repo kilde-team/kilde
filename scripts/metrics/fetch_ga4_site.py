@@ -199,12 +199,11 @@ def run_report(token: str, property_id: str, payload: dict) -> dict:
     """runReport を実行し、行が limit を超えるときは offset でページングして連結する
     (rowCount は limit 以外の行も含む総行数)。戻り値は先頭ページの応答に全行を入れたもの。"""
     global LAST_TIME_ZONE
-    page_size = payload.get("limit", 1000)
     result = _post_report(token, property_id, payload)
     LAST_TIME_ZONE = (result.get("metadata") or {}).get("timeZone") or LAST_TIME_ZONE
     rows = list(result.get("rows", []))
     total = int(result.get("rowCount", len(rows)))
-    offset = page_size
+    offset = len(rows)  # API は limit より少ない行を返すことがある → 受け取った行数だけ進める
     while len(rows) < total and offset < MAX_REPORT_ROWS:
         more = dict(payload, offset=offset)
         page = _post_report(token, property_id, more)
@@ -369,7 +368,9 @@ def main() -> int:
         tz_end = resolve_end(args.end_date, LAST_TIME_ZONE)
         if tz_end != end:
             # 実行環境の日付とプロパティの日付がずれていた場合はプロパティ基準に揃え直す
-            print(f"# 終了日をプロパティのタイムゾーン ({LAST_TIME_ZONE}) に揃えました: {end} → {tz_end}")
+            # stdout は --output 未指定時に JSON なので、注記は stderr に出す
+            print(f"# 終了日をプロパティのタイムゾーン ({LAST_TIME_ZONE}) に揃えました: {end} → {tz_end}",
+                  file=sys.stderr)
             end = tz_end
             probe = probe_streams(token, args.property_id,
                                   end - timedelta(days=args.probe_days - 1), end)
@@ -473,7 +474,7 @@ def selftest() -> int:
     # 4b) ページング: rowCount が limit を超えるときは offset で続ページを連結する
     pages = {0: {"rows": [{"dimensionValues": [], "metricValues": [{"value": "1"}]}] * 2,
                  "rowCount": "3", "metadata": {"timeZone": "Asia/Tokyo"}},
-             1000: {"rows": [{"dimensionValues": [], "metricValues": [{"value": "1"}]}]}}
+             2: {"rows": [{"dimensionValues": [], "metricValues": [{"value": "1"}]}]}}  # offset = 受け取った行数
     saved = _post_report
     _post_report = lambda _t, _p, pl: pages[pl.get("offset", 0)]
     try:
