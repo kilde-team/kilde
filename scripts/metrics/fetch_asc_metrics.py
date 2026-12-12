@@ -293,7 +293,7 @@ def cmd_analytics(args: argparse.Namespace) -> None:
         rq = urllib.request.Request(ANALYTICS_URL, data=body, method="POST",
                                     headers={"Authorization": f"Bearer {token}",
                                              "Content-Type": "application/json"})
-        with urllib.request.urlopen(rq) as resp:
+        with urllib.request.urlopen(rq, timeout=REQUEST_TIMEOUT) as resp:
             req_id = json.load(resp)["data"]["id"]
         print(f"analytics: ONGOING リクエストを作成 ({req_id}) — レポート一覧は翌日以降に生成される")
         return
@@ -329,7 +329,10 @@ CSV_KEY_COLUMNS = ["date", "processing_date"]
 
 def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, str]]:
     """日次インスタンスを (processingDate, id) の古い順で返す (新しいものほど count 件)。
-    一覧は処理日付の昇順で、本文の links.next でページングする。"""
+    一覧は処理日付の昇順で (sort パラメータは API が拒否する)、本文の links.next で
+    ページングする。新しい方を取るには末尾まで読む必要があるため、リクエスト数は
+    日数とともに増える (1 ページ 10 件・0.5 秒程度)。ジョブの制限時間を押し上げる
+    ようになったら、絞り込み (filter[processingDate]) の利用を検討する。"""
     url = f"{REPORT_INSTANCES_URL}/{rid}/instances?filter[granularity]=DAILY&limit={INSTANCE_PAGE_SIZE}"
     instances: list[tuple[str, str]] = []
     while url:
@@ -585,6 +588,10 @@ def main() -> None:
 def selftest() -> None:
     """オフライン検証: CSV 反映ロジック (ローリング窓・日付単位の上書き・旧形式の除外)。"""
     import tempfile
+
+    if not __debug__:
+        # 検証は assert で書いているため、-O では全部が空振りになって SELFTEST_OK になる
+        raise SystemExit("selftest は python -O を付けずに実行してください")
 
     cols = ["Date", "Event", "Counts"]
     # 1) ローリング窓: 同じデータ日は一番新しい処理日付のインスタンスの «行セット» で

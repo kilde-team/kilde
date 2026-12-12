@@ -366,6 +366,9 @@ def _fake_result(*rows: tuple[list[str], list[int]]) -> dict:
 
 
 def selftest() -> int:
+    if not __debug__:
+        # 検証は assert で書いているため、-O では全部が空振りになって SELFTEST_OK になる
+        raise SystemExit("selftest は python -O を付けずに実行してください")
     # 1) 窓: 終了日を含む N 日
     s, e = compute_window(date(2026, 12, 11), 7)
     assert (s, e) == (date(2026, 12, 5), date(2026, 12, 11)), (s, e)
