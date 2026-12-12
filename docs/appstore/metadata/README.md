@@ -45,7 +45,8 @@ takezou621/asc-submit#1 → PR #2、v0.2.0 以降。spec は `appstore-spec.py`
 が keywords・subtitles・**appNames (アプリ名 — 0.66.0 / issue #693 から)** も出力し、上限
 (キーワード 100 文字・サブタイトル 30 文字・アプリ名 30 文字) を生成時に検証する)。
 アプリ名は 5 ロケールすべてを spec に出す (他ロケールは ASC と同じ値なので冪等)。
-`apply` モードの反映項目は 説明 / What's New / キーワード / サブタイトル / **アプリ名** / スクショ。**既定の経路は GitHub Actions の「MAS (App Store)」
+`apply` モードの反映項目は 説明 / What's New / キーワード / サブタイトル / **アプリ名** / レビューノート
+(`review-notes.md` の英語節) / スクショ (docs/RELEASE.md「提出の自動化」)。**既定の経路は GitHub Actions の「MAS (App Store)」
 workflow (m1 self-hosted、`plan` / `apply` / `submit` / `submit-only` / `upload` の
 5 モード。詳細と secrets は docs/RELEASE.md「提出の自動化」)**:
 
