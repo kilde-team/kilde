@@ -413,9 +413,10 @@ def _fold_rows(columns: list[str], rows: list[list[str]]) -> list[list[str]]:
                 try:
                     out[k][i] = str(int(out[k][i] or 0) + int(r[i] or 0))
                 except ValueError:
-                    # 数値でなければ合算せず先頭の行の値を維持する (黙って捨てないよう通知する)
-                    print(f"analytics: 集計値列 {columns[i]} の値 «{r[i]}» が数値でないため "
-                          f"合算せず先頭の値 «{out[k][i]}» を維持しました (手動確認が必要)")
+                    # 数値でない集計値は、黙って一方を捨てて台帳に書かない — 形式の問題として失敗
+                    raise LedgerFormatError(
+                        f"analytics: 集計値列 {columns[i]} に数値でない値 «{r[i]}» / «{out[k][i]}» があります "
+                        f"(同じ内訳の重複行) — 手動確認が必要") from None
         else:
             out[k] = list(r)
     return list(out.values())
@@ -702,7 +703,8 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
             # 指摘 2026-11-19 — csv.reader の既定はカンマで、列が 1 つに潰れる)
             try:
                 text = raw.decode("utf-8-sig")
-                seg_rows = [r for r in csv.reader(io.StringIO(text), delimiter="\t") if r]
+                # strict=True: 不正な引用符を黙って受け入れず csv.Error にする
+                seg_rows = [r for r in csv.reader(io.StringIO(text), delimiter="\t", strict=True) if r]
             except (UnicodeDecodeError, csv.Error) as e:  # 破損したセグメント
                 raise SystemExit(
                     f"segment decode/parse failed for instance {instance_id}: "
