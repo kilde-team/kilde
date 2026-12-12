@@ -41,6 +41,7 @@ import base64
 import csv
 import datetime
 import gzip
+import http.client
 import io
 import json
 import os
@@ -316,7 +317,7 @@ def cmd_analytics(args: argparse.Namespace) -> None:
             continue
         try:
             _fetch_instances(token, rid, name, args)
-        except (SystemExit, OSError) as e:
+        except (SystemExit, OSError, http.client.HTTPException) as e:
             # レポート単位で失敗を隔離する。ここを落とすと analytics ステップ全体が
             # 失敗し、後段の «Commit the fetched data» (sales の行も一緒にコミットする)
             # と IAP の再検査まで飛んでしまう
@@ -350,7 +351,10 @@ def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, s
         except SystemExit as e:
             # レポートのインスタンスがまだ生えていない日は 404 になる
             # («relationship 'instances' does not exist» など) — 未生成として 0 件で続行
-            if "404" in str(e):
+            if "404" in str(e) and "instances" in str(e):
+                # «relationship 'instances' does not exist» など、インスタンスが
+                # 未生成であることを示す 404 だけを «0 件» にする。それ以外の 404
+                # (レポート ID の誤りなど) は失敗として扱い、欠落を検知できるようにする
                 print("analytics: インスタンス未生成 (404, 0 件)")
                 return []
             raise
@@ -358,9 +362,11 @@ def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, s
             pdate = (inst.get("attributes", {}) or {}).get("processingDate", "")
             if pdate:
                 instances.append((pdate, inst["id"]))
+    if count < 1:
+        raise SystemExit("--instances は 1 以上を指定してください")
     # 並びは API の昇順を前提にせず、ここで処理日付順に並べ替える
     instances.sort()
-    return instances[-count:] if count > 0 else []
+    return instances[-count:]
 
 
 def latest_rows_by_date(instance_rows: list[tuple[str, list[list[str]]]],
@@ -476,7 +482,10 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
         try:
             rows, cols = _download_segment_rows(token, iid)
         except SystemExit as e:
-            print(f"analytics: {name} {iid} データ取得失敗 (スキップ): {e}")
+            # 失敗したインスタンスは次回の窓 (直近 5 件) に入っていれば読み直される。
+            # 窓の端のインスタンスは広めの --instances での再実行が必要
+            print(f"analytics: {name} {iid} データ取得失敗 (スキップ — 窓の外れた場合は "
+                  f"analytics-instances を広げて再実行): {e}")
             continue
         if cols:
             # セグメントに本文が無い日 (cols が空 = 集計中) は記録しない — 次回に再取得される
@@ -484,17 +493,18 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
     if not downloaded:
         print(f"analytics: {name} — {len(instances)} インスタンス中 0 件取得 (0 日)")
         return
-    # 列構成の基準は **一番新しいインスタンス**。古いインスタンスを基準にすると、
-    # Apple が列を増やした日に新しい側が «列が違う» で跳ばされ、窓が入れ替わるまで
-    # 新しい列が取れないため
-    seg_columns = downloaded[-1][2]
+    # 列は **一番新しいインスタンスを基準に列名で正規化** する。古いインスタンスを
+    # 基準にしたり列順の違いで行を捨てると、Apple が列を増やした/並べ替えた日に
+    # 新しい側や古い側の値が丸ごと欠けるため。新しい基準に無い列 (後退) を持つ
+    # インスタンスだけは読まない — 値が行ごとにずれて入るのを防ぐ
+    seg_columns = list(downloaded[-1][2])
     fetched: list[tuple[str, list[list[str]]]] = []
     for pdate, rows, cols in downloaded:
-        if cols != seg_columns:
-            # 列構成はインスタンス間で同じはず。違う日は値が別の列に入るため読まない
-            print(f"analytics: {name} {pdate} 列構成が新しいインスタンスと違う — スキップ (手動確認が必要)")
+        if set(cols) - set(seg_columns):
+            print(f"analytics: {name} {pdate} が新しいインスタンスに無い列を持つ — スキップ (手動確認が必要): "
+                  f"{sorted(set(cols) - set(seg_columns))}")
             continue
-        fetched.append((pdate, rows))
+        fetched.append((pdate, [[dict(zip(cols, r)).get(c, "") for c in seg_columns] for r in rows]))
     if not fetched:
         print(f"analytics: {name} — {len(downloaded)} 件中 0 件取得 (列構成が不一致)")
         return
@@ -511,7 +521,7 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
     latest = {d: (p, [dict(zip(seg_columns, r)) for r in rs])
               for d, (p, rs) in latest_rows_by_date(fetched, seg_columns).items()}
     changed = merge_by_date(by_name, latest)
-    if not changed:
+    if not changed and not legacy:
         print(f"analytics: {name} — {len(instances)} インスタンス中 {len(fetched)} 件取得・"
               f"変更なし ({len(by_name)} 日分)")
         return
@@ -539,7 +549,7 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
             try:
                 with urllib.request.urlopen(rq, timeout=REQUEST_TIMEOUT) as resp:
                     raw = resp.read()
-            except OSError as e:  # URLError / HTTPError / TimeoutError
+            except (OSError, http.client.HTTPException) as e:  # URLError / TimeoutError / IncompleteRead など
                 # 署名 URL の期限切れ・一時障害 (403/404 など) とタイムアウト。
                 # 1 セグメントの失敗で日次ジョブ全体が落ちないように、空の結果を返す
                 # (空で返したインスタンスは «集計中» と同じ扱いで次回に読み直される)

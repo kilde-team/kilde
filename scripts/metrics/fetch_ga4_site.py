@@ -11,8 +11,8 @@ GA4 プロパティ 555463514 (kilde-a1ae7) にはアプリ (Firebase) のスト
 
 ## 読み方の前提
 
-- 内訳は種類ごとに上位 1,000 行まで (ページングしない — 現在の規模で超える
-  見込みはない。超えた場合は GA4 側で直接読む)
+- 内訳は種類ごとに 50,000 行まで (1,000 行ずつページング)。現在の規模で超える
+  見込みはない。超えた場合は警告を出して打ち切る
 - 日付は **プロパティのタイムゾーン** (2026-12-12 時点で Asia/Tokyo — 出力の
   `property_time_zone` に入る)。「直近 7 日 / 30 日」は実行日の前日で終わる。
 - サイトは Consent Mode で `analytics_storage` を拒否している (cookieless)。この場合
@@ -78,6 +78,8 @@ DEFAULT_PROPERTY_ID = "555463514"
 DEFAULT_STREAM_NAME = "kilde-site"
 SCOPE = "https://www.googleapis.com/auth/analytics.readonly"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
+# 1 クエリで読む行の上限 (ページングした合計)。現在の規模で超える見込みはない
+MAX_REPORT_ROWS = 50000
 RUN_REPORT_URL = "https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runReport"
 
 DEFAULT_WINDOWS = (7, 30)
@@ -176,14 +178,13 @@ def build_payload(start: date, end: date, dimensions: list[str], metrics: list[s
 LAST_TIME_ZONE: str | None = None
 
 
-def run_report(token: str, property_id: str, payload: dict) -> dict:
-    global LAST_TIME_ZONE
+def _post_report(token: str, property_id: str, payload: dict) -> dict:
     req = urllib.request.Request(
         RUN_REPORT_URL.format(property_id=property_id),
         data=json.dumps(payload).encode(),
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
     try:
-        result = json.load(urllib.request.urlopen(req, timeout=60))
+        return json.load(urllib.request.urlopen(req, timeout=60))
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")
         if e.code in (401, 403):
@@ -192,7 +193,28 @@ def run_report(token: str, property_id: str, payload: dict) -> dict:
                 "オーナーが読み取り用サービスアカウントを Viewer として追加するまで取得できません。"
                 f"API 応答: {body[:300]}") from e
         raise RuntimeError(f"GA4 runReport 失敗 (HTTP {e.code}): {body[:300]}") from e
+
+
+def run_report(token: str, property_id: str, payload: dict) -> dict:
+    """runReport を実行し、行が limit を超えるときは offset でページングして連結する
+    (rowCount は limit 以外の行も含む総行数)。戻り値は先頭ページの応答に全行を入れたもの。"""
+    global LAST_TIME_ZONE
+    page_size = payload.get("limit", 1000)
+    result = _post_report(token, property_id, payload)
     LAST_TIME_ZONE = (result.get("metadata") or {}).get("timeZone") or LAST_TIME_ZONE
+    rows = list(result.get("rows", []))
+    total = int(result.get("rowCount", len(rows)))
+    offset = page_size
+    while len(rows) < total and offset < MAX_REPORT_ROWS:
+        more = dict(payload, offset=offset)
+        page = _post_report(token, property_id, more)
+        if not page.get("rows"):
+            break
+        rows += page["rows"]
+        offset += page_size
+    if offset >= MAX_REPORT_ROWS and len(rows) < total:
+        print(f"ga4-site: 警告 — 行数が {len(rows)} で打ち切りました (全 {total} 行)", file=sys.stderr)
+    result["rows"] = rows
     return result
 
 
@@ -258,7 +280,9 @@ def collect_window(token: str, property_id: str, stream_name: str,
         "start": start.isoformat(), "end": end.isoformat(), "days": (end - start).days + 1,
         "has_data": bool(totals) and any(totals[0]["metrics"]),
         "totals": dict(zip(METRICS, totals[0]["metrics"])) if totals else None,
-        "channel": breakdown(q(["defaultChannelGroup"], ["sessions"]), ["channel_group"]),
+        # 既定チャネルはセッション スコープの sessionDefaultChannelGroup を使う
+        # (defaultChannelGroup はイベント単位で、セッション数とずれる)
+        "channel": breakdown(q(["sessionDefaultChannelGroup"], ["sessions"]), ["channel_group"]),
         "source_medium": breakdown(q(["sessionSource", "sessionMedium"], ["sessions"]),
                                    ["source", "medium"]),
         # 手動の UTM は sessionManual* 系のディメンションに残る (campaign 名は
@@ -365,9 +389,17 @@ def main() -> int:
 
     text = json.dumps(data, ensure_ascii=False, indent=2)
     if args.output:
-        os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
-        with open(args.output, "w", encoding="utf-8") as f:
-            f.write(text + "\n")
+        # 既存のスナップショットを書き込み失敗で失わないよう、一時ファイルに書いてから置換する
+        out_dir = os.path.dirname(os.path.abspath(args.output))
+        os.makedirs(out_dir, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=out_dir, suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(text + "\n")
+            os.replace(tmp, args.output)
+        except BaseException:
+            os.unlink(tmp)
+            raise
         print(f"ga4-site: {args.output} に書き出しました (窓: {', '.join(str(d) + '日' for d in windows)})")
     else:
         sys.stdout.write(text + "\n")
@@ -384,6 +416,7 @@ def _fake_result(*rows: tuple[list[str], list[int]]) -> dict:
 
 
 def selftest() -> int:
+    global _post_report  # 4b) のページング検証で一時的に差し替える
     if not __debug__:
         # 検証は assert で書いているため、-O では全部が空振りになって SELFTEST_OK になる
         raise SystemExit("selftest は python -O を付けずに実行してください")
@@ -429,6 +462,18 @@ def selftest() -> int:
         {"link_url": "https://github.com/kilde-team/kilde/releases", "clicks": 1},
         {"link_url": "https://github.com/kilde-team/kilde/releases/tag/v1", "clicks": 1},
     ]) == {"mac_app_store": 2, "direct_download": 2}
+
+    # 4b) ページング: rowCount が limit を超えるときは offset で続ページを連結する
+    pages = {0: {"rows": [{"dimensionValues": [], "metricValues": [{"value": "1"}]}] * 2,
+                 "rowCount": "3", "metadata": {"timeZone": "Asia/Tokyo"}},
+             1000: {"rows": [{"dimensionValues": [], "metricValues": [{"value": "1"}]}]}}
+    saved = _post_report
+    _post_report = lambda _t, _p, pl: pages[pl.get("offset", 0)]
+    try:
+        r = run_report("t", "p", {"limit": 1000})
+        assert len(r["rows"]) == 3 and LAST_TIME_ZONE == "Asia/Tokyo", r
+    finally:
+        _post_report = saved
 
     # 5) 権限不足は RuntimeError の一種 (呼び出し側の except が拾える)
     assert isinstance(Ga4PermissionError("テスト"), RuntimeError)
