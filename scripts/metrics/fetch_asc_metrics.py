@@ -155,6 +155,8 @@ def _get(url: str, token: str, gzip_ok: bool = False):
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")
         raise SystemExit(f"ASC API error {e.code} for {url}: {body[:300]}")
+    except OSError as e:  # URLError / TimeoutError など (HTTP 以外の失敗)
+        raise SystemExit(f"ASC API request failed for {url}: {type(e).__name__}: {e}") from e
     raw = resp.read()
     if gzip_ok:
         if raw[:2] == b"\x1f\x8b":
@@ -310,8 +312,15 @@ def cmd_analytics(args: argparse.Namespace) -> None:
         print(f"analytics: レポート未生成 (0 件で続行): {', '.join(missing)}")
     for name in wanted:
         rid = reports.get(name)
-        if rid:
+        if not rid:
+            continue
+        try:
             _fetch_instances(token, rid, name, args)
+        except (SystemExit, OSError) as e:
+            # レポート単位で失敗を隔離する。ここを落とすと analytics ステップ全体が
+            # 失敗し、後段の «Commit the fetched data» (sales の行も一緒にコミットする)
+            # と IAP の再検査まで飛んでしまう
+            print(f"analytics: {name} の取得に失敗しました (スキップ): {e}")
 
 
 # 1 回の実行で読む日次インスタンスの数。日次インスタンスは «処理日付の数日前〜前日» の
@@ -349,6 +358,8 @@ def _list_daily_instances(token: str, rid: str, count: int) -> list[tuple[str, s
             pdate = (inst.get("attributes", {}) or {}).get("processingDate", "")
             if pdate:
                 instances.append((pdate, inst["id"]))
+    # 並びは API の昇順を前提にせず、ここで処理日付順に並べ替える
+    instances.sort()
     return instances[-count:] if count > 0 else []
 
 
@@ -382,6 +393,18 @@ def merge_by_date(existing: dict[str, tuple[str, list]], latest: dict[str, tuple
         if ddate not in existing or existing[ddate][0] < pdate:
             existing[ddate] = latest[ddate]
             changed.append(ddate)
+        elif existing[ddate][0] == pdate:
+            # 同じ処理日付のインスタンスが複数ある場合 (実在する — 同じ処理日付でも
+            # 別の ID で生成されることがある)。片方だけ残すと行が欠けるため、
+            # 同じ処理日付どうしは行を併せる (同一内容の行は重複させない)。
+            # 行は dict でも list でもよい (正規化した鍵で同一判定する)
+            def key(v):
+                return tuple(sorted(v.items())) if isinstance(v, dict) else tuple(v)
+            seen = {key(v) for v in existing[ddate][1]}
+            added = [v for v in latest[ddate][1] if key(v) not in seen]
+            if added:
+                existing[ddate] = (pdate, [*existing[ddate][1], *added])
+                changed.append(ddate)
     return changed
 
 
@@ -448,25 +471,32 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace) 
     if not instances:
         print(f"analytics: {name} — インスタンス未生成 (0 件)")
         return
-    fetched: list[tuple[str, list[list[str]]]] = []
-    seg_columns: list[str] = []
+    downloaded: list[tuple[str, list[list[str]], list[str]]] = []
     for pdate, iid in instances:
         try:
             rows, cols = _download_segment_rows(token, iid)
         except SystemExit as e:
             print(f"analytics: {name} {iid} データ取得失敗 (スキップ): {e}")
             continue
-        if not cols:
-            # セグメントに本文が無い日 (集計中) は記録しない — 次回の実行で再取得される
-            continue
-        if seg_columns and cols != seg_columns:
+        if cols:
+            # セグメントに本文が無い日 (cols が空 = 集計中) は記録しない — 次回に再取得される
+            downloaded.append((pdate, rows, cols))
+    if not downloaded:
+        print(f"analytics: {name} — {len(instances)} インスタンス中 0 件取得 (0 日)")
+        return
+    # 列構成の基準は **一番新しいインスタンス**。古いインスタンスを基準にすると、
+    # Apple が列を増やした日に新しい側が «列が違う» で跳ばされ、窓が入れ替わるまで
+    # 新しい列が取れないため
+    seg_columns = downloaded[-1][2]
+    fetched: list[tuple[str, list[list[str]]]] = []
+    for pdate, rows, cols in downloaded:
+        if cols != seg_columns:
             # 列構成はインスタンス間で同じはず。違う日は値が別の列に入るため読まない
-            print(f"analytics: {name} {pdate} 列構成が他のインスタンスと違う — スキップ (手動確認が必要)")
+            print(f"analytics: {name} {pdate} 列構成が新しいインスタンスと違う — スキップ (手動確認が必要)")
             continue
-        seg_columns = cols
         fetched.append((pdate, rows))
     if not fetched:
-        print(f"analytics: {name} — {len(instances)} インスタンス中 0 件取得 (0 日)")
+        print(f"analytics: {name} — {len(downloaded)} 件中 0 件取得 (列構成が不一致)")
         return
     existing_columns, existing, legacy = _read_ledger(out_path)
     if legacy:
@@ -527,9 +557,14 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
             if not columns:
                 columns = seg_rows[0]
             # 列名はセグメント間で同一のはず (列数が違う行は壊れ防止のため読み捨てる)
+            before = len(rows)
             for r in seg_rows[1:]:
                 if len(r) == len(columns):
                     rows.append(r)
+            dropped = len(seg_rows) - 1 - (len(rows) - before)
+            if dropped:
+                print(f"analytics: 列数が合わない行 {dropped} 行を読み捨てました "
+                      f"(instance {instance_id}, 手動確認が必要)")
     return rows, columns
 
 
@@ -609,7 +644,7 @@ def selftest() -> None:
 
     # 2) 反映: 新しい日と、より新しい処理日付の日は上書き。同じ・古い処理日付は触らない
     existing = {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-22", ["b"])}
-    cand = {"2026-11-17": ("2026-11-19", ["A"]), "2026-11-18": ("2026-11-21", ["B"]),
+    cand = {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-21", ["B"]),
             "2026-11-19": ("2026-11-21", ["C"])}
     assert merge_by_date(existing, cand) == ["2026-11-19"], existing
     assert existing == {"2026-11-17": ("2026-11-19", ["a"]), "2026-11-18": ("2026-11-22", ["b"]),
@@ -637,6 +672,15 @@ def selftest() -> None:
             "2026-11-18,2026-11-21,2026-11-18,Page view,10"], p.read_text(encoding="utf-8")
         assert _read_ledger(p)[1] == rows
         assert _read_ledger(Path(tmp) / "none.csv") == ([], {}, 0)
+
+    # 3b) 同じ処理日付のインスタンスが複数: 行を併せる (同一内容は重複させない)
+    for row_a, row_b in (["Impression", "3"], ["Impression", "3"]), \
+                         ({"Event": "Impression"}, {"Event": "Impression"}):
+        a = {"2026-11-17": ("2026-11-20", [row_a])}
+        b = {"2026-11-17": ("2026-11-20", [row_b, ["Tap", "1"] if isinstance(row_b, list) else {"Event": "Tap"}])}
+        assert merge_by_date(a, b) == ["2026-11-17"]
+        assert a["2026-11-17"][1] == b["2026-11-17"][1], a
+        assert merge_by_date(a, b) == []  # 同じ内容なら変更なし
 
     # 4) 列構成: 有効な行が無ければ作り直す / 後退は None / 追加は末尾に足す
     assert _merged_columns(["Campaign", "Date"], {}, ["Date", "Event"]) == ["Date", "Event"]

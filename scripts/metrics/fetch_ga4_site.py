@@ -11,6 +11,8 @@ GA4 プロパティ 555463514 (kilde-a1ae7) にはアプリ (Firebase) のスト
 
 ## 読み方の前提
 
+- 内訳は種類ごとに上位 1,000 行まで (ページングしない — 現在の規模で超える
+  見込みはない。超えた場合は GA4 側で直接読む)
 - 日付は **プロパティのタイムゾーン** (2026-12-12 時点で Asia/Tokyo — 出力の
   `property_time_zone` に入る)。「直近 7 日 / 30 日」は実行日の前日で終わる。
 - サイトは Consent Mode で `analytics_storage` を拒否している (cookieless)。この場合
@@ -36,7 +38,7 @@ GA4 プロパティ 555463514 (kilde-a1ae7) にはアプリ (Firebase) のスト
 - `totals`: PV (screenPageViews) / セッション / ユーザー (totalUsers, activeUsers)
 - `channel`: 既定チャネル グループ別
 - `source_medium` / `source` / `medium`: セッションの参照元/メディア
-- `utm`: 手動の UTM (sessionManualSource / Medium / Campaign)
+- `utm`: 手動の UTM (sessionManualSource / Medium / CampaignName)
 - `landing_pages`: ランディングページ別 PV
 - `events`: イベント名別の件数
 - `property_time_zone`: プロパティのタイムゾーン (上の日付の基準)
@@ -70,6 +72,7 @@ import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 DEFAULT_PROPERTY_ID = "555463514"
 DEFAULT_STREAM_NAME = "kilde-site"
@@ -202,17 +205,19 @@ def rows_of(result: dict) -> list[dict]:
     return out
 
 
-def breakdown(result: dict, labels: list[str]) -> list[dict]:
-    """次元別の内訳を [{ラベル: 値, …}, …] にする (件数の降順)。"""
-    out = [dict(zip(labels, r["dims"])) | {"count": r["metrics"][0]} for r in rows_of(result)]
-    return sorted(out, key=lambda r: (-r["count"], [r[l] for l in labels]))
+def breakdown(result: dict, labels: list[str], metric_names: list[str] | None = None) -> list[dict]:
+    """次元別の内訳を [{ラベル: 値, …}, …] にする (先頭の指標の降順)。
+    metric_names を渡すと各指標をその名前で載せる (既定は先頭の指標だけを `count` に)。"""
+    names = metric_names or ["count"]
+    out = [dict(zip(labels, r["dims"])) | dict(zip(names, r["metrics"])) for r in rows_of(result)]
+    return sorted(out, key=lambda r: (-r[names[0]], [r[l] for l in labels]))
 
 
 def classify_link(url: str) -> str:
     """離脱クリックの遷移先を導線ごとに分類する (分類先は kilde.site の導線と揃える)。"""
     host = (urlparse(url).hostname or "").lower()
     path = urlparse(url).path or "/"
-    if host.endswith("apps.apple.com"):
+    if host == "apps.apple.com" or host.endswith(".apps.apple.com"):
         return "mac_app_store"
     if host == "github.com":
         if path.startswith("/kilde-team/kilde/releases"):
@@ -256,11 +261,12 @@ def collect_window(token: str, property_id: str, stream_name: str,
         "channel": breakdown(q(["defaultChannelGroup"], ["sessions"]), ["channel_group"]),
         "source_medium": breakdown(q(["sessionSource", "sessionMedium"], ["sessions"]),
                                    ["source", "medium"]),
-        # 手動の UTM は sessionManual* (campaign は «sessionManualTerm») に残る
-        "utm": breakdown(q(["sessionManualSource", "sessionManualMedium", "sessionManualTerm"],
+        # 手動の UTM は sessionManual* 系のディメンションに残る (campaign 名は
+        # sessionManualCampaignName。sessionManualTerm は utm_term なので使わない)
+        "utm": breakdown(q(["sessionManualSource", "sessionManualMedium", "sessionManualCampaignName"],
                            ["sessions"]), ["utm_source", "utm_medium", "utm_campaign"]),
         "landing_pages": breakdown(q(["landingPage"], ["screenPageViews", "sessions"]),
-                                   ["landing_page"]),
+                                   ["landing_page"], ["page_views", "sessions"]),
         "events": breakdown(q(["eventName"], ["eventCount"]), ["event"]),
         "outbound_clicks": clicks,
         "funnel": funnel_from_clicks(clicks),
@@ -288,9 +294,14 @@ def _print_probe(rows: list[dict]) -> None:
 # main
 # ---------------------------------------------------------------------------
 
-def resolve_end(end_arg: str | None) -> date:
-    """集計終了日。未指定なら実行日の前日 (当日は未確定のため)。"""
-    return date.fromisoformat(end_arg) if end_arg else date.today() - timedelta(days=1)
+def resolve_end(end_arg: str | None, time_zone: str | None = None) -> date:
+    """集計終了日。未指定なら «実行日の前日» (当日は未確定のため)。
+    time_zone (プロパティのタイムゾーン) が渡された場合はそのタイムゾーンでの前日にする —
+    実行環境の時計が UTC などの場合でも、プロパティの日付基準と揃う。"""
+    if end_arg:
+        return date.fromisoformat(end_arg)
+    now = datetime.now(ZoneInfo(time_zone)) if time_zone else datetime.now()
+    return (now - timedelta(days=1)).date()
 
 
 def resolve_windows(arg: str) -> list[int]:
@@ -328,6 +339,13 @@ def main() -> int:
         token = get_access_token(load_key_json())
         probe = probe_streams(token, args.property_id,
                               end - timedelta(days=args.probe_days - 1), end)
+        tz_end = resolve_end(args.end_date, LAST_TIME_ZONE)
+        if tz_end != end:
+            # 実行環境の日付とプロパティの日付がずれていた場合はプロパティ基準に揃え直す
+            print(f"# 終了日をプロパティのタイムゾーン ({LAST_TIME_ZONE}) に揃えました: {end} → {tz_end}")
+            end = tz_end
+            probe = probe_streams(token, args.property_id,
+                                  end - timedelta(days=args.probe_days - 1), end)
         if args.probe:
             print(f"# {end - timedelta(days=args.probe_days - 1)} 〜 {end} (ストリームフィルタなし)")
             _print_probe(probe)
@@ -373,6 +391,7 @@ def selftest() -> int:
     s, e = compute_window(date(2026, 12, 11), 7)
     assert (s, e) == (date(2026, 12, 5), date(2026, 12, 11)), (s, e)
     assert resolve_end(None) < date.today()
+    assert resolve_end(None, "UTC") == (datetime.now(ZoneInfo("UTC")) - timedelta(days=1)).date()
     assert resolve_end("2026-12-10") == date(2026, 12, 10)
     assert resolve_windows("30,7,7") == [7, 30]
     for bad in ("", "7,x", "0"):
@@ -396,11 +415,15 @@ def selftest() -> int:
     assert classify_link("https://github.com/kilde-team/homebrew-kilde") == "homebrew"
     assert classify_link("https://github.com/kilde-team/kilde") == "github_other"
     assert classify_link("https://example.com/apps.apple.com.evil/") == "other"
+    assert classify_link("https://evilapps.apple.com/app/id6812783176") == "other"
+    assert classify_link("https://www.github.com/kilde-team/kilde/releases") == "other"
     assert classify_link("") == "other"
 
     # 4) 内訳: 件数の降順、空行はそのまま (0 件の窓は has_data で判定する)
     b = breakdown(_fake_result((["b"], [1]), (["a"], [3])), ["k"])
     assert b == [{"k": "a", "count": 3}, {"k": "b", "count": 1}]
+    two = breakdown(_fake_result((["/ja/"], [30, 4]), (["/"], [10, 9])), ["p"], ["pv", "s"])
+    assert two == [{"p": "/ja/", "pv": 30, "s": 4}, {"p": "/", "pv": 10, "s": 9}], two
     assert funnel_from_clicks([
         {"link_url": "https://apps.apple.com/app/id6812783176", "clicks": 2},
         {"link_url": "https://github.com/kilde-team/kilde/releases", "clicks": 1},

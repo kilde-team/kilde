@@ -125,6 +125,10 @@ jobs:
 
       - name: Fetch the App Analytics daily instances
         if: ${{ !inputs.skip-analytics }}
+        # App Analytics は «未生成なら 0 件で正常終了» が設計だが、Apple 側の応答不全などで
+        # このステップが落ちても、直前の sales の行はコミットしたい (Commit は
+        # $DATA_DIR 全体を対象にする)。そのためこのステップだけ失敗を許容する
+        continue-on-error: true
         env:
           ASC_KEY_B64: ${{ secrets.ASC_CI_KEY_B64 }}
           ASC_KEY_ID: ${{ secrets.ASC_CI_KEY_ID }}
