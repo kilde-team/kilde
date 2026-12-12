@@ -707,8 +707,11 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
             # 指摘 2026-11-19 — csv.reader の既定はカンマで、列が 1 つに潰れる)
             try:
                 text = raw.decode("utf-8-sig")
-                # strict=True: 不正な引用符を黙って受け入れず csv.Error にする
-                seg_rows = [r for r in csv.reader(io.StringIO(text), delimiter="\t", strict=True) if r]
+                # タブ区切りの生データ: 引用符 «"» は区切り文字ではなく文字列の一部
+                # (キャンペーン名などに現れ得る)。csv.reader の既定の «" で囲まれたフィールド»
+                # 解釈を止め (QUOTE_NONE)、NUL 入りなどの壊れた行だけを csv.Error にする
+                seg_rows = [r for r in csv.reader(io.StringIO(text), delimiter="\t",
+                                                  quoting=csv.QUOTE_NONE) if r]
             except (UnicodeDecodeError, csv.Error) as e:  # 破損したセグメント
                 raise SystemExit(
                     f"segment decode/parse failed for instance {instance_id}: "
