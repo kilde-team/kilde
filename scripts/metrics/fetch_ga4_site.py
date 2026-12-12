@@ -214,7 +214,7 @@ def run_report(token: str, property_id: str, payload: dict) -> dict:
             raise RuntimeError(
                 f"GA4 runReport のページングが途中で空になりました (取得 {len(rows)} / 全 {total} 行)")
         rows += page["rows"]
-        offset += page_size
+        offset += len(page["rows"])  # API の上限でページが短くなっても行を飛ばさない
     if offset >= MAX_REPORT_ROWS and len(rows) < total:
         print(f"ga4-site: 警告 — 行数が {len(rows)} で打ち切りました (全 {total} 行)", file=sys.stderr)
     result["rows"] = rows

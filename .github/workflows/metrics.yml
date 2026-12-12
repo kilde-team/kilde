@@ -133,6 +133,9 @@ jobs:
         # $DATA_DIR 全体を対象にする)。そのためこのステップの失敗はいったん許容し、
         # コミットのあとに «失敗» を復元する (下の最後のステップ — 欠測を検知できるように)
         continue-on-error: true
+        # ハングしたままジョブ全体の制限時間まで持っても、sales のコミットが失われるだけ。
+        # ステップ単位で切れれば failure になり、下の «失敗を復元» のステップで検知できる
+        timeout-minutes: 20
         env:
           ASC_KEY_B64: ${{ secrets.ASC_CI_KEY_B64 }}
           ASC_KEY_ID: ${{ secrets.ASC_CI_KEY_ID }}
