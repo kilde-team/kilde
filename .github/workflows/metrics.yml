@@ -163,6 +163,9 @@ jobs:
             echo "新しい行は無し — コミットしない"
             exit 0
           fi
+          # 台帳の一時ファイル (*.csv.tmp) はコミットに含めない — ステップが強制終了して
+          # 残った場合に備えて掃除する (書き込みは常に一時ファイル → 置換)
+          rm -f "$DATA_DIR"/*.tmp
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add "$DATA_DIR"

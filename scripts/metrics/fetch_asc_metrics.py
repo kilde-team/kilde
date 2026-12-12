@@ -400,19 +400,22 @@ def _row_key(columns: list[str], row: list[str]) -> tuple:
 
 
 def _fold_rows(columns: list[str], rows: list[list[str]]) -> list[list[str]]:
-    """同じ内訳 (集計値以外の列が同じ) の行を 1 行に畳み、集計値は合算する。
+    """同じ内訳 (集計値以外の列が同じ) の行を 1 行に畳み、`Counts` は合算する
+    (`Unique Counts` は加法的ではないため先頭の行の値を維持する)。
     1 つのインスタンス内に同じ内訳の行が複数あっても、初回の書き込みと
     再実行時の併合で行数が変わらないようにする。"""
-    count_idx = [i for i, c in enumerate(columns) if c in COUNT_COLUMNS]
+    additive_idx = [i for i, c in enumerate(columns) if c == "Counts"]
     out: dict[tuple, list[str]] = {}
     for r in rows:
         k = _row_key(columns, r)
         if k in out:
-            for i in count_idx:
+            for i in additive_idx:
                 try:
                     out[k][i] = str(int(out[k][i] or 0) + int(r[i] or 0))
                 except ValueError:
-                    pass  # 数値でなければ先頭の行の値を維持する
+                    # 数値でなければ合算せず先頭の行の値を維持する (黙って捨てないよう通知する)
+                    print(f"analytics: 集計値列 {columns[i]} の値 «{r[i]}» が数値でないため "
+                          f"合算せず先頭の値 «{out[k][i]}» を維持しました (手動確認が必要)")
         else:
             out[k] = list(r)
     return list(out.values())
@@ -453,8 +456,8 @@ def latest_rows_by_date(instance_rows: list[tuple[str, list[list[str]]]],
                         columns: list[str]) -> dict[str, tuple[str, list[list[str]]]]:
     """インスタンス別の行を **データ日 (Apple の Date 列) ごと**にまとめ、同じ日は
     一番新しい処理日付のインスタンスの行セットで上書きする → {データ日: (processingDate, 行)}。
-    同じ処理日付のインスタンスが複数ある場合は、内訳 (集計値以外の列) が同じ行を
-    «改訂» として後のインスタンスで置き換え、新しい内訳の行だけ足す。
+    同じ処理日付のインスタンスが複数ある場合は **追加のみ** (既にある内訳の行の値は
+    置き換えず、無い内訳の行だけ足す)。
     instance_rows は処理日付の古い順に渡す。Date 列が空の行は読み捨てる。"""
     if "Date" not in columns:
         raise LedgerFormatError(f"セグメントに Date 列がありません: {columns}")
@@ -485,8 +488,8 @@ def merge_by_date(existing: dict[str, tuple[str, list[dict]]],
                   latest: dict[str, tuple[str, list[dict]]]) -> list[str]:
     """既存 CSV に最新インスタンスの行セットを日付単位で反映し、変更のあったデータ日を返す。
     既存に無い日、または **より新しい処理日付** で生成し直された日だけを上書きする
-    (Apple は数日遅れで値を改訂するため)。同じ処理日付どうしは、内訳が同じ行を改訂として
-    置き換え、新しい内訳の行だけ足す。行は dict (列名 → 値)。"""
+    (Apple は数日遅れで値を改訂するため)。同じ処理日付どうしは、内訳が同じ行があっても
+    置き換えず、無い内訳の行だけ足す («追加のみ») 。行は dict (列名 → 値)。"""
     def key(row: dict) -> tuple:
         return tuple(sorted((c, v) for c, v in row.items() if c not in COUNT_COLUMNS))
 
@@ -695,11 +698,15 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
                     raise SystemExit(
                         f"segment decompression failed for instance {instance_id}: "
                         f"{type(e).__name__}: {e}") from e
-            text = raw.decode("utf-8-sig")
             # Analytics レポートのセグメントは **タブ区切り** (CodeRabbit レビュー
             # 指摘 2026-11-19 — csv.reader の既定はカンマで、列が 1 つに潰れる)
-            reader = csv.reader(io.StringIO(text), delimiter="\t")
-            seg_rows = [r for r in reader if r]
+            try:
+                text = raw.decode("utf-8-sig")
+                seg_rows = [r for r in csv.reader(io.StringIO(text), delimiter="\t") if r]
+            except (UnicodeDecodeError, csv.Error) as e:  # 破損したセグメント
+                raise SystemExit(
+                    f"segment decode/parse failed for instance {instance_id}: "
+                    f"{type(e).__name__}: {e}") from e
             if not seg_rows:
                 continue
             if not columns:
@@ -798,7 +805,7 @@ def selftest() -> None:
                              ["2026-11-17", "Tap", "1"]]) == \
         [["2026-11-17", "Impression", "5"], ["2026-11-17", "Tap", "1"]]
 
-    # 1b) 同じ処理日付の複数インスタンス: 内訳が同じ行は改訂として置き換え、新しい内訳だけ足す
+    # 1b) 同じ処理日付の複数インスタンス: 追加のみ (内訳が同じ行の値は置き換えない)
     both = latest_rows_by_date([
         ("2026-11-20", [["2026-11-18", "Impression", "3"], ["2026-11-18", "Page view", "9"]]),
         ("2026-11-20", [["2026-11-18", "Impression", "5"], ["2026-11-18", "Tap", "1"]]),
@@ -808,7 +815,7 @@ def selftest() -> None:
                                                    ["2026-11-18", "Tap", "1"]])}, both
 
     # 2) 反映 (行は dict): 新しい日と、より新しい処理日付の日は上書き。同じ・古い処理日付は
-    #    触らない。同じ処理日付は内訳が同じ行を改訂として置き換え、新しい内訳だけ足す
+    #    触らない。同じ処理日付は追加のみ (内訳が同じ行の値は置き換えない)
     existing = {"2026-11-17": ("2026-11-19", [{"Event": "Impression", "Counts": "3"}]),
                 "2026-11-18": ("2026-11-22", [{"Event": "Impression", "Counts": "9"}]),
                 "2026-11-19": ("2026-11-21", [{"Event": "Tap", "Counts": "2"}])}
