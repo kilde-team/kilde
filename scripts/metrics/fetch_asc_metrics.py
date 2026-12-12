@@ -639,6 +639,12 @@ def _fetch_instances(token: str, rid: str, name: str, args: argparse.Namespace,
             if failed is not None:
                 failed.append(f"{name}/{pdate}")
             continue
+        missing = set(seg_columns) - set(cols)
+        if missing:
+            # 列が増えた直後など、古いインスタンスにだけ新しい列が無い場合。空欄で読み込むが
+            # 黙って入れないよう通知する (該当データ日は次の処理日付のインスタンスで置き換わる)
+            print(f"analytics: {name} {pdate} は新しいインスタンスにある列を持たない — 空欄で読み込む "
+                  f"(要手動確認): {sorted(missing)}")
         fetched.append((pdate, [[dict(zip(cols, r)).get(c, "") for c in seg_columns] for r in rows]))
     if not fetched:
         raise LedgerFormatError(
