@@ -979,3 +979,14 @@ escribe «chino (simplificado)», no solo «chino».
 ```text
 Se ha corregido un problema por el que los encabezados del acta y el resumen automático se generaban en inglés al seleccionar coreano, español o chino (simplificado) como idioma de transcripción. Con estos idiomas, los encabezados del acta se generan ahora en el idioma seleccionado incluso cuando «Resumir la transcripción tras la grabación» está desactivada, y el resumen automático se genera en el idioma seleccionado cuando esa opción está activada. El comportamiento con japonés e inglés no cambia. Grabar requiere macOS 14 o posterior, y transcribir requiere macOS 26 o posterior con los datos de voz del idioma seleccionado. Los resúmenes automáticos requieren macOS 26 o posterior con Apple Intelligence y se procesan en el dispositivo. Solo se crean si está activada la opción «Resumir la transcripción tras la grabación». Cuando los resúmenes no están disponibles, se guarda únicamente la transcripción. Lo mismo aplica cuando el idioma detectado automáticamente de la grabación es uno de estos idiomas.
 ```
+
+## Novedades (0.66.0)
+
+Versión de mantenimiento solo de metadatos (issue #693). Sin cambios de código desde 0.65.0.
+Se cambiaron el nombre y el subtítulo en japonés de la App Store para que el propósito de la app
+se entienda de un vistazo (los demás idiomas ya tenían un nombre descriptivo y no cambian).
+Escribe solo lo que hace la implementación; no lo presentes como una función nueva.
+
+```text
+El nombre y el subtítulo en japonés de la App Store ahora permiten ver de un vistazo para qué sirve la app. Las funciones de la app no cambian.
+```

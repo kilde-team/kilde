@@ -4,11 +4,11 @@
 
 The generated spec feeds `asc-submit run` (takezou621/asc-submit), which
 creates the App Store version, uploads What's New / descriptions / keywords /
-subtitles / review notes / screenshots and submits for review. The metadata
-source of truth is:
+subtitles / app names / review notes / screenshots and submits for review.
+The metadata source of truth is:
 
-- docs/appstore/metadata/metadata-*.md   What's New, Description, Keywords and
-                                         Subtitle per locale
+- docs/appstore/metadata/metadata-*.md   What's New, Description, Keywords,
+                                         Subtitle and App name per locale
 - docs/appstore/review-notes.md          App Review notes (English section)
 - docs/appstore/screenshots/*.png        screenshots in display order
 
@@ -56,6 +56,10 @@ WHATSNEW_HEADING = re.compile(r"what.?s.new|新着情報|새로운 기능|新功
 # Headings for the version-level keywords and the app-level subtitle. asc-submit
 # applies both (≥ 0.2 / commit 86c671b): keywords via appStoreVersionLocalizations,
 # subtitle via the editable appInfoLocalizations (takezou621/asc-submit#1).
+# アプリ名 (app-level — サブタイトルと同じ appInfoLocalizations。asc-submit は spec の
+# `appNames` を適用する)。0.66.0 (issue #693) で ja の表示名を変えるために追加した。
+# それまで spec に名前が無く、metadata-*.md のアプリ名は ASC へ反映される経路がなかった。
+NAME_HEADING = re.compile(r"app name|アプリ名|앱 이름|应用名称|nombre de la app", re.IGNORECASE)
 KEYWORDS_HEADING = re.compile(r"keywords|キーワード|关键词|키워드|palabras clave", re.IGNORECASE)
 SUBTITLE_HEADING = re.compile(r"subtitle|サブタイトル|副标题|부제|subtítulo", re.IGNORECASE)
 # The English section of review-notes.md that gets pasted into ASC.
@@ -72,6 +76,7 @@ KEYWORDS_MAX_CHARS = 100
 KEYWORDS_MAX_BYTES = {"ja": 180}
 KEYWORDS_DEFAULT_MAX_BYTES = 100
 SUBTITLE_MAX_CHARS = 30
+APP_NAME_MAX_CHARS = 30
 
 
 def code_blocks(text: str) -> list[tuple[str, str]]:
@@ -145,6 +150,7 @@ def build_spec(version: str, build: str | None) -> dict:
     descriptions: dict[str, str] = {}
     keywords: dict[str, str] = {}
     subtitles: dict[str, str] = {}
+    app_names: dict[str, str] = {}
     for locale, fname in LOCALES.items():
         path = META_DIR / fname
         if not path.is_file():
@@ -180,6 +186,14 @@ def build_spec(version: str, build: str | None) -> dict:
                 f"{locale}: subtitle is {len(sub)} characters (limit {SUBTITLE_MAX_CHARS}) in {fname}"
             )
         subtitles[locale] = sub
+        name = single_line_section(headings, NAME_HEADING, "App name", locale, fname)
+        # 空欄も弾く — ASC のアプリ名は必須で、空文字を送ると反映が拒否されるか
+        # 既存名を消そうとする (0.66.0 / issue #693 のレビュー指摘)
+        if not 1 <= len(name.strip()) <= APP_NAME_MAX_CHARS:
+            raise SystemExit(
+                f"{locale}: app name is {len(name)} characters (limit 1-{APP_NAME_MAX_CHARS}) in {fname}"
+            )
+        app_names[locale] = name
 
     if not NOTES_FILE.is_file():
         raise SystemExit(f"review notes not found: {NOTES_FILE}")
@@ -206,6 +220,7 @@ def build_spec(version: str, build: str | None) -> dict:
         "descriptions": descriptions,
         "keywords": keywords,
         "subtitles": subtitles,
+        "appNames": app_names,
         "reviewNotes": notes_match.group(1).strip(),
         "screenshots": {"ja": [str(p) for p in screenshots]},
     }
@@ -236,6 +251,7 @@ def main() -> int:
     print(f"  description chars: { {k: len(v) for k, v in spec['descriptions'].items()} }")
     print(f"  keywords chars   : { {k: len(v) for k, v in spec['keywords'].items()} }")
     print(f"  subtitle chars   : { {k: len(v) for k, v in spec['subtitles'].items()} }")
+    print(f"  app name chars   : { {k: len(v) for k, v in spec['appNames'].items()} }")
     print(f"  review notes     : {len(spec['reviewNotes'])} chars")
     print(f"  screenshots (ja) : {len(spec['screenshots']['ja'])} files")
     print("next: asc-submit run 6812783176 --spec " + str(output) + " [--submit]")
