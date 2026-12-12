@@ -409,6 +409,10 @@ def _fold_rows(columns: list[str], rows: list[list[str]]) -> list[list[str]]:
     for r in rows:
         k = _row_key(columns, r)
         if k in out:
+            if not additive_idx:
+                # 合算できる列が無いのに同じ内訳の行が重複している = どちらの値も捨てられない
+                raise LedgerFormatError(
+                    f"analytics: 集計値列 «Counts» が無いのに同じ内訳の行が重複しています «{r}» — 手動確認が必要")
             for i in additive_idx:
                 try:
                     out[k][i] = str(int(out[k][i] or 0) + int(r[i] or 0))

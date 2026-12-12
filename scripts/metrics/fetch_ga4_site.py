@@ -132,7 +132,10 @@ def get_access_token(key_json: str) -> str:
         raise RuntimeError(
             f"GA4 トークン発行に失敗しました (HTTP {e.code}): {e.read().decode(errors='replace')[:300]}\n"
             "サービスアカウント鍵が不正か、有効期限切れの可能性があります") from e
-    return resp["access_token"]
+    try:
+        return resp["access_token"]
+    except (KeyError, TypeError) as e:
+        raise RuntimeError(f"GA4 トークン応答に access_token がありません: {json.dumps(resp)[:300]}") from e
 
 
 def load_key_json() -> str:
