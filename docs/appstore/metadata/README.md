@@ -44,7 +44,8 @@ App レコード (`com.takezou621.KildeGUI`, Apple ID `6812783176`) の App Stor
 takezou621/asc-submit#1 → PR #2、v0.2.0 以降。spec は `appstore-spec.py`
 が keywords・subtitles・**appNames (アプリ名 — 0.66.0 / issue #693 から)** も出力し、上限
 (キーワード 100 文字・サブタイトル 30 文字・アプリ名 30 文字) を生成時に検証する)。
-アプリ名は 5 ロケールすべてを spec に出す (他ロケールは ASC と同じ値なので冪等)。**既定の経路は GitHub Actions の「MAS (App Store)」
+アプリ名は 5 ロケールすべてを spec に出す (他ロケールは ASC と同じ値なので冪等)。
+`apply` モードの反映項目は 説明 / What's New / キーワード / サブタイトル / **アプリ名** / スクショ。**既定の経路は GitHub Actions の「MAS (App Store)」
 workflow (m1 self-hosted、`plan` / `apply` / `submit` / `submit-only` / `upload` の
 5 モード。詳細と secrets は docs/RELEASE.md「提出の自動化」)**:
 
@@ -71,7 +72,10 @@ workflow (m1 self-hosted、`plan` / `apply` / `submit` / `submit-only` / `upload
 ## ASC での追加手順 (手動転記の場合 — 通常は使わない)
 
 1. App Store Connect → 対象 App →「App情報」→「ローカライズ」→「編集」
-2. 各ロケールの「アプリ名」「サブタイトル」を確認する (名前は #160 では変えていない)
+2. 各ロケールの「アプリ名」「サブタイトル」を**各ロケールのファイルの該当セクション (`## アプリ名 (≤30)` 等) の
+   コードブロックから転記する** (0.66.0 / issue #693 で ja の名前を変更 — 自動経路 (`apply`) は
+   `appNames` を反映するが、手動フォールバックのときはここで転記しないと変更が ASC に届かない)。
+   名前・サブタイトルとも 30 文字上限
 3. バージョンページで各ロケールに「説明」「キーワード」を転記する
    (上限: 名前 30 / サブタイトル 30 / 説明 4000 / キーワードは
    「キーワード欄の上限」参照)。

@@ -187,9 +187,11 @@ def build_spec(version: str, build: str | None) -> dict:
             )
         subtitles[locale] = sub
         name = single_line_section(headings, NAME_HEADING, "App name", locale, fname)
-        if len(name) > APP_NAME_MAX_CHARS:
+        # 空欄も弾く — ASC のアプリ名は必須で、空文字を送ると反映が拒否されるか
+        # 既存名を消そうとする (0.66.0 / issue #693 のレビュー指摘)
+        if not 1 <= len(name.strip()) <= APP_NAME_MAX_CHARS:
             raise SystemExit(
-                f"{locale}: app name is {len(name)} characters (limit {APP_NAME_MAX_CHARS}) in {fname}"
+                f"{locale}: app name is {len(name)} characters (limit 1-{APP_NAME_MAX_CHARS}) in {fname}"
             )
         app_names[locale] = name
 
