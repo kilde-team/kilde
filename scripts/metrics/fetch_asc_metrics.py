@@ -729,6 +729,11 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
                 continue
             if not columns:
                 columns = seg_rows[0]
+            elif seg_rows[0] != columns:
+                # 同じインスタンス内でセグメントごとに列が違う — どの列に入れるべきか分からない
+                raise LedgerFormatError(
+                    f"analytics: instance {instance_id} のセグメント間で列が違います "
+                    f"({columns} != {seg_rows[0]}) — 手動確認が必要")
             # 列名はセグメント間で同一のはず (列数が違う行は壊れ防止のため読み捨てる)
             before = len(rows)
             for r in seg_rows[1:]:
