@@ -705,6 +705,9 @@ def _download_segment_rows(token: str, instance_id: str) -> tuple[list[list[str]
                         f"{type(e).__name__}: {e}") from e
             # Analytics レポートのセグメントは **タブ区切り** (CodeRabbit レビュー
             # 指摘 2026-11-19 — csv.reader の既定はカンマで、列が 1 つに潰れる)
+            if b"\x00" in raw:
+                # NUL は csv の引用符の解釈を外していても検出できる — 破損したセグメントとして失敗
+                raise SystemExit(f"segment contains NUL for instance {instance_id}")
             try:
                 text = raw.decode("utf-8-sig")
                 # タブ区切りの生データ: 引用符 «"» は区切り文字ではなく文字列の一部

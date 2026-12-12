@@ -133,9 +133,13 @@ def get_access_token(key_json: str) -> str:
             f"GA4 トークン発行に失敗しました (HTTP {e.code}): {e.read().decode(errors='replace')[:300]}\n"
             "サービスアカウント鍵が不正か、有効期限切れの可能性があります") from e
     try:
-        return resp["access_token"]
+        token = resp["access_token"]
     except (KeyError, TypeError) as e:
         raise RuntimeError(f"GA4 トークン応答に access_token がありません: {json.dumps(resp)[:300]}") from e
+    if not isinstance(token, str) or not token:
+        # 空文字列・null は «権限待ち» ではなく不正な応答 — 後続の 401/403 と誤表示しないようにここで失敗させる
+        raise RuntimeError(f"GA4 トークン応答の access_token が空です: {json.dumps(resp)[:300]}")
+    return token
 
 
 def load_key_json() -> str:
