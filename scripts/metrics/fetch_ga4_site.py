@@ -209,7 +209,10 @@ def run_report(token: str, property_id: str, payload: dict) -> dict:
         more = dict(payload, offset=offset)
         page = _post_report(token, property_id, more)
         if not page.get("rows"):
-            break
+            # rowCount に達する前に空ページが来たら不完全 — スナップショットを書き換えず
+            # 失敗させる (次回の実行で取り直す)
+            raise RuntimeError(
+                f"GA4 runReport のページングが途中で空になりました (取得 {len(rows)} / 全 {total} 行)")
         rows += page["rows"]
         offset += page_size
     if offset >= MAX_REPORT_ROWS and len(rows) < total:
