@@ -30,6 +30,8 @@ App レコード (`com.takezou621.KildeGUI`, Apple ID `6812783176`) の App Stor
   通る見込み (0.4.0 / 0.5.0 が同一キーワードで承認済み)
 - ja は ASC が先にあった経緯があり、名前だけ「先頭を `kilde` に統一」の方針から
   外れているが、配信中のアプリ名を変えると検索・認知に影響するため、このまま
+  → **2026-12-13 の 0.66.0 (issue #693) で `Kilde - 会議録画・文字起こし` に変更**
+  (先頭の `Kilde` は維持。経緯は metadata-ja.md のアプリ名の項)
 - App Privacy は Firebase Analytics + Crashlytics に合わせて「おおよその場所・
   デバイス ID・製品の操作 (アナリティクス) + 診断のクラッシュデータ」で公開済み
 - **0.5.0 当時のスクリーンショットは 6 枚構成だった** (06 に文字起こしを追加、issue #155 系)。
@@ -40,8 +42,9 @@ App レコード (`com.takezou621.KildeGUI`, Apple ID `6812783176`) の App Stor
 
 **全項目が asc-submit 経由で自動化済み** (keywords / subtitles 対応は
 takezou621/asc-submit#1 → PR #2、v0.2.0 以降。spec は `appstore-spec.py`
-が keywords・subtitles も出力し、上限 (キーワード 100 文字・サブタイトル 30 文字)
-を生成時に検証する)。**既定の経路は GitHub Actions の「MAS (App Store)」
+が keywords・subtitles・**appNames (アプリ名 — 0.66.0 / issue #693 から)** も出力し、上限
+(キーワード 100 文字・サブタイトル 30 文字・アプリ名 30 文字) を生成時に検証する)。
+アプリ名は 5 ロケールすべてを spec に出す (他ロケールは ASC と同じ値なので冪等)。**既定の経路は GitHub Actions の「MAS (App Store)」
 workflow (m1 self-hosted、`plan` / `apply` / `submit` / `submit-only` / `upload` の
 5 モード。詳細と secrets は docs/RELEASE.md「提出の自動化」)**:
 
@@ -175,6 +178,9 @@ sys.exit(1 if hits else 0)'
   (appstore-spec.py は「What's New (<version>)」セクションを必須にする)
 - アプリ名の先頭は全ロケールで `kilde` に統一する (brew / CLI / GitHub と
   同じ綴りで検索・参照できるようにするため)。ja のみ例外的に `Kilde` のまま
+  (上の「ASC の現状」参照。0.66.0 (issue #693) から ja は `Kilde - 会議録画・文字起こし`
+  (18 文字)。区切りは他ロケールの em dash ではなく、オーナーの確定文面どおり ASCII の
+  ハイフン (` - `) を使う)
   (上の「ASC の現状」参照)
 - アプリ名は 30 文字上限。en の `kilde: Screen & Voice Recorder` は
   em dash + 両側スペースで 31 文字になるためコロン形式 (ちょうど 30 文字) を

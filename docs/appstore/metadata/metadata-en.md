@@ -955,3 +955,14 @@ Chinese is not covered (still English): write "Simplified Chinese", not just "Ch
 ```text
 Fixed an issue where the headings of the minutes and the automatic summary were written in English when Korean, Spanish, or Chinese (Simplified) was selected as the transcription language. With these languages, the headings of the minutes are now written in the selected language even when “Summarize transcript after recording” is off, and the automatic summary is written in the selected language when that setting is on. The behavior with Japanese and English is unchanged. Recording requires macOS 14 or later, and transcription requires macOS 26 or later with the speech data for the selected language. Automatic summaries require macOS 26 or later with Apple Intelligence and are processed on the device. They are created only when “Summarize transcript after recording” is turned on. Where summaries are not available, the transcript is saved without one. The same applies when the language detected automatically from the recording is one of these languages.
 ```
+
+## What's New (0.66.0)
+
+Metadata-only maintenance release (issue #693). No code change since 0.65.0. The Japanese App
+Store name and subtitle were changed so that the app's purpose is clear at a glance (the other
+locales already had descriptive names and are unchanged). State only what ships; do not present
+it as a feature addition.
+
+```text
+The Japanese App Store name and subtitle now make the app's purpose clearer at a glance. There are no changes to the app's features.
+```
