@@ -83,6 +83,12 @@ extension SelfTest {
         check(swapped.directoryBookmark == job.directoryBookmark, "directoryBookmark を保つ")
         check(Coordinator.retryJob(offered, localeID: nil) == job,
               "localeID nil は元のジョブをそのまま返す (localeID も元のまま)")
+        check(Coordinator.retryJob(offered, localeID: "") == job,
+              "空文字の localeID は指定なしとして元のジョブを返す")
+        check(Coordinator.retryJob(offered, localeID: "  ") == job,
+              "空白のみの localeID は指定なしとして元のジョブを返す")
+        check(Coordinator.retryJob(offered, localeID: "auto") == job,
+              "«auto» は指定なしとして元のジョブを返す (同じ失敗を繰り返さない)")
         check(Coordinator.retryJob(failureFromNSError, localeID: chosen) == job,
               "通常の失敗 (NSError) に localeID を渡しても無視して元のジョブを返す")
         check(Coordinator.retryJob(failureFromEngine, localeID: chosen) == job,

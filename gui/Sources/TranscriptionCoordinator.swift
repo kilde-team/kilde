@@ -445,13 +445,19 @@ final class TranscriptionCoordinator: ObservableObject {
     ///   既定値付きで足してもコンパイラは拾えないため (セルフテストの合成ジョブにも足す)
     nonisolated static func retryJob(_ failure: Failure, localeID: String?) -> Job {
         guard failure.offersLanguageChoice, let localeID else { return failure.job }
+        // «選んだ対応言語» だけが入る引数。空文字・空白は明示ロケールとして実行できない
+        // し、«auto» は自動判定 → 端末ロケール (非対応) へ戻る同じ失敗を繰り返すだけなので、
+        // どちらも «指定なし» として扱う (UI は catalog.entries の id しか渡さないが、
+        // 引数で受け取る以上ここで閉じる)
+        let trimmed = localeID.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, trimmed.lowercased() != "auto" else { return failure.job }
         let original = failure.job
         return Job(
             recordingURL: original.recordingURL,
             format: original.format,
             summaryTemplate: original.summaryTemplate,
             summaryInstructions: original.summaryInstructions,
-            localeID: localeID,
+            localeID: trimmed,
             recordingDuration: original.recordingDuration,
             directoryBookmark: original.directoryBookmark)
     }

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// 非対応端末言語による文字起こし失敗の、再試行の導線 (issue #697)。
@@ -84,39 +85,58 @@ struct UnsupportedLocaleRetryView: View {
         // onAppear は根に置く — 一覧のロード完了で導線が «再試行» のみから «言語» 選択つき
         // へ切り替わるときに、取り寄せをやり直させないため
         VStack(alignment: .leading, spacing: 4) {
-            switch Self.presentation(failure: failure, hasEntries: hasEntries) {
-            case .languageChoice:
-                Picker("言語", selection: selection) {
-                    ForEach(catalog.entries) { entry in
-                        // «未取得» の接尾は連結だと xcstrings を引かない (生文字列は
-                        // LocalizedStringKey にならない) ので String(localized:) で案内語
-                        // だけをローカライズする (issue #571 — SettingsPaneView の «言語»
-                        // Picker と同じ組み方)
-                        Text(entry.installed
-                             ? entry.label
-                             : entry.label + " (" + String(localized: "未取得") + ")")
-                            .tag(entry.id)
+            // 一覧のロード前は何も出さない — «再試行» (同じジョブの再実行) を一瞬出してから
+            // 言語選択に差し替わると、確実に再失敗する導線をちらつかせることになるため
+            if failure.offersLanguageChoice && !catalog.loaded {
+                EmptyView()
+            } else {
+                switch Self.presentation(failure: failure, hasEntries: hasEntries) {
+                case .languageChoice:
+                    Picker("言語", selection: selection) {
+                        ForEach(catalog.entries) { entry in
+                            // «未取得» の接尾は連結だと xcstrings を引かない (生文字列は
+                            // LocalizedStringKey にならない) ので String(localized:) で案内語
+                            // だけをローカライズする (issue #571 — SettingsPaneView の «言語»
+                            // Picker と同じ組み方)
+                            Text(entry.installed
+                                 ? entry.label
+                                 : entry.label + " (" + String(localized: "未取得") + ")")
+                                .tag(entry.id)
+                        }
                     }
-                }
-                .pickerStyle(.menu)
-                // ポップアップの本体は .font ではなく controlSize に従うため、周囲の
-                // (.font(.caption) の) 失敗文言とリンクボタンに合わせて小さくする
-                .controlSize(.small)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Button("選んだ言語で再試行") {
-                    // この導線が出ている = 一覧が載っている = 選択は必ず解決できる。
-                    // 解決できないときは投入しない (空のロケールでジョブを実行させない)
-                    if let id = selectedEntryID {
-                        transcription.retry(failure, localeID: id)
+                    .pickerStyle(.menu)
+                    // ポップアップの本体は .font ではなく controlSize に従うため、周囲の
+                    // (.font(.caption) の) 失敗文言とリンクボタンに合わせて小さくする
+                    .controlSize(.small)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Button("選んだ言語で再試行") {
+                        // この導線が出ている = 一覧が載っている = 選択は必ず解決できる。
+                        // 解決できないときは投入しない (空のロケールでジョブを実行させない)
+                        if let id = selectedEntryID {
+                            transcription.retry(failure, localeID: id)
+                        }
                     }
-                }
-                .buttonStyle(.link)
-            case .plainRetry:
-                Button("再試行") { transcription.retry(failure) }
                     .buttonStyle(.link)
+                case .plainRetry:
+                    Button("再試行") { transcription.retry(failure) }
+                        .buttonStyle(.link)
+                }
             }
-        }
         .font(.caption)
         .onAppear { catalog.refresh() }
+        // パネル (NSPopover) とライブラリウィンドウは NSHostingController を再利用するため、
+        // 閉じて開き直しても onAppear は再発火しない。他所で言語モデルを取得したあとの
+        // «未取得» 表示の更新と、初回ロードが空だった場合の再取得を、Settings と同じ
+        // «アプリが active に戻ったとき» に済ませる (SettingsPaneView の onReceive と同じ)
+        .onReceive(NotificationCenter.default.publisher(
+            for: NSApplication.didBecomeActiveNotification)) { _ in
+            catalog.refresh()
+        }
+        // 別の失敗 (別の録画) に差し替わったら選択を引き継がない — ライブラリで同じ種別の
+        // 失敗を持つ録画 A → B へ切り替わったとき、ビューの同一性が保たれるため
+        .onChange(of: failure.id) { _, _ in
+            pickedID = nil
+            catalog.refresh()
+        }
     }
 }
