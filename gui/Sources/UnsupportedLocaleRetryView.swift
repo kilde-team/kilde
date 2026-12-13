@@ -122,6 +122,7 @@ struct UnsupportedLocaleRetryView: View {
                         .buttonStyle(.link)
                 }
             }
+            }
         .font(.caption)
         .onAppear { catalog.refresh() }
         // パネル (NSPopover) とライブラリウィンドウは NSHostingController を再利用するため、
