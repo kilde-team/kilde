@@ -1606,12 +1606,21 @@ private struct LibraryDetailView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
-            Button(String(localized: "再試行")) { transcription.retry(failure) }
-                .buttonStyle(.link)
-                .font(.caption)
-                // 整理操作の進行中は無効化 — «再試行» もジョブにこの録画の URL を
-                // 載せるため («文字起こしを作成» と同じ理由)
-                .disabled(isLibraryMutating)
+            // 非対応端末言語の失敗は言語を選んでやり直す導線に切り替える (issue #697 —
+            // パネルの transcriptionStatusView と同じ共通ビュー)。整理操作の進行中は
+            // «再試行» と同じ理由 (下) で無効化する — .disabled は環境で伝わるので、
+            // ビュー内の «言語» Picker も «選んだ言語で再試行» も一緒に押せなくなる
+            if failure.offersLanguageChoice {
+                UnsupportedLocaleRetryView(failure: failure, transcription: transcription)
+                    .disabled(isLibraryMutating)
+            } else {
+                Button(String(localized: "再試行")) { transcription.retry(failure) }
+                    .buttonStyle(.link)
+                    .font(.caption)
+                    // 整理操作の進行中は無効化 — «再試行» もジョブにこの録画の URL を
+                    // 載せるため («文字起こしを作成» と同じ理由)
+                    .disabled(isLibraryMutating)
+            }
         }
         .padding(10)
         .frame(maxWidth: 420)

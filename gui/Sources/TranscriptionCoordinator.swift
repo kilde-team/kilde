@@ -77,7 +77,13 @@ final class TranscriptionCoordinator: ObservableObject {
     }
 
     /// 最後の失敗。再試行のためにジョブごと覚える (オフラインでのモデル取得
-    /// 失敗は、ネットワークが戻れば同じジョブの再実行で成功する)
+    /// 失敗は、ネットワークが戻れば同じジョブの再実行で成功する)。
+    ///
+    /// 一方で、**同じジョブをそのまま再実行しても決定論的に再失敗する** 失敗もある —
+    /// 端末の言語が文字起こし非対応で、録音からの言語判定もできなかった場合
+    /// (UnsupportedDeviceLocaleError)。こちらは失敗表示から対応言語を選んでやり直す
+    /// 導線 (issue #697) に変えるため、失敗の種別を **型で** 持つ。案内文はロケール
+    /// ごとに変わるので、文字列マッチで判定してはいけない
     struct Failure: Identifiable, Equatable {
         let id = UUID()
         let job: Job
@@ -88,6 +94,25 @@ final class TranscriptionCoordinator: ObservableObject {
         /// バグ報告にそのまま貼れるようにする。**TranscriptionError は nil** —
         /// 説明 (description) を自前で持ち、診断の対象が無いため
         let detail: String?
+        /// nil = 通常の失敗。非 nil = `UnsupportedDeviceLocaleError.localeIdentifier`
+        /// (非対応だった端末の言語)。失敗表示が «言語» の選択つきで再試行できるか
+        /// (`offersLanguageChoice`) の判定に使う (issue #697)
+        let unsupportedDeviceLocaleID: String?
+
+        /// 失敗表示に «言語» の選択と «選んだ言語で再試行» を出すか。false は従来どおり
+        /// «再試行» (同じジョブの再実行) のみ
+        var offersLanguageChoice: Bool { unsupportedDeviceLocaleID != nil }
+
+        /// 失敗の種別を **エラーから** 導いて作る。fail() もセルフテストもこの init を
+        /// 通す。種別を引数で別渡しにする形 (memberwise init) にすると、message と種別の
+        /// 食い違いをコンパイラが拾えなくなるため、持たせない
+        init(job: Job, message: String, detail: String?, error: Error) {
+            self.job = job
+            self.message = message
+            self.detail = detail
+            // 文字列マッチではなく型で判定する (UsageAnalytics.errorKind と同じ判定)
+            self.unsupportedDeviceLocaleID = (error as? UnsupportedDeviceLocaleError)?.localeIdentifier
+        }
     }
 
     /// 最後の完了。«サイドカーを書きました» の表示と «Finder で表示» に使う
@@ -392,8 +417,14 @@ final class TranscriptionCoordinator: ObservableObject {
     /// (`kilde-….md` と `kilde-…-2.md` の並び) が起こるため。対象が現在の
     /// lastFailure と同じときだけ表示を消す — 別の失敗の «再試行» で
     /// パネルの失敗表示まで消さない
-    func retry(_ failure: Failure) {
-        let job = failure.job
+    ///
+    /// localeID (issue #697): 非対応端末言語の失敗 (`Failure.offersLanguageChoice`) を
+    /// **選んだ対応言語で**やり直すときの値。投入するジョブの組み立ては retryJob に
+    /// 閉じる (言語選択を offered しない失敗に渡された場合は無視される)。差し替え後の
+    /// ジョブは明示ロケールになるので、execute は変えずに «明示ロケールはフォールバック
+    /// しない» の現行契約で走る — 選んだ言語で書かれる
+    func retry(_ failure: Failure, localeID: String? = nil) {
+        let job = Self.retryJob(failure, localeID: localeID)
         guard running?.recordingURL != job.recordingURL,
               !queue.contains(where: { $0.recordingURL == job.recordingURL }) else { return }
         if lastFailure?.id == failure.id {
@@ -401,6 +432,28 @@ final class TranscriptionCoordinator: ObservableObject {
         }
         queue.insert(job, at: 0)
         pump()
+    }
+
+    /// 再試行に投入するジョブを組み立てる純関数 (issue #697。セルフテスト
+    /// KILDE_GUI_SELFTEST_UNSUPPORTED_LOCALE_RETRY が縛る)。
+    /// - localeID が nil、または失敗が言語選択を offered しない (通常の失敗) なら
+    ///   **元のジョブをそのまま**返す (= 従来の再試行)
+    /// - それ以外は localeID だけを差し替えたジョブを返す。recordingURL / format /
+    ///   summaryTemplate / summaryInstructions / recordingDuration / directoryBookmark
+    ///   は保つ — Job の «録画完了時点の設定で処理する» 契約 (定義のコメント) を、
+    ///   言語だけ替えても守るため。**Job にメンバを足したらここでも保つこと** —
+    ///   既定値付きで足してもコンパイラは拾えないため (セルフテストの合成ジョブにも足す)
+    nonisolated static func retryJob(_ failure: Failure, localeID: String?) -> Job {
+        guard failure.offersLanguageChoice, let localeID else { return failure.job }
+        let original = failure.job
+        return Job(
+            recordingURL: original.recordingURL,
+            format: original.format,
+            summaryTemplate: original.summaryTemplate,
+            summaryInstructions: original.summaryInstructions,
+            localeID: localeID,
+            recordingDuration: original.recordingDuration,
+            directoryBookmark: original.directoryBookmark)
     }
 
     private func pump() {
@@ -1232,7 +1285,8 @@ final class TranscriptionCoordinator: ObservableObject {
                 Self.logger.error(
                     "transcription failed: \(Self.diagnosticDetail(error, includeUserInfo: false) ?? detail, privacy: .public)")
             }
-            lastFailure = Failure(job: job, message: Self.describe(error), detail: detail)
+            lastFailure = Failure(
+                job: job, message: Self.describe(error), detail: detail, error: error)
         }
         // «キャンセルは失敗に数えない» (上) と同じ分類で計測のイベントも分ける
         // (issue #153)。失敗に «キャンセル» が混ざると «どこで壊れているか» の
@@ -1401,16 +1455,20 @@ final class TranscriptionCoordinator: ObservableObject {
 /// できなかったときの案内付きエラー (issue #486)。TranscriptionError はエンジンの語彙
 /// (kilde-cli-swift 側で閉じる) なので GUI 側で定義する。fail 経路の describe は
 /// LocalizedError の errorDescription をそのまま出すため、失敗通知とライブラリの
-/// «再試行» 行にこの案内文が載る。計測では UsageAnalytics.errorKind が専用の区分
-/// (unsupported_device_locale) に振り分ける — unsupported_locale を減らした結果
-/// «判定でも救えなかった残り» がいくら残るかを次の月次 GA4 で読めるようにするため
+/// «再試行» 行にこの案内文が載る。**このエラー型そのものが «言語を選んで再試行» の
+/// 導線のスイッチ** でもある (TranscriptionCoordinator.Failure.offersLanguageChoice —
+/// issue #697)。同じジョブの再実行では決定論的に再失敗するため、案内先は «設定» では
+/// なく失敗表示のその場 (UnsupportedLocaleRetryView) にしている。計測では
+/// UsageAnalytics.errorKind が専用の区分 (unsupported_device_locale) に振り分ける —
+/// unsupported_locale を減らした結果 «判定でも救えなかった残り» がいくら残るかを
+/// 次の月次 GA4 で読めるようにするため
 struct UnsupportedDeviceLocaleError: LocalizedError, CustomStringConvertible {
     let localeIdentifier: String
 
     var errorDescription: String? {
         // NSError の errorDescription は案内ダイアログにそのまま出るため
         // String(localized:) で包む (生文字列だと en でも ja 文が出る — issue #571)
-        String(localized: "端末の言語 (\(localeIdentifier)) は文字起こしに対応しておらず、録音からの言語判定もできませんでした。メニューバーのパネルから «設定» を開き、«文字起こしの詳細» で対応言語を選んでください")
+        String(localized: "端末の言語 (\(localeIdentifier)) は文字起こしに対応しておらず、録音からの言語判定もできませんでした。対応言語を選んで再試行してください")
     }
 
     var description: String {

@@ -885,10 +885,16 @@ struct ContentView: View {
                             .textSelection(.enabled)
                     }
                     // モデル取得の失敗 (オフライン) はネットワークが戻れば同じジョブの
-                    // 再実行で成功する — 失敗を見せっぱなしにせず回復の入り口を出す
-                    Button("再試行") { transcription.retryLastFailure() }
-                        .buttonStyle(.link)
-                        .font(.caption)
+                    // 再実行で成功する — 失敗を見せっぱなしにせず回復の入り口を出す。
+                    // 非対応端末言語の失敗だけは逆に、同じジョブでは決定論的に再失敗する
+                    // ため、言語を選んでやり直す導線 (共通ビュー) に切り替える (issue #697)
+                    if failure.offersLanguageChoice {
+                        UnsupportedLocaleRetryView(failure: failure, transcription: transcription)
+                    } else {
+                        Button("再試行") { transcription.retryLastFailure() }
+                            .buttonStyle(.link)
+                            .font(.caption)
+                    }
                 }
             }
             if let completion = transcription.lastCompletion {
