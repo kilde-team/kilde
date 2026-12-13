@@ -204,3 +204,7 @@ date,sku,product_type,units,customer_price,customer_currency,country,proceeds,pr
 2026-12-10,kilde-mas,F1,1,0.00,PLN,PL,0.00, 
 2026-12-10,kilde-mas,F1,1,0.00,USD,US,0.00, 
 2026-12-10,kilde-mas,F1,1,0.00,RUB,RU,0.00, 
+2026-12-11,kilde-mas,F7,1,0.00,BRL,BR,0.00,BRL
+2026-12-11,kilde-mas,F7,3,0.00,USD,US,0.00,USD
+2026-12-11,kilde-mas,F1,1,0.00,KRW,KR,0.00, 
+2026-12-11,kilde-mas,F7,1,0.00,ILS,IL,0.00,ILS
