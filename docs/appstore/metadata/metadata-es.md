@@ -999,5 +999,5 @@ trabajo con el mismo idioma y volvía a fallar hasta que se cambiaba el ajuste. 
 solo para ese reintento y no se guarda en los ajustes. Escribe solo lo que hace la implementación.
 
 ```text
-Cuando la transcripción falla porque el idioma del dispositivo no es compatible, ahora puedes elegir un idioma compatible desde el mensaje de error y reintentar. El idioma elegido se usa solo para ese reintento; el ajuste de idioma no cambia.
+Cuando la transcripción falla porque el idioma del dispositivo no es compatible y no se pudo detectar el idioma de la grabación, ahora puedes elegir un idioma compatible desde el mensaje de error y reintentar. El idioma elegido se usa solo para ese reintento; el ajuste de idioma no cambia.
 ```

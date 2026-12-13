@@ -976,5 +976,5 @@ The chosen language is used for that retry only and is not saved to the setting.
 ships; the effect on the failure count is not measured yet, so do not claim it.
 
 ```text
-When transcription fails because the device language is not supported, you can now choose a supported language from the failure message and try again. The chosen language is used for that retry only; the language setting is unchanged.
+When transcription fails because the device language is not supported and the language could not be detected from the recording, you can now choose a supported language from the failure message and try again. The chosen language is used for that retry only; the language setting is unchanged.
 ```
