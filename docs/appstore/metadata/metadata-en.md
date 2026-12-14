@@ -966,3 +966,15 @@ it as a feature addition.
 ```text
 The Japanese App Store name and subtitle now make the app's purpose clearer at a glance. There are no changes to the app's features.
 ```
+
+## What's New (0.67.0)
+
+When transcription fails because the device language is not supported, the failure message now
+lets you choose a supported language and retry (issue #697). Previously "Retry" re-ran the same
+job with the same language, so it failed again for the same reason until the setting was changed.
+The chosen language is used for that retry only and is not saved to the setting. State only what
+ships; the effect on the failure count is not measured yet, so do not claim it.
+
+```text
+When transcription fails because the device language is not supported and the language could not be detected from the recording, you can now choose a supported language from the failure message and try again. Transcription requires macOS 26 or later with the speech data for the selected language. The chosen language is used for that retry only; the language setting is unchanged.
+```

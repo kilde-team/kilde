@@ -10588,31 +10588,60 @@
         }
       }
     },
-    "端末の言語 (%@) は文字起こしに対応しておらず、録音からの言語判定もできませんでした。メニューバーのパネルから «設定» を開き、«文字起こしの詳細» で対応言語を選んでください": {
+    "端末の言語 (%@) は文字起こしに対応しておらず、録音からの言語判定もできませんでした。対応言語を選んで再試行してください": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The device language (%@) is not supported for transcription and the language could not be detected from the recording. Open Settings from the menu bar panel and choose a supported language under Transcription details"
+            "value": "The device language (%@) is not supported for transcription and the language could not be detected from the recording. Choose a supported language and try again"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El idioma del dispositivo (%@) no es compatible con la transcripción y el idioma no se pudo detectar de la grabación. Abre Ajustes desde el panel de la barra de menús y elige un idioma compatible en Detalles de transcripción"
+            "value": "El idioma del dispositivo (%@) no es compatible con la transcripción y el idioma no se pudo detectar de la grabación. Elige un idioma compatible y vuelve a intentarlo"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기기 언어 (%@)는 텍스트 변환이 지원되지 않고 녹음에서 언어 판정도 하지 못했습니다. 메뉴 막대 패널에서 설정을 열고 텍스트 변환 세부 설정에서 지원 언어를 선택해 주세요"
+            "value": "기기 언어 (%@)는 텍스트 변환이 지원되지 않고 녹음에서 언어 판정도 하지 못했습니다. 지원 언어를 선택한 뒤 다시 시도해 주세요"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "设备语言（%@）不支持转写，也无法从录音中判定语言。请从菜单栏面板打开设置，在转写详细设置中选择支持的语言"
+            "value": "设备语言（%@）不支持转写，也无法从录音中判定语言。请选择支持的语言后重试"
+          }
+        }
+      }
+    },
+    "選んだ言語で再試行": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry with the selected language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar con el idioma seleccionado"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택한 언어로 다시 시도"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用所选语言重试"
           }
         }
       }

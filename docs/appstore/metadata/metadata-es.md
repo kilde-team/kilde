@@ -990,3 +990,14 @@ Escribe solo lo que hace la implementación; no lo presentes como una función n
 ```text
 El nombre y el subtítulo en japonés de la App Store ahora permiten ver de un vistazo para qué sirve la app. Las funciones de la app no cambian.
 ```
+
+## Novedades (0.67.0)
+
+Cuando la transcripción falla porque el idioma del dispositivo no es compatible, el mensaje de error
+permite elegir un idioma compatible y reintentar (issue #697). Antes «Reintentar» repetía el mismo
+trabajo con el mismo idioma y volvía a fallar hasta que se cambiaba el ajuste. El idioma elegido se usa
+solo para ese reintento y no se guarda en los ajustes. Escribe solo lo que hace la implementación.
+
+```text
+Cuando la transcripción falla porque el idioma del dispositivo no es compatible y no se pudo detectar el idioma de la grabación, ahora puedes elegir un idioma compatible desde el mensaje de error y reintentar. La transcripción requiere macOS 26 o posterior y los datos de voz del idioma elegido. El idioma elegido se usa solo para ese reintento; el ajuste de idioma no cambia.
+```

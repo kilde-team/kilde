@@ -273,6 +273,14 @@ enum SelfTest {
             runLocaleGuidance()
             return
         }
+        // KILDE_GUI_SELFTEST_UNSUPPORTED_LOCALE_RETRY=1: 非対応端末言語の失敗から
+        // «対応言語を選んで再試行» する規則を確かめる (issue #697)。Failure の種別の
+        // 伝搬 / 再試行ジョブの言語差し替え (retryJob) / 言語選択を出す判定の真理値表を
+        // 合成入力で縛る。実録画・実文字起こしを伴わない
+        // (SelfTestUnsupportedLocaleRetry.swift)
+        if env["KILDE_GUI_SELFTEST_UNSUPPORTED_LOCALE_RETRY"] == "1" {
+            reportUnsupportedLocaleRetryRules()
+        }
         // KILDE_GUI_SELFTEST_TRANSCRIBE: 文字起こし経路の検証。値で 2 つの経路を分ける。
         // 値 1 は録画なし版 (issue #146) — 入力音声を KILDE_GUI_SELFTEST_TRANSCRIBE_INPUT で
         // 渡し、実録画を伴わないため録画のスロット (権限・スピーカー) を占有しない。
