@@ -88,7 +88,7 @@ extension SelfTest {
         check(Coordinator.retryJob(offered, localeID: "  ") == job,
               "空白のみの localeID は指定なしとして元のジョブを返す")
         check(Coordinator.retryJob(offered, localeID: "auto") == job,
-              "«auto» は指定なしとして元のジョブを返す (同じ失敗を繰り返さない)")
+              "«auto» は «選んだ対応言語» ではないため指定なしとして元のジョブを返す (自動判定にする場合は «文字起こしを作成» から設定で選ぶ)")
         check(Coordinator.retryJob(failureFromNSError, localeID: chosen) == job,
               "通常の失敗 (NSError) に localeID を渡しても無視して元のジョブを返す")
         check(Coordinator.retryJob(failureFromEngine, localeID: chosen) == job,
