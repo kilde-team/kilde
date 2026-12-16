@@ -978,3 +978,16 @@ ships; the effect on the failure count is not measured yet, so do not claim it.
 ```text
 When transcription fails because the device language is not supported and the language could not be detected from the recording, you can now choose a supported language from the failure message and try again. Transcription requires macOS 26 or later with the speech data for the selected language. The chosen language is used for that retry only; the language setting is unchanged.
 ```
+
+## What's New (0.68.0)
+
+Strengthens the Pro value preview shown right after a transcription completes (0.62.0) (issue #701 / epic
+#174). In 0.62.0 only people who pressed "See an example" saw it, so the example is now shown expanded
+from the start, laid out as a worked example (part of the transcript → summary → Q&A). The sample is fixed
+text and never reads your transcripts. The free scope, price and purchase flow are unchanged. The effect
+(more purchase starts) is not measured yet, so do not claim it.
+
+```text
+Right after a transcription finishes, examples of the Pro summary and Q&A are now shown expanded. You can see, from part of a transcript, how the summary (key points, decisions, actions) and Q&A turn out. The examples are samples; nothing from your recording is used. You can close them at any time.
+The examples appear only when Pro is not purchased and the Mac can transcribe (macOS 26 or later with the speech data for the language) and summarize (Apple Intelligence).
+```

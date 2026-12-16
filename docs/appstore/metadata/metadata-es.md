@@ -1001,3 +1001,16 @@ solo para ese reintento y no se guarda en los ajustes. Escribe solo lo que hace 
 ```text
 Cuando la transcripción falla porque el idioma del dispositivo no es compatible y no se pudo detectar el idioma de la grabación, ahora puedes elegir un idioma compatible desde el mensaje de error y reintentar. La transcripción requiere macOS 26 o posterior y los datos de voz del idioma elegido. El idioma elegido se usa solo para ese reintento; el ajuste de idioma no cambia.
 ```
+
+## Novedades (0.68.0)
+
+Refuerza la vista previa del valor de Pro que aparece al terminar una transcripción (0.62.0) (issue #701 / épica
+#174). En 0.62.0 solo la veía quien pulsaba «Ver un ejemplo», así que ahora el ejemplo se muestra abierto desde
+el principio, como ejemplo completo (parte de la transcripción → resumen → preguntas y respuestas). El ejemplo
+es texto fijo y nunca lee tus transcripciones. El alcance gratuito, el precio y el flujo de compra no cambian.
+El efecto (más inicios de compra) aún no está medido, así que no lo afirmes.
+
+```text
+Justo después de terminar una transcripción, ahora se muestran abiertos los ejemplos del resumen y de las preguntas y respuestas de Pro. Puedes ver, a partir de parte de una transcripción, cómo quedan el resumen (puntos clave, decisiones, acciones) y las preguntas y respuestas. Los ejemplos son muestras; no se usa nada de tu grabación. Puedes cerrarlos en cualquier momento.
+Los ejemplos solo aparecen si no has comprado Pro y el Mac puede transcribir (macOS 26 o posterior con los datos de voz del idioma) y resumir (Apple Intelligence).
+```

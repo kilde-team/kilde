@@ -927,7 +927,10 @@ struct ContentView: View {
                         let lockRowOnScreen = setup.transcribeEnabled && setup.transcriptionAvailable
                                         && !recording.isActive
                         ProValuePreviewRow(onOpenPurchase: {
-                            if lockRowOnScreen {
+                            // 導線の選択は ProValuePreview.purchaseRoute (0.62.0 と同じ 2 経路)。
+                            // 計測 (pro_preview_open) はどちらの経路でも **閉 → 開の遷移だけ** で数える
+                            switch ProValuePreview.purchaseRoute(lockRowOnScreen: lockRowOnScreen) {
+                            case .revealLockRow:
                                 // ロック行があるときは PANEL_PRO のセルフテストと同じ経路に
                                 // 乗せる — 購入導線を開いてロック行までスクロールする遅延は
                                 // 既存のハンドラ (kildeProPurchaseReveal) に任せる。この位置では
@@ -938,7 +941,7 @@ struct ContentView: View {
                                 }
                                 NotificationCenter.default.post(
                                     name: .kildeProPurchaseReveal, object: nil)
-                            } else {
+                            case .togglePanel:
                                 // ロック行が無いとき (下の固定位置のパネル) は他に閉じる
                                 // 操作が無いため、ここで開閉を兼ねる
                                 if !showsProPurchase {

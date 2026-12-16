@@ -68,15 +68,41 @@ extension SelfTest {
                                           hasCompletion: true, isBusy: true),
               "busy → hidden")
 
-        // 4) サンプル文言。空だと «例を見る» が何も出さないボタンになる
-        check(!ProValuePreview.summarySampleLines.isEmpty, "summary sample is not empty")
-        check(ProValuePreview.summarySampleLines.count >= 2, "summary sample has 2+ lines")
-        check(!ProValuePreview.questionSample.isEmpty, "question sample is not empty")
-        check(!ProValuePreview.answerSample.isEmpty, "answer sample is not empty")
+        // 4) サンプル文言。空だと例が何も伝えない
+        check(!ProValuePreview.sample.summaryLines.isEmpty, "summary sample is not empty")
+        check(ProValuePreview.sample.summaryLines.count >= 2, "summary sample has 2+ lines")
+        // 空の場合も残りの検査と終了処理まで進める — 添字アクセスで落とさない
+        check(ProValuePreview.sample.qaPairs.first?.question.isEmpty == false,
+              "qa sample is not empty")
+        check(ProValuePreview.sample.qaPairs.first?.answer.isEmpty == false,
+              "answer sample is not empty")
         // «質問:» / «回答:» のラベルもローカライズして解決する — 空だと «: 決定事項は?»
         // のようにコロンだけが頭に付く
         check(!ProValuePreview.questionLabel.isEmpty, "question label is not empty")
         check(!ProValuePreview.answerLabel.isEmpty, "answer label is not empty")
+
+        // 5) 0.68.0 (issue #701): 実例の構成。«文字起こしの一部 → 要約 → 質問応答» が
+        //    すべて揃っていないと «何が入力で何が出るか» を辿れない
+        check(ProValuePreview.showsExampleInitially, "example is shown initially (not opt-in)")
+        check(!ProValuePreview.sample.transcriptLines.isEmpty, "transcript excerpt is not empty")
+        check(ProValuePreview.sample.qaPairs.count >= 2, "qa sample has 2+ pairs")
+        for (index, pair) in ProValuePreview.sample.qaPairs.enumerated() {
+            check(!pair.question.isEmpty && !pair.answer.isEmpty,
+                  "qa pair \(index) has both question and answer")
+        }
+        // 「この録画の内容ではありません」の明示が消えると静的な例を実録画の結果と
+        // 誤認させる (Pro を無料で使えると見せる) ため、必須
+        check(!ProValuePreview.disclaimer.isEmpty, "not-this-recording disclaimer is present")
+        check(!ProValuePreview.transcriptHeading.isEmpty, "transcript heading is not empty")
+        check(!ProValuePreview.summaryHeading.isEmpty, "summary heading is not empty")
+        check(!ProValuePreview.qaHeading.isEmpty, "qa heading is not empty")
+
+        // 6) 0.68.0: 購入導線の遷移先。ロック行が画面にあるときはロック行までスクロール
+        //    (kildeProPurchaseReveal)、無いときは固定位置のパネル — 0.62.0 と同じ 2 経路
+        check(ProValuePreview.purchaseRoute(lockRowOnScreen: true) == .revealLockRow,
+              "lock row on screen → reveal the lock row")
+        check(ProValuePreview.purchaseRoute(lockRowOnScreen: false) == .togglePanel,
+              "lock row off screen → toggle the fixed purchase panel")
 
         print("selftest: pro-preview failures=\(failures)")
         fflush(stdout)
