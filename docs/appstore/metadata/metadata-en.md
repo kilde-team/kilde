@@ -991,3 +991,16 @@ text and never reads your transcripts. The free scope, price and purchase flow a
 Right after a transcription finishes, examples of the Pro summary and Q&A are now shown expanded. You can see, from part of a transcript, how the summary (key points, decisions, actions) and Q&A turn out. The examples are samples; nothing from your recording is used. You can close them at any time.
 The examples appear only when Pro is not purchased and the Mac can transcribe (macOS 26 or later with the speech data for the language) and summarize (Apple Intelligence).
 ```
+
+## What's New (0.69.0)
+
+Makes copying and exporting a transcript one click away from the transcription-complete message (issue #706).
+Copy and export lived only in the recording library's detail view, and nothing on the completion message
+pointed there. The completion message now has "Copy or export", which opens the recording library with that
+recording selected. No new export format. The free scope, price and purchase flow are unchanged. The effect
+(more copies and exports) is not measured yet, so do not claim it.
+
+```text
+When a transcription finishes, the completion message now has "Copy or export". It opens the recording library with that recording selected, so you can copy the full text or save it as text (.txt) or subtitles (.srt / .vtt) right away.
+Transcription requires macOS 26 or later and the speech data for the language.
+```

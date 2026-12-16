@@ -352,6 +352,15 @@ enum SelfTest {
         if env["KILDE_GUI_SELFTEST_PRO_PREVIEW"] == "1" {
             reportProValuePreviewRules()
         }
+        // KILDE_GUI_SELFTEST_TRANSCRIPT_HANDOFF=1: 文字起こし完了行の «コピー・書き出し»
+        // 導線 (TranscriptHandoff — issue #706) を確かめる。録画が今の保存先の直下に
+        // あるときだけ «その録画を選んだ状態でライブラリを開ける» (revealTarget) ことと、
+        // 完了行の説明文言がライブラリの書き出し形式と揃っていることを合成入力で縛る
+        // (SelfTestTranscriptHandoff.swift)。実録画・実文字起こしを伴わないため
+        // 録画のスロット (権限・スピーカー) を占有しない
+        if env["KILDE_GUI_SELFTEST_TRANSCRIPT_HANDOFF"] == "1" {
+            reportTranscriptHandoffRules()
+        }
         // KILDE_GUI_SELFTEST_SUMMARY_NOTE=1: 要約の失敗を伝える note 経路 (issue #577)。
         // **実録画・実文字起こし・Apple Intelligence を伴わない** (TRANSCRIBE_RETRY と
         // 同じ規則検査。SelfTestSummaryNote.swift)。«要約が失敗しても文字起こしは
