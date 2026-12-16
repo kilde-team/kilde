@@ -1014,3 +1014,16 @@ El efecto (más inicios de compra) aún no está medido, así que no lo afirmes.
 Justo después de terminar una transcripción, ahora se muestran abiertos los ejemplos del resumen y de las preguntas y respuestas de Pro. Puedes ver, a partir de parte de una transcripción, cómo quedan el resumen (puntos clave, decisiones, acciones) y las preguntas y respuestas. Los ejemplos son muestras; no se usa nada de tu grabación. Puedes cerrarlos en cualquier momento.
 Los ejemplos solo aparecen si no has comprado Pro y el Mac puede transcribir (macOS 26 o posterior con los datos de voz del idioma) y resumir (Apple Intelligence).
 ```
+
+## Novedades (0.69.0)
+
+Deja la copia y la exportación de una transcripción a un clic del aviso de transcripción completada (issue #706).
+Copiar y exportar solo estaban en el detalle de la biblioteca de grabaciones y nada en el aviso llevaba allí.
+El aviso ahora tiene «Copiar o exportar», que abre la biblioteca con esa grabación seleccionada. No hay
+formatos de exportación nuevos. El alcance gratuito, el precio y el flujo de compra no cambian. El efecto
+(más copias y exportaciones) aún no está medido, así que no lo afirmes.
+
+```text
+Al terminar una transcripción, si la grabación está directamente en la carpeta de guardado actual, el aviso ahora incluye «Copiar o exportar». Abre la biblioteca de grabaciones con esa grabación seleccionada para que puedas copiar todo el texto o guardarlo como texto (.txt) o subtítulos (.srt / .vtt) al momento.
+La transcripción requiere macOS 26 o posterior y los datos de voz del idioma.
+```

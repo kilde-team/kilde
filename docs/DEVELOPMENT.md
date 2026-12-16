@@ -391,6 +391,27 @@ KILDE_GUI_SELFTEST_PRO_PREVIEW=1 "$APP/Contents/MacOS/KildeGUI"
 «Pro について» から購入導線を開く位置)。直接配布版は常にロック解除済みで行自体が
 出ないため、表示は MAS ビルドの実機で確認します。
 
+`KILDE_GUI_SELFTEST_TRANSCRIPT_HANDOFF=1` は録画・文字起こしともに実行せず、**文字起こし完了行の
+«コピー・書き出し» 導線** (`TranscriptHandoff` — issue #706) の規則を確かめます。完了行には
+«この録画を選んだ状態でライブラリを開く» 導線だけを出し、全文コピーと .txt / .srt / .vtt の
+書き出しの本体はライブラリの詳細に置いたままにしています (UI を複製しないため)。リンクが
+出るのは **録画が今の保存先の直下にあるときだけ** (`revealTarget`) — ライブラリは保存先の
+直下しか走査しないため、別フォルダの録画では «何も選ばれていない» 状態で開くことになります。
+一時ディレクトリで、直下 / 別フォルダ / サブフォルダの 3 通りと、表記が揺れても同じ扱いに
+なること (末尾 «/»・symlink — サンドボックスのコンテナ内 Movies が実 ~/Movies への
+symlink になりうる) を確かめます。あわせて完了行の説明文言 (固定文字列) がライブラリの
+書き出し形式 (`LibraryTranscriptExport.supportedFormats` — txt / srt / vtt) と揃っている
+ことも確かめて終わります (形式の並びが変わったら落ちて、文言の更新を促す):
+
+```sh
+KILDE_GUI_SELFTEST_TRANSCRIPT_HANDOFF=1 "$APP/Contents/MacOS/KildeGUI"
+# → selftest: transcript-handoff[ok] recording directly in the output directory → revealable
+#   selftest: transcript-handoff failures=0 (exit 0)
+```
+
+**このセルフテストで「通った」にできないもの**: 行の見た目 (ボタンと説明文の折り返し) と、
+ボタンを押したときにライブラリが実際にその録画を選択して開くこと (実録画が要るため実機確認)。
+
 録画セルフテストに `KILDE_GUI_SELFTEST_RECORD_TRANSCRIBE=1` を付けると、**実録画の
 完了から «AppDelegate が文字起こしを自動で積む» 配線、文字起こし、サイドカー書き出し
 までを 1 回で確かめて終わります** (TRANSCRIBE 単体では確かめられない «録画完了 →

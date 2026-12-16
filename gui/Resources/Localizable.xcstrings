@@ -2141,6 +2141,99 @@
       }
     ,
     
+      "コピー・書き出し": {
+        "extractionState": "manual",
+        "localizations": {
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Copy or export"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Copiar o exportar"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "복사·내보내기"
+            }
+          },
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "复制或导出"
+            }
+          }
+        }
+      }
+    ,
+    
+      "録画ライブラリでこの録画を開き、文字起こしをコピー・書き出しします": {
+        "extractionState": "manual",
+        "localizations": {
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Opens the recording library with this recording selected, where you can copy or export the transcript"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Abre la biblioteca de grabaciones con esta grabación seleccionada para copiar o exportar la transcripción"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "녹화 라이브러리에서 이 녹화를 열고 텍스트 변환을 복사하거나 내보냅니다"
+            }
+          },
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "在录像库中打开这条录像，以复制或导出转写文本"
+            }
+          }
+        }
+      }
+    ,
+    
+      "全文コピー、または .txt (テキスト)・.srt / .vtt (字幕) に保存": {
+        "extractionState": "manual",
+        "localizations": {
+          "en": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Copy the full text, or save as .txt (text) or .srt / .vtt (subtitles)"
+            }
+          },
+          "es": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "Copia el texto completo o guárdalo como .txt (texto) o .srt / .vtt (subtítulos)"
+            }
+          },
+          "ko": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "전체 복사 또는 .txt (텍스트)·.srt / .vtt (자막)으로 저장"
+            }
+          },
+          "zh-Hans": {
+            "stringUnit": {
+              "state": "translated",
+              "value": "复制全文，或保存为 .txt（文本）·.srt / .vtt（字幕）"
+            }
+          }
+        }
+      }
+    ,
+    
       "書き出す": {
         "extractionState": "manual",
         "localizations": {

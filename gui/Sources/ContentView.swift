@@ -912,6 +912,33 @@ struct ContentView: View {
                         .buttonStyle(.link)
                         .font(.caption)
                     }
+                    // 文字起こしの «コピー・書き出し» への導線 (issue #706)。本体 (全文を
+                    // コピー / .txt・.srt・.vtt の書き出し) はライブラリの詳細にだけ置き、
+                    // ここでは «この録画を選んだ状態でライブラリを開く» だけを行う — 完了行に
+                    // 同じ UI を複製しない (計測もライブラリ側の既存のまま)。今の保存先に
+                    // 無い録画では出さない (TranscriptHandoff.revealTarget)。AppDelegate は
+                    // AppDelegate.shared で掴む (CLAUDE.md §5-2)
+                    if let target = TranscriptHandoff.revealTarget(
+                        recordingURL: completion.job.recordingURL,
+                        outputDirectory: setup.request.outputDirectory) {
+                        // ボタンと説明文は縦に積む — パネル幅 (380pt) では説明文が
+                        // ボタンの横に収まらず 2 行に折れて窮屈になるため
+                        VStack(alignment: .leading, spacing: 1) {
+                            Button {
+                                AppDelegate.shared?.openLibrary(reveal: target)
+                            } label: {
+                                Label(String(localized: "コピー・書き出し"),
+                                      systemImage: "square.and.arrow.up")
+                            }
+                            .buttonStyle(.link)
+                            .font(.caption)
+                            .help(String(localized: "録画ライブラリでこの録画を開き、文字起こしをコピー・書き出しします"))
+                            Text(TranscriptHandoff.formatsSummary)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     // Pro の価値プレビュー (issue #174)。無料機能の価値を実感した直後
                     // (文字起こし完了) にだけ出す — フォームのロック行は 0.61.0 まで
                     // 露出があっても購入開始 0 だったため (GA4 2026-11)。購入済み・
