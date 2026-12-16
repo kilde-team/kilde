@@ -1001,6 +1001,6 @@ recording selected. No new export format. The free scope, price and purchase flo
 (more copies and exports) is not measured yet, so do not claim it.
 
 ```text
-When a transcription finishes, the completion message now has "Copy or export". It opens the recording library with that recording selected, so you can copy the full text or save it as text (.txt) or subtitles (.srt / .vtt) right away.
+When a transcription finishes and the recording is directly in the current save folder, the completion message now has "Copy or export". It opens the recording library with that recording selected, so you can copy the full text or save it as text (.txt) or subtitles (.srt / .vtt) right away.
 Transcription requires macOS 26 or later and the speech data for the language.
 ```

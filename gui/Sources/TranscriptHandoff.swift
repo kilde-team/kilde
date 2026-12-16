@@ -20,9 +20,14 @@ enum TranscriptHandoff {
     /// 出さない。判定と正規化 (末尾 «/»・symlink) はライブラリ自身の静的関数に任せて
     /// 複製しない — 判定がずれると «リンクはあるのに選ばれない» が生まれる
     static func revealTarget(recordingURL: URL, outputDirectory: URL) -> URL? {
-        LibraryView.recordingBelongsToDirectory(recordingURL, outputDirectory)
-            ? recordingURL
-            : nil
+        // 完了後に改名・ゴミ箱へ移動された録画は存在しない URL になり、開いても
+        // 何も選ばれないため出さない。返す URL は symlink 解決済みにする —
+        // ライブラリは走査結果の URL との一致で選択するため、symlink 経由の
+        // 表記のままだと選ばれない (issue #708)
+        guard FileManager.default.fileExists(atPath: recordingURL.path),
+              LibraryView.recordingBelongsToDirectory(recordingURL, outputDirectory)
+        else { return nil }
+        return recordingURL.resolvingSymlinksInPath().standardizedFileURL
     }
 
     /// 完了行の «コピー・書き出し» が何をしてくれるかの 1 行。ライブラリが提供する

@@ -1024,6 +1024,6 @@ formatos de exportación nuevos. El alcance gratuito, el precio y el flujo de co
 (más copias y exportaciones) aún no está medido, así que no lo afirmes.
 
 ```text
-Al terminar una transcripción, el aviso ahora incluye «Copiar o exportar». Abre la biblioteca de grabaciones con esa grabación seleccionada para que puedas copiar todo el texto o guardarlo como texto (.txt) o subtítulos (.srt / .vtt) al momento.
+Al terminar una transcripción, si la grabación está directamente en la carpeta de guardado actual, el aviso ahora incluye «Copiar o exportar». Abre la biblioteca de grabaciones con esa grabación seleccionada para que puedas copiar todo el texto o guardarlo como texto (.txt) o subtítulos (.srt / .vtt) al momento.
 La transcripción requiere macOS 26 o posterior y los datos de voz del idioma.
 ```

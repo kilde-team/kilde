@@ -79,7 +79,7 @@ extension SelfTest {
         check(TranscriptHandoff.revealTarget(recordingURL: inside, outputDirectory: link) == inside,
               "output directory reached through a symlink → still revealable")
         let viaLink = link.appendingPathComponent(inside.lastPathComponent)
-        check(TranscriptHandoff.revealTarget(recordingURL: viaLink, outputDirectory: output) == viaLink,
+        check(TranscriptHandoff.revealTarget(recordingURL: viaLink, outputDirectory: output) == inside.resolvingSymlinksInPath().standardizedFileURL,
               "recording reached through a symlink → still revealable")
         check(TranscriptHandoff.revealTarget(recordingURL: outside, outputDirectory: link) == nil,
               "another directory vs symlinked output directory → nil")
@@ -90,8 +90,18 @@ extension SelfTest {
               "supported formats are txt, srt, vtt (in menu order)")
         let summary = TranscriptHandoff.formatsSummary
         check(!summary.isEmpty, "formats summary is not empty")
-        check(summary.contains(".txt") && summary.contains(".srt") && summary.contains(".vtt"),
-              "formats summary mentions .txt, .srt, .vtt")
+        // 文言中の形式は supportedFormats と同じ並びで現れること (形式追加時に
+        // 文言が古いまま通らないよう、対応と順序の両方を縛る)
+        let positions = LibraryTranscriptExport.supportedFormats.map { format in
+            summary.range(of: "." + format.rawValue)?.lowerBound
+        }
+        check(positions.allSatisfy { $0 != nil }
+              && zip(positions, positions.dropFirst()).allSatisfy { $0! < $1! },
+              "formats summary mentions every supported format in menu order")
+        // 完了後に消えた (改名・ゴミ箱) 録画は出さない
+        let gone = output.appendingPathComponent("gone.m4a")
+        check(TranscriptHandoff.revealTarget(recordingURL: gone, outputDirectory: output) == nil,
+              "recording that no longer exists -> nil")
 
         try? fileManager.removeItem(at: base)
         print("selftest: transcript-handoff failures=\(failures)")
