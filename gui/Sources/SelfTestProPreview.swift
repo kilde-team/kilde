@@ -71,9 +71,11 @@ extension SelfTest {
         // 4) サンプル文言。空だと例が何も伝えない
         check(!ProValuePreview.sample.summaryLines.isEmpty, "summary sample is not empty")
         check(ProValuePreview.sample.summaryLines.count >= 2, "summary sample has 2+ lines")
-        check(!ProValuePreview.sample.qaPairs.isEmpty, "qa sample is not empty")
-        check(!ProValuePreview.sample.qaPairs[0].question.isEmpty, "question sample is not empty")
-        check(!ProValuePreview.sample.qaPairs[0].answer.isEmpty, "answer sample is not empty")
+        // 空の場合も残りの検査と終了処理まで進める — 添字アクセスで落とさない
+        check(ProValuePreview.sample.qaPairs.first?.question.isEmpty == false,
+              "qa sample is not empty")
+        check(ProValuePreview.sample.qaPairs.first?.answer.isEmpty == false,
+              "answer sample is not empty")
         // «質問:» / «回答:» のラベルもローカライズして解決する — 空だと «: 決定事項は?»
         // のようにコロンだけが頭に付く
         check(!ProValuePreview.questionLabel.isEmpty, "question label is not empty")

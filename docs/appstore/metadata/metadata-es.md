@@ -1012,4 +1012,5 @@ El efecto (más inicios de compra) aún no está medido, así que no lo afirmes.
 
 ```text
 Justo después de terminar una transcripción, ahora se muestran abiertos los ejemplos del resumen y de las preguntas y respuestas de Pro. Puedes ver, a partir de parte de una transcripción, cómo quedan el resumen (puntos clave, decisiones, acciones) y las preguntas y respuestas. Los ejemplos son muestras; no se usa nada de tu grabación. Puedes cerrarlos en cualquier momento.
+Los ejemplos solo aparecen si no has comprado Pro y el Mac puede transcribir (macOS 26 o posterior con los datos de voz del idioma) y resumir (Apple Intelligence).
 ```

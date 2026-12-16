@@ -989,4 +989,5 @@ text and never reads your transcripts. The free scope, price and purchase flow a
 
 ```text
 Right after a transcription finishes, examples of the Pro summary and Q&A are now shown expanded. You can see, from part of a transcript, how the summary (key points, decisions, actions) and Q&A turn out. The examples are samples; nothing from your recording is used. You can close them at any time.
+The examples appear only when Pro is not purchased and the Mac can transcribe (macOS 26 or later with the speech data for the language) and summarize (Apple Intelligence).
 ```

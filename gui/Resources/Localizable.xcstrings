@@ -11481,7 +11481,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "“想定一下下周发布的日期”"
+            "value": "“我们来定一下下周发布的日期吧”"
           }
         }
       }
@@ -11492,7 +11492,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "\"Let's go with ◯ ◯, then. I'll update the spec\""
+            "value": "\"Let's go with <Month> <Day>, then. I'll update the spec\""
           }
         },
         "es": {
@@ -11852,7 +11852,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "전사 내용의 일부"
+            "value": "텍스트 변환 내용의 일부"
           }
         },
         "zh-Hans": {
