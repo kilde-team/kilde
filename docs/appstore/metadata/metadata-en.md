@@ -1004,3 +1004,14 @@ recording selected. No new export format. The free scope, price and purchase flo
 When a transcription finishes and the recording is directly in the current save folder, the completion message now has "Copy or export". It opens the recording library with that recording selected, so you can copy the full text or save it as text (.txt) or subtitles (.srt / .vtt) right away.
 Transcription requires macOS 26 or later and the speech data for the language.
 ```
+
+## What's New (0.70.0)
+
+Fixes the recording library not selecting the recording when it is opened on a specific recording (a Spotlight
+result, or "Copy or export" on the transcription-complete message) while the save folder is reached through a
+symbolic link (issue #708). The default save folder was not affected. No new features. The free scope, price and
+purchase flow are unchanged.
+
+```text
+Fixed an issue where opening the recording library from a Spotlight result or from "Copy or export" on the transcription-complete message did not select the recording when the save folder is reached through a symbolic link.
+```

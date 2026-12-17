@@ -412,6 +412,25 @@ KILDE_GUI_SELFTEST_TRANSCRIPT_HANDOFF=1 "$APP/Contents/MacOS/KildeGUI"
 **このセルフテストで「通った」にできないもの**: 行の見た目 (ボタンと説明文の折り返し) と、
 ボタンを押したときにライブラリが実際にその録画を選択して開くこと (実録画が要るため実機確認)。
 
+`KILDE_GUI_SELFTEST_LIBRARY_REVEAL=1` は録画・文字起こしともに実行せず、**«この録画を選んだ状態で
+ライブラリを開く» の照合** (`LibraryView.revealedEntryID` — issue #708) を確かめます。一覧の
+entry.id は走査 (`contentsOfDirectory`) の表記で symlink の祖先が解決された実パスになるため、
+送り手 (Spotlight の結果・完了行の «コピー・書き出し») の URL と完全一致しないことがあります。
+一時ディレクトリ (`/var/folders/…` — OS の symlink 祖先付き) に `real/sub` と `link → real` を作り、
+保存先を symlink 経由 (`link/sub`) / 実フォルダ (`real/sub`) の両方で走査して、symlink 祖先・`/var`・
+realpath の各表記と `TranscriptHandoff.revealTarget` の返り値が **一覧の entry.id と同じ URL** に
+寄ること、別の録画と取り違えないこと、一覧に無い録画は nil になることを確かめます
+(旧仕様の完全一致の結果も `info` 行に出します):
+
+```sh
+KILDE_GUI_SELFTEST_LIBRARY_REVEAL=1 "$APP/Contents/MacOS/KildeGUI"
+# → selftest: library-reveal OK symlink 経由の保存先 / symlink 祖先の表記: 一覧の entry.id に寄せて選ばれる …
+#   selftest: library-reveal checks=all passed (exit 0)
+```
+
+**このセルフテストで「通った」にできないもの**: ライブラリのウィンドウで実際にその行が選択表示される
+こと (走査の完了を待って選ぶ `applyPendingReveal` の配線は UI の実機確認)。
+
 録画セルフテストに `KILDE_GUI_SELFTEST_RECORD_TRANSCRIBE=1` を付けると、**実録画の
 完了から «AppDelegate が文字起こしを自動で積む» 配線、文字起こし、サイドカー書き出し
 までを 1 回で確かめて終わります** (TRANSCRIBE 単体では確かめられない «録画完了 →
