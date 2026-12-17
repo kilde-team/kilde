@@ -138,6 +138,14 @@ enum SelfTest {
             SelfTestSpotlight.run()
             return
         }
+        // KILDE_GUI_SELFTEST_LIBRARY_REVEAL=1: «この録画を選んだ状態でライブラリを開く»
+        // の照合 (issue #708) の検証。保存先が symlink 経由でも reveal 先が一覧の
+        // entry.id の表記に寄せられることを一時ディレクトリの合成録画で確かめる
+        // (SelfTestLibraryReveal.swift)。実録画を伴わないため録画のスロットを占有しない
+        if env["KILDE_GUI_SELFTEST_LIBRARY_REVEAL"] == "1" {
+            SelfTestLibraryReveal.run()
+            return
+        }
         // KILDE_GUI_SELFTEST_REMINDERS=1: リマインダーへの書き出し (issue #509) の検証。
         // «アクションアイテム → リマインダー項目の組み立て» «ボタンの有効条件と
         // ツールチップ» «EventKit 権限の写像» の純関数を確かめる。**実機の

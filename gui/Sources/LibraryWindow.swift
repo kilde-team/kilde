@@ -34,7 +34,9 @@ struct LibraryTranscriptionSettings {
 }
 
 /// «指定した録画を選んだ状態で開く» をウィンドウ (と保持された rootView) へ
-/// 届ける運び屋 (issue #502)。Spotlight の結果からのオープンが唯一の送り手。
+/// 届ける運び屋 (issue #502)。送り手は Spotlight の結果からのオープンと
+/// 文字起こし完了行の «コピー・書き出し» (issue #706)。URL の表記は送り手の
+/// ままでよい — 一覧の表記への照合はビュー側が行う (issue #708)。
 /// 値は «消費したら nil に戻す» 契約 — 残していると次のオープンで
 /// 古い選択が再適用される
 @MainActor
@@ -96,8 +98,9 @@ final class LibraryWindowController: NSObject, NSWindowDelegate {
     func present(fromDirectory directory: URL, reveal recordingURL: URL? = nil) {
         store.reload(directory: directory)
         if let recordingURL {
-            // 一覧が並ぶのを待たずに渡してよい — ビュー側は «entries に現れたら
-            // 詳細が出る» (selectedEntryID は URL の tag で照合する) だけを見る
+            // 一覧が並ぶのを待たずに渡してよい — ビュー側が走査の完了まで持ち越し、
+            // 一覧の表記 (symlink の祖先を解決した実パス) に寄せてから選ぶ
+            // (LibraryView.applyPendingReveal — issue #708)
             self.reveal.pending = recordingURL
         }
         if let window {
@@ -221,6 +224,11 @@ struct LibraryView: View {
     @State private var results: [LibrarySearchHit] = []
     @State private var hitCounts: [URL: Int] = [:]
     @State private var selectedEntryID: URL?
+    /// 受け取ったが、まだ一覧の entry と突き合わせていない reveal 先 (issue #708)。
+    /// LibraryStore.reload は非同期 (entries を空にしてから走査する) ため、
+    /// reveal が届いた時点では一覧が空のことが多い — 走査の完了まで持ち越して
+    /// 照合する。nil は «持ち越し無し»
+    @State private var pendingRevealTarget: URL?
     @StateObject private var playback = LibraryPlayerController()
     /// 既存ファイルの取り込み (issue #416)。コピーの進捗と案内の表示元
     @StateObject private var importer = LibraryImportCoordinator()
@@ -339,14 +347,26 @@ struct LibraryView: View {
         // にする — 検索語が残っていると一覧が絞り込まれて目的の録画が見えないので
         // クエリを一旦クリアする («Spotlight から開いた» = «目的の録画が決まっている»
         // ため、全文検索の続きを期待しない)。entries に無い URL (旧保存先) は
-        // 詳細が空になるだけ (present のコメント参照)
+        // 詳細が空になるだけ (present のコメント参照)。
+        // 選択は URL の完全一致ではなく «一覧の表記» に寄せてから行う (issue #708) —
+        // 一覧の entry.id は走査 (contentsOfDirectory) の表記で symlink の祖先が
+        // 解決されているため、保存先が symlink 経由だと送り手の URL と一致しない
         .onReceive(reveal.$pending) { pending in
             guard let pending else { return }
             query = ""
             recomputeResults()
-            selectedEntryID = pending
             reveal.pending = nil
+            pendingRevealTarget = pending
+            applyPendingReveal(isScanning: store.isScanning)
         }
+        // 走査の完了で持ち越しの reveal を照合する (issue #708)。onChange ではなく
+        // publisher を購読する — 小さいフォルダでは走査が次の描画より先に終わり、
+        // true → false が描画の間で合体して onChange が発火しないことがあるため
+        // (発行は 1 回ずつ届く)。@Published は willSet で流すので値は引数から読む。
+        // LibraryStore.reload は entries を先に入れてから isScanning を下ろすため、
+        // false が届いた時点の store.entries が走査結果。走査の失敗 (entries は
+        // 空のまま) でも isScanning は下りるので、持ち越しが残り続けることはない
+        .onReceive(store.$isScanning) { scanning in applyPendingReveal(isScanning: scanning) }
         // «ゴミ箱に入れる» の確認 (issue #523)。録画と同じ stem の文字起こし・
         // 議事録のファイルが一緒に移ることと、«ゴミ箱に戻す» で復元できることを
         // 明示する — «消す» ではなく «移す» であることを言葉の面でも揃える
@@ -409,6 +429,43 @@ struct LibraryView: View {
     static func isSameDirectory(_ lhs: URL, _ rhs: URL) -> Bool {
         lhs.resolvingSymlinksInPath().standardizedFileURL.path
             == rhs.resolvingSymlinksInPath().standardizedFileURL.path
+    }
+
+    /// 持ち越しの reveal 先を一覧と照合して選択する (issue #708)。走査中は待つ
+    /// (一覧が空か旧ディレクトリの状態で照合すると取りこぼす)。走査が終わっても
+    /// 一覧に無い URL (旧保存先の録画・走査中に消えた録画) は選択を解除する
+    /// (nil) — 一覧外の URL を選択値に残さない。見た目は従来 (詳細が空) と同じ。
+    /// 持ち越しは必ず消す — 後の無関係な reload で突然選択が変わらないように
+    private func applyPendingReveal(isScanning: Bool) {
+        guard let target = pendingRevealTarget, !isScanning else { return }
+        pendingRevealTarget = nil
+        selectedEntryID = Self.revealedEntryID(for: target, in: store.entries.map(\.id))
+    }
+
+    /// reveal 先の URL を一覧の entry.id の表記に寄せる (issue #708)。完全一致を
+    /// 優先し、無ければ両辺の symlink を解決したパスで照合して **一覧側の表記** を
+    /// 返す (List の selection は entry.id の tag と URL の等価で照合されるため)。
+    /// 一覧に無ければ nil。
+    /// 正規化は realpath を主にする — Foundation の resolvingSymlinksInPath は
+    /// «/private» 接頭辞を落とす癖があり、/var と /private/var の突合では
+    /// 当てにならない (SelfTestSpotlight のコメントの実測)。entry.id の表記は
+    /// 書き換えない (LibraryStore.scan のコメント — security-scoped bookmark の表記と食う)
+    nonisolated static func revealedEntryID(for target: URL, in entryIDs: [URL]) -> URL? {
+        if entryIDs.contains(target) { return target }
+        let targetPath = canonicalPath(target)
+        return entryIDs.first { canonicalPath($0) == targetPath }
+    }
+
+    /// symlink をすべて解決した絶対パス。ファイルが無いなどで realpath が
+    /// 失敗したときは resolvingSymlinksInPath にフォールバックする
+    /// (実在しない URL 同士でも表記ゆれの少ない比較になるように)
+    nonisolated static func canonicalPath(_ url: URL) -> String {
+        let standardized = url.standardizedFileURL
+        if let resolved = realpath(standardized.path, nil) {
+            defer { free(resolved) }
+            return String(cString: resolved)
+        }
+        return standardized.resolvingSymlinksInPath().path
     }
 
     private func recomputeResults() {

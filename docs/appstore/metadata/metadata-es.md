@@ -1027,3 +1027,14 @@ formatos de exportación nuevos. El alcance gratuito, el precio y el flujo de co
 Al terminar una transcripción, si la grabación está directamente en la carpeta de guardado actual, el aviso ahora incluye «Copiar o exportar». Abre la biblioteca de grabaciones con esa grabación seleccionada para que puedas copiar el texto completo o guardarlo como texto (.txt) o subtítulos (.srt / .vtt) al momento.
 La transcripción requiere macOS 26 o posterior y los datos de voz del idioma.
 ```
+
+## Novedades (0.70.0)
+
+Corrige que la biblioteca de grabaciones no seleccionara la grabación al abrirse sobre una grabación concreta
+(un resultado de Spotlight, o «Copiar o exportar» en el aviso de transcripción completada) cuando la carpeta de
+guardado se alcanza mediante un enlace simbólico (issue #708). La carpeta de guardado predeterminada no se veía
+afectada. No hay funciones nuevas. El alcance gratuito, el precio y el flujo de compra no cambian.
+
+```text
+Se corrigió un problema por el que, al abrir la biblioteca de grabaciones desde un resultado de Spotlight o desde «Copiar o exportar» en el aviso de transcripción completada, la grabación no quedaba seleccionada si la carpeta de guardado se alcanza mediante un enlace simbólico.
+```
