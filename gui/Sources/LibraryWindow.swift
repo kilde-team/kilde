@@ -357,13 +357,16 @@ struct LibraryView: View {
             recomputeResults()
             reveal.pending = nil
             pendingRevealTarget = pending
-            applyPendingReveal()
+            applyPendingReveal(isScanning: store.isScanning)
         }
-        // 走査の完了で持ち越しの reveal を照合する (issue #708)。entries と
-        // isScanning は同じ main actor の処理で更新されるので、isScanning が
-        // 下りた時点の entries が走査結果。走査の失敗 (entries は空のまま) でも
-        // isScanning は下りるので、持ち越しが残り続けることはない
-        .onChange(of: store.isScanning) { _, _ in applyPendingReveal() }
+        // 走査の完了で持ち越しの reveal を照合する (issue #708)。onChange ではなく
+        // publisher を購読する — 小さいフォルダでは走査が次の描画より先に終わり、
+        // true → false が描画の間で合体して onChange が発火しないことがあるため
+        // (発行は 1 回ずつ届く)。@Published は willSet で流すので値は引数から読む。
+        // LibraryStore.reload は entries を先に入れてから isScanning を下ろすため、
+        // false が届いた時点の store.entries が走査結果。走査の失敗 (entries は
+        // 空のまま) でも isScanning は下りるので、持ち越しが残り続けることはない
+        .onReceive(store.$isScanning) { scanning in applyPendingReveal(isScanning: scanning) }
         // «ゴミ箱に入れる» の確認 (issue #523)。録画と同じ stem の文字起こし・
         // 議事録のファイルが一緒に移ることと、«ゴミ箱に戻す» で復元できることを
         // 明示する — «消す» ではなく «移す» であることを言葉の面でも揃える
@@ -433,8 +436,8 @@ struct LibraryView: View {
     /// 一覧に無い URL (旧保存先の録画) は従来どおりそのまま選択値に置く —
     /// 詳細は空になるが、持ち越しを残して後の無関係な reload で突然選択が
     /// 変わることはさせない
-    private func applyPendingReveal() {
-        guard let target = pendingRevealTarget, !store.isScanning else { return }
+    private func applyPendingReveal(isScanning: Bool) {
+        guard let target = pendingRevealTarget, !isScanning else { return }
         pendingRevealTarget = nil
         selectedEntryID = Self.revealedEntryID(for: target, in: store.entries.map(\.id)) ?? target
     }
