@@ -418,8 +418,8 @@ entry.id は走査 (`contentsOfDirectory`) の表記で symlink の祖先が解�
 送り手 (Spotlight の結果・完了行の «コピー・書き出し») の URL と完全一致しないことがあります。
 一時ディレクトリ (`/var/folders/…` — OS の symlink 祖先付き) に `real/sub` と `link → real` を作り、
 保存先を symlink 経由 (`link/sub`) / 実フォルダ (`real/sub`) の両方で走査して、symlink 祖先・`/var`・
-realpath の各表記と `TranscriptHandoff.revealTarget` の返り値が **一覧の entry.id と同じ URL** に
-寄ること、別の録画と取り違えないこと、一覧に無い録画は nil になることを確かめます
+realpath の各表記と `TranscriptHandoff.revealTarget` の返り値 (revealTarget 自体は一覧の表記を
+返さない) を `LibraryView.revealedEntryID` で照合すると **一覧の entry.id と同じ URL** に寄ること、別の録画と取り違えないこと、一覧に無い録画は nil になることを確かめます
 (旧仕様の完全一致の結果も `info` 行に出します):
 
 ```sh

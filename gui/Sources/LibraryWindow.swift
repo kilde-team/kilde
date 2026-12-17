@@ -433,13 +433,13 @@ struct LibraryView: View {
 
     /// 持ち越しの reveal 先を一覧と照合して選択する (issue #708)。走査中は待つ
     /// (一覧が空か旧ディレクトリの状態で照合すると取りこぼす)。走査が終わっても
-    /// 一覧に無い URL (旧保存先の録画) は従来どおりそのまま選択値に置く —
-    /// 詳細は空になるが、持ち越しを残して後の無関係な reload で突然選択が
-    /// 変わることはさせない
+    /// 一覧に無い URL (旧保存先の録画・走査中に消えた録画) は選択を解除する
+    /// (nil) — 一覧外の URL を選択値に残さない。見た目は従来 (詳細が空) と同じ。
+    /// 持ち越しは必ず消す — 後の無関係な reload で突然選択が変わらないように
     private func applyPendingReveal(isScanning: Bool) {
         guard let target = pendingRevealTarget, !isScanning else { return }
         pendingRevealTarget = nil
-        selectedEntryID = Self.revealedEntryID(for: target, in: store.entries.map(\.id)) ?? target
+        selectedEntryID = Self.revealedEntryID(for: target, in: store.entries.map(\.id))
     }
 
     /// reveal 先の URL を一覧の entry.id の表記に寄せる (issue #708)。完全一致を
