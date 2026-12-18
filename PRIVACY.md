@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-最終更新日 / Last updated: 2026-11-12
+最終更新日 / Last updated: 2026-12-19
 
 対象: kilde (macOS 用の画面・音声録画アプリ `Kilde` と `kilde` コマンドライン)
 
@@ -24,6 +24,8 @@ Google のサーバーに送信され、取り扱いは
 録画の利用状況 (録画が完了した回数、録音の長さの区分、お使いの版の別
 — Mac App Store 版か直接配布版か —、端末内で数えた累計の録画完了回数の区分、
 録画の開始時に «アプリ別の音声収録を使った構成か» の 2 値の属性、
+録画が失敗・中止された回数と、事前に定めた区分による失敗の種別
+(0.71.0 以降。エラーの文面・ファイル名・保存先・デバイス名は含みません)、
 ウィンドウを収録対象にした録画での «収録対象ウィンドウの種別» —
 種別を識別できたときに限り、Zoom / Google Meet / Microsoft Teams / Webex /
 Slack の会議、YouTube またはその他の動画配信、その他のブラウザ、
@@ -215,7 +217,10 @@ only sees aggregated usage statistics. Usage of recording — the count of
 completed recordings, coarse buckets for recording length, which version you
 use (Mac App Store or direct download), a coarse bucket for the lifetime
 count of completed recordings counted on your Mac, a yes/no attribute of
-whether a recording start used app-specific audio capture, and, when the
+whether a recording start used app-specific audio capture, counts of
+recordings that failed or were canceled and the kind of failure from a
+predefined list (0.71.0 or later; the error text, file names, save locations
+and device names are not included), and, when the
 capture target is a window and its kind is recognized, that kind (one of a
 predefined list: a Zoom, Google Meet, Microsoft Teams, Webex, or Slack
 meeting; YouTube or another video streaming service; another browser window;

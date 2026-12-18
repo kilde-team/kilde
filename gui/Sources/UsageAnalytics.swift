@@ -198,6 +198,101 @@ enum UsageAnalytics {
         }
     }
 
+    // MARK: - 録画の失敗・中止 (issue #715)
+
+    /// 録画を始めたあとに **完了へ至らなかった** セッションを種別つきで送る
+    /// (issue #715)。«試行 → 完了» のファネル (recording_start #343 →
+    /// recording_complete #159) の «どこで落ちたか» を見る計測で、文字起こしの
+    /// transcription_fail / transcription_cancel (#153) と同じ «キャンセルは
+    /// 失敗に数えない» の分割に従う (キャンセルは recording_cancel へ分離)。
+    ///
+    /// **送るのは種別と既存の長さの区分だけ** — パラメータは登録済みディメンションの
+    /// `error_kind` (語彙は RecordingFailureKind の列挙が正本) と
+    /// `recording_complete` と同じ区分の `recording_length` の 2 つ (失敗時の長さは
+    /// 一時停止を含む — RecordingController の .failed のコメント)。channel は載せない
+    /// (チャネル別の内訳はユーザー プロパティと recording_complete で足りる —
+    /// «登録済みディメンションのみ» 規約 issue #456 のため新しいカスタム定義の
+    /// 登録も不要)。エラーの description / message / context は **絶対に送らない**
+    /// (パス・デバイス名が入りうる — クラスコメント) ので、種別への写像
+    /// (recordingFailureKind) はエラーコードだけを見る。
+    /// `recording_length` が無い recording_fail は «収録開始前 (準備中) の失敗»
+    /// と読める (recordingStartedAt が立っていない = 1 フレームも収録していない)。
+    /// App Privacy の «製品の操作» の枠内 (PRIVACY.md «録画の利用状況» —
+    /// 新しいデータ種別は無い)。
+    static func recordingFailed(kind: RecordingFailureKind, recordingDuration: TimeInterval?) {
+        log("recording_fail", recordingDuration: recordingDuration,
+            processingTime: nil, errorKind: kind.rawValue)
+    }
+
+    /// «中止»。キャンセルは失敗に数えない方針 (recordingFailed のコメント) のため、
+    /// 失敗と別のイベントにする (transcription_cancel と同じ分割)。判定は
+    /// RecordingFailureOutcome.classify が行い、RecordingController の通知の
+    /// 抑止と同じ根拠 (stopRequestedDuringPreparation) を使う — «通知を抑止する
+    /// ものは計測でも失敗に数えない» で判定の食い違いを作らない
+    static func recordingCancelled(recordingDuration: TimeInterval?) {
+        log("recording_cancel", recordingDuration: recordingDuration, processingTime: nil)
+    }
+
+    /// 録画の失敗種別。**値はこの列挙に閉じる** (ProPurchaseFailureReason と同じ流儀)。
+    /// `recording_fail` の `error_kind` の語彙の正本。KilError.Code (KildeCore)
+    /// からの写像は recordingFailureKind が行う
+    enum RecordingFailureKind: String, CaseIterable {
+        /// 画面収録・マイクの権限が足りない (.permission / .permissionDenied)
+        case permissionDenied = "permission_denied"
+        /// デバイスやウィンドウが見つからない (.deviceNotFound)
+        case deviceNotFound = "device_not_found"
+        /// 映像フレームが 1 枚も書けなかった (即停止による短尺検出を含む)
+        case noVideoFrames = "no_video_frames"
+        /// ディスクの空きが足りない
+        case insufficientDiskSpace = "insufficient_disk_space"
+        /// SCK ストリーム (画面) の開始に失敗した
+        case captureStartFailed = "capture_start_failed"
+        /// マイクの開始に失敗した
+        case micStartFailed = "mic_start_failed"
+        /// ファイル writer の構築・追記・確定に失敗した
+        case writerFailed = "writer_failed"
+        /// 収録対象 (ウィンドウ / ディスプレイ / 領域) が小さすぎる・画面外
+        case targetUnavailable = "target_unavailable"
+        /// HDR の構成・能力の解決に失敗した
+        case hdrFailed = "hdr_failed"
+        /// 出力ファイルの予約 (作成・照合・解放) に失敗した
+        case outputFileFailed = "output_file_failed"
+        /// デバイスの列挙・UID・IO 状態の取得に失敗した
+        case deviceIOFailed = "device_io_failed"
+        /// 上記のいずれにも当てはまらないエンジン側の失敗 (将来の新コードを含む)
+        case engineError = "engine_error"
+    }
+
+    /// KilError を recording_fail の種別へ写像する。**`error.code` だけを見る** —
+    /// description / message / context にはパスやデバイス名が入りうるため
+    /// 一切読まない («種別のみ» 契約)。専用コードの無い領域 (transcribe /
+    /// summary / qa など recorder 以外) や将来の新コードは engine_error にまとめる
+    /// — «登録済みディメンションの語彙を Analytics 側で増やさない» 規約
+    /// (errorKind と同じ)
+    static func recordingFailureKind(_ error: KilError) -> RecordingFailureKind {
+        switch error.code {
+        case .permissionDenied: return .permissionDenied
+        case .deviceNotFound: return .deviceNotFound
+        case .recorderNoVideoFrames, .recorderNoVideoFramesShort: return .noVideoFrames
+        case .recorderInsufficientDiskSpace: return .insufficientDiskSpace
+        case .captureStreamStartFailed: return .captureStartFailed
+        case .captureMicStartFailed: return .micStartFailed
+        case .writerSetupFailed, .writerAppendFailed, .writerFinishFailed: return .writerFailed
+        case .recorderWindowTooSmall, .recorderWindowOffDisplay, .recorderDisplayTooSmall,
+             .recorderRegionOutOfRange, .recorderRegionTooSmall: return .targetUnavailable
+        case .recorderHDRConfigurationFailed, .recorderHDRCapabilityNotResolved:
+            return .hdrFailed
+        case .outputReservationFailed, .recorderOutputReservationMismatch,
+             .outputReservationReleaseFailed, .recorderStopLeftOverwritingFile:
+            return .outputFileFailed
+        case .deviceEnumerationFailed, .deviceInvalidUID, .deviceStateIOFailed:
+            return .deviceIOFailed
+        // generalFailure (.failed(String) 由来) や recorder 以外の領域のコード、
+        // 将来の新コードは «エンジンの失敗» に潰す
+        default: return .engineError
+        }
+    }
+
     /// 文字起こしの実行に取りかかった (待ち行列に積まれた時点ではなく、
     /// 実行が始まった時点)
     static func transcriptionStarted(recordingDuration: TimeInterval?) {

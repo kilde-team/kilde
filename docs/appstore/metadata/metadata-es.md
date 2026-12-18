@@ -1038,3 +1038,15 @@ afectada. No hay funciones nuevas. El alcance gratuito, el precio y el flujo de 
 ```text
 Se corrigió un problema por el que, al abrir la biblioteca de grabaciones desde un resultado de Spotlight o desde «Copiar o exportar» en el aviso de transcripción completada, la grabación no quedaba seleccionada si la carpeta de guardado se alcanza mediante un enlace simbólico.
 ```
+
+## Novedades (0.71.0)
+
+Registra en las estadísticas de uso anónimas el tipo de causa cuando una grabación no se completa (permisos,
+dispositivo, espacio en disco, escritura y otras categorías definidas de antemano) para mejorar la fiabilidad de
+la grabación (issue #715). Una grabación que el usuario detiene mientras aún se prepara no cuenta como fallo. No se
+envían el contenido, el nombre de archivo, la ubicación ni el texto del error, y las estadísticas de uso se pueden
+desactivar en Ajustes. No hay funciones nuevas. El alcance gratuito, el precio y el flujo de compra no cambian.
+
+```text
+Cuando una grabación falla, Kilde registra ahora el tipo de causa (por ejemplo, los permisos, el dispositivo o el espacio libre en disco) en sus estadísticas de uso anónimas, para ayudar a mejorar la fiabilidad de la grabación en futuras actualizaciones. No se envían el contenido de la grabación, su nombre de archivo ni su ubicación. Puedes desactivar las estadísticas de uso en Ajustes en cualquier momento.
+```

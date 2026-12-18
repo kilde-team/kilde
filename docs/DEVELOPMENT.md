@@ -871,6 +871,41 @@ Firebase 未初期化で `applyToFirebase` が何もせず落ちないこと (`C
 (そのセッションの起動時に自動収集が有効だったため — AppDelegate.startUsageReporting
 のコメント)。
 
+### 録画の失敗・中止の計測を確かめる (issue #715)
+
+`KILDE_GUI_SELFTEST_RECORDING_FAILURE=1` は録画せず、**«録画を始めたあとに完了へ至ら
+なかったセッション» の計測** (`recording_fail` / `recording_cancel` — 文字起こしの
+`transcription_fail` / `transcription_cancel` と同じ «キャンセルは失敗に数えない» の
+分割) の判定規則を検証し、終わります。**実録画を伴わない**ため、録画のスロット
+(権限・スピーカー) を占有しません。Firebase は初期化しません (送信そのものは
+`UsageAnalytics.log` のゲートと実機の Firebase コンソールで確認するもの)。
+
+```sh
+KILDE_GUI_SELFTEST_RECORDING_FAILURE=1 "$APP/Contents/MacOS/KildeGUI"
+# → selftest: recording failure OK: permission.denied → permission_denied (定めた語彙に一致)
+#   …
+#   selftest: recording failure OK: 停止フラグなし + writerFinishFailed → failed(writer_failed)
+#   selftest: recording failure OK
+```
+
+検証しているのは、`UsageAnalytics.recordingFailureKind` が **エラーコードだけ** を見て
+`KilError.Code.allCases` の全コードを語彙 (`RecordingFailureKind` — 12 種) に写像する
+こと (既知のコードは期待する種別と 1 対 1 で照合し、将来の新コードは `engine_error` に潰る。
+文面と context (パス・デバイス名) を変えても種別が変わらない — エラーコードだけを見る — ことも確かめる)、`.permission` / `.deviceNotFound` / `.failed`
+(payload 付きのエラー表現) も同じ写像を通ること、語彙が定めた 12 種と集合一致し
+«cancelled» を含まないこと、`RecordingFailureOutcome.classify` の «準備中の停止は
+cancelled» (根拠は RecordingController の通知の抑止と同じ —
+`stopRequestedDuringPreparation` とエンジンの `recorder.cancelledDuringPreparation`。
+ただし書きかけのファイルを消せなかった `recorder.stopLeftOverwritingFile` は停止フラグが
+あっても `output_file_failed` として失敗に数える)、
+`RecordingFailureReporter` の «1 セッション 1 回» (beginSession の前とセッション内
+2 回目以降の report は送らず、送られた outcome と duration が渡した値と一致すること)
+です。
+
+**このセルフテストで「通った」にできないもの**: 実際の録画失敗経路 (権限を外す・
+ディスクを満杯にする等の実録画) での発火と、GA4 側での `error_kind` の集計。
+実機の失敗経路は録画セルフテスト (RECORD) と実環境で確認してください。
+
 ### フォローアップの下書き (第二弾 Pro) の下準備を確かめる (issue #464)
 
 `KILDE_GUI_SELFTEST_FOLLOWUP=1` は録画せず、**フォローアップの下書き (第二弾 Pro —
