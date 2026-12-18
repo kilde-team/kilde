@@ -1015,3 +1015,15 @@ purchase flow are unchanged.
 ```text
 Fixed an issue where opening the recording library from a Spotlight result or from "Copy or export" on the transcription-complete message did not select the recording when the save folder is reached through a symbolic link.
 ```
+
+## What's New (0.71.0)
+
+Records the kind of cause when a recording does not complete (permission, device, disk space, writing, and other
+predefined categories) in the anonymous usage statistics, to improve recording reliability (issue #715). A
+recording you stop yourself while it is still preparing is not counted as a failure. The recording's content,
+file name, save location and error text are not sent, and usage statistics can be turned off in Settings. No new
+features. The free scope, price and purchase flow are unchanged.
+
+```text
+Improvements to recording reliability. When a recording does not complete, Kilde now records the kind of cause (such as permissions, the device, or free disk space) in its anonymous usage statistics so it can be improved in future updates. The recording's content, file name and save location are not sent. You can turn usage statistics off in Settings at any time.
+```

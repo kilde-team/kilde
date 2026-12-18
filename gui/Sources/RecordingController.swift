@@ -44,6 +44,11 @@ final class RecordingController: ObservableObject {
     /// GUI 専用の機能なので Recorder / KildeCore には持たせない
     var notifier: RecordingNotifier?
 
+    /// 録画の «失敗 / 中止» の計測の門 (issue #715)。«1 セッション 1 回» を
+    /// このクラスが保証するため、Controller は開始で beginSession()、
+    /// .failed の到達で report() を呼ぶだけ。送信先は既定の UsageAnalytics
+    private let failureReporter = RecordingFailureReporter()
+
     /// 実際に収録が始まった時刻 (.recording に入った瞬間) と、
     /// 停止して finalizing に入った時刻。
     ///
@@ -116,6 +121,12 @@ final class RecordingController: ObservableObject {
         recordingStartedAt = nil
         stoppedAt = nil
         stopRequestedDuringPreparation = false
+        // このセッションの «失敗 / 中止» の計測の受け付けを始める (issue #715)。
+        // 二重起動ガードを通過した後 (このセッションが実際に始まる) で呼ぶ —
+        // 通らなかったときに受け付けを始めると、«始まっていない録画» の
+        // 失敗報告の受け皿ができてしまう。«1 セッション 1 回» は
+        // RecordingFailureReporter 側の保証
+        failureReporter.beginSession()
         // **GUI はセッションが終わっても生き続け、次の録画を受け付ける (issue #95)。**
         // 失敗経路で `stopCapture()` を待たずに次を始めると、未完了の停止が次の
         // `startCapture()` と重なり、#70 / #95 が実測した replayd の楔付け
@@ -264,8 +275,9 @@ final class RecordingController: ObservableObject {
             // 以上のユーザー率» «チャネル別の内訳» の基礎。Firebase が無い構成
             // (セルフテスト・Debug) では UsageAnalytics 内で跳ねるので、ここからは
             // 送信条件を気にしない。文字起こしの transcription_complete (#153) と
-            // 同じく «完了» だけを送る — 失敗は #159 の指標に使わない (kilde 本体の
-            // 不具合調査なら通知と Crashlytics の方で分かる)
+            // 同じく «完了» だけを送る — «完了へ至らなかった» 側は recording_fail /
+            // recording_cancel (issue #715) が種別つきで別に数える (個別の調査は
+            // 通知と Crashlytics の方で分かる)
             UsageAnalytics.recordingCompleted(recordingDuration: recorded)
             // **キャプチャの中断 (issue #298)。** エンジンが SCK ストリームの自停止を
             // 検知した完了。ファイルは成立しているが «利用者が意図した長さ» ではないため、
@@ -309,6 +321,16 @@ final class RecordingController: ObservableObject {
             // 失敗でも結果は確定 — スリープの防止を下ろす (issue #516、
             // completed と同じ理由で endSession ではなくここで解放する)
             sleepGuard.release()
+            // 録画の «失敗 / 中止» の計測 (issue #715)。«試行 → 完了» のファネルの
+            // «どこで落ちたか» を種別つきで送る。収録が始まっていなければ
+            // recording_length を送らない («収録開始前 (準備中) の失敗» と読める)。
+            // «1 セッション 1 回» の保証は failureReporter 側
+            let recordedDuration = recordingStartedAt.map { started in
+                max(0, (stoppedAt ?? Date()).timeIntervalSince(started))
+            }
+            let outcome = RecordingFailureOutcome.classify(
+                error, stopRequestedDuringPreparation: stopRequestedDuringPreparation)
+            failureReporter.report(outcome, recordedDuration: recordedDuration)
             var message = "\(error)"
             if partialFileExists, let outputURL {
                 message += "\n" + String(localized: "不完全なファイルが残っています: \(outputURL.path)")
@@ -327,7 +349,12 @@ final class RecordingController: ObservableObject {
             // 準備を続けて `.recording` を通知し、その直後の `waitForStopOrDuration()`
             // で積まれた要求を受け取って止まる。つまり `recordingStartedAt` は必ず
             // 設定される。抑止の根拠は「収録が始まる前に停止を要求したか」だけ
-            let suppress = stopRequestedDuringPreparation
+            // 抑止の値は classify の «キャンセル» 判定から導く。根拠
+            // (stopRequestedDuringPreparation / エンジンの
+            // recorder.cancelledDuringPreparation — 停止要求があったときだけ
+            // エンジンもこのコードを投げる) は計測の recording_cancel と共有し、
+            // «通知は抑えるのに計測は失敗» という食い違いを作らない
+            let suppress = outcome == .cancelled
             notifyThenEndSession { [weak self] done in
                 guard !suppress else { done(); return }
                 self?.notifier?.notifyFailed(message: message, completion: done)

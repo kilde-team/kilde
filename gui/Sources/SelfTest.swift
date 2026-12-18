@@ -74,6 +74,17 @@ enum SelfTest {
             SelfTestTelemetry.run()
             return
         }
+        // KILDE_GUI_SELFTEST_RECORDING_FAILURE=1: 録画の «失敗 / 中止» の計測
+        // (issue #715) の検証。«完了へ至らなかったセッション» の種別への写像
+        // (UsageAnalytics.recordingFailureKind)、«準備中の停止は cancelled» の判定
+        // (RecordingFailureOutcome.classify — 通知の抑止と同じ根拠)、
+        // RecordingFailureReporter の «1 セッション 1 回» を純関数として確かめる。
+        // Firebase は初期化しない。実録画を伴わないため録画のスロット
+        // (権限・スピーカー) を占有しない
+        if env["KILDE_GUI_SELFTEST_RECORDING_FAILURE"] == "1" {
+            SelfTestRecordingFailure.run()
+            return
+        }
         // KILDE_GUI_SELFTEST_PRO=1: Pro ライセンスゲート (issue #169/#170) の検証。
         // エンジンのゲート (kilde-cli-swift#135) とビルドごとの初期権利を確かめる。
         // StoreKit の実トランザクションは扱わない (実機確認)。実録画を伴わないため

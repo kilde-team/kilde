@@ -24,7 +24,16 @@ App Store Connect で、このファイルは定義・手順・月次台帳**。
 送らない** (AppDelegate.sendsUsageToFirebase、issue #219)。
 
 - イベント: `app_open`、`recording_complete` (パラメータ: `recording_length`、
-  `channel`)、`transcription_start` / `transcription_complete` / `transcription_fail` /
+  `channel`)、`recording_fail` / `recording_cancel` (0.71.0〜。«録画を始めたあとに
+  完了へ至らなかった» セッションの計測 — «試行 → 完了» のファネル
+  (recording_start → recording_complete) の «どこで落ちたか» を見る。文字起こしの
+  `transcription_fail` / `transcription_cancel` と同じ «キャンセルは失敗に数えない»
+  の分割。`recording_fail` のパラメータは `error_kind` (**語彙は
+  `UsageAnalytics.RecordingFailureKind` の列挙が正本**) と `recording_length` の
+  2 つ — **登録済みディメンションのみ**のため新しいカスタム定義の登録は不要。
+  `recording_length` が無い行は «収録開始前 (準備中) の失敗» と読む。
+  `recording_cancel` («準備中に利用者が止めた» セッション) のパラメータは
+  `recording_length` のみ)、`transcription_start` / `transcription_complete` / `transcription_fail` /
   `transcription_cancel` / `transcription_retry` (パラメータ: `recording_length`、
   `processing_time`、`error_kind`)、`summary_start` / `summary_complete` /
   `summary_fail` / `summary_skip` (0.27.0〜。パラメータは文字起こしと同じ
@@ -85,7 +94,10 @@ App Store Connect で、このファイルは定義・手順・月次台帳**。
   分布に入る)
 
 プライバシーの制約 (PRIVACY.md «収集する情報»): 区分値のみで、録画の内容・
-ファイル名・保存先・生の秒数・生の回数は送らない。
+ファイル名・保存先・生の秒数・生の回数は送らない。録画の失敗・中止
+(`recording_fail` / `recording_cancel`) もこの枠内で、送るのは事前に定めた失敗の
+区分のみ (エラーの文面・パス・デバイス名は含まない)。**App Privacy ラベルの変更は
+不要** — 既存の «製品の操作» の枠内であり、新しいデータ種別は無い。
 
 ## 初回セットアップ (Firebase コンソール。1 回だけ)
 
