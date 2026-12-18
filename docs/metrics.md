@@ -38,7 +38,7 @@ App Store Connect で、このファイルは定義・手順・月次台帳**。
   開始直後に利用者が止めた録画は `no_video_frames` に入りうる (エンジンの短尺検出)。
   停止を受け付けたのに書きかけのファイルを消せなかった場合は中止ではなく
   `output_file_failed` として数える。
-  `recording_cancel` («準備中に利用者が止めた» セッション) のパラメータは
+  `recording_cancel` («収録が始まる前に利用者が停止を要求した» セッション — 失敗通知を抑止するのと同じ範囲) のパラメータは
   `recording_length` のみ)、`transcription_start` / `transcription_complete` / `transcription_fail` /
   `transcription_cancel` / `transcription_retry` (パラメータ: `recording_length`、
   `processing_time`、`error_kind`)、`summary_start` / `summary_complete` /
@@ -102,7 +102,9 @@ App Store Connect で、このファイルは定義・手順・月次台帳**。
 プライバシーの制約 (PRIVACY.md «収集する情報»): 区分値のみで、録画の内容・
 ファイル名・保存先・生の秒数・生の回数は送らない。録画の失敗・中止
 (`recording_fail` / `recording_cancel`) もこの枠内で、送るのは事前に定めた失敗の
-区分のみ (エラーの文面・パス・デバイス名は含まない)。**App Privacy ラベルの変更は
+区分 (`error_kind`、`recording_fail` のみ) と既存の長さの区分 (`recording_length` —
+収録が始まっていたときだけ。`recording_cancel` はこれだけ) のみ (エラーの文面・パス・
+デバイス名は含まない)。**App Privacy ラベルの変更は
 不要** — 既存の «製品の操作» の枠内であり、新しいデータ種別は無い。
 
 ## 初回セットアップ (Firebase コンソール。1 回だけ)

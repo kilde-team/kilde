@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-最終更新日 / Last updated: 2026-11-12
+最終更新日 / Last updated: 2026-12-19
 
 対象: kilde (macOS 用の画面・音声録画アプリ `Kilde` と `kilde` コマンドライン)
 
@@ -217,7 +217,10 @@ only sees aggregated usage statistics. Usage of recording — the count of
 completed recordings, coarse buckets for recording length, which version you
 use (Mac App Store or direct download), a coarse bucket for the lifetime
 count of completed recordings counted on your Mac, a yes/no attribute of
-whether a recording start used app-specific audio capture, and, when the
+whether a recording start used app-specific audio capture, counts of
+recordings that failed or were canceled and the kind of failure from a
+predefined list (0.71.0 or later; the error text, file names, save locations
+and device names are not included), and, when the
 capture target is a window and its kind is recognized, that kind (one of a
 predefined list: a Zoom, Google Meet, Microsoft Teams, Webex, or Slack
 meeting; YouTube or another video streaming service; another browser window;

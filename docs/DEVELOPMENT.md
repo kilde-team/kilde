@@ -882,7 +882,7 @@ Firebase 未初期化で `applyToFirebase` が何もせず落ちないこと (`C
 
 ```sh
 KILDE_GUI_SELFTEST_RECORDING_FAILURE=1 "$APP/Contents/MacOS/KildeGUI"
-# → selftest: recording failure OK: permission.denied → permission_denied (定めた語彙に一致・文面と context を含まない)
+# → selftest: recording failure OK: permission.denied → permission_denied (定めた語彙に一致)
 #   …
 #   selftest: recording failure OK: 停止フラグなし + writerFinishFailed → failed(writer_failed)
 #   selftest: recording failure OK
@@ -890,8 +890,8 @@ KILDE_GUI_SELFTEST_RECORDING_FAILURE=1 "$APP/Contents/MacOS/KildeGUI"
 
 検証しているのは、`UsageAnalytics.recordingFailureKind` が **エラーコードだけ** を見て
 `KilError.Code.allCases` の全コードを語彙 (`RecordingFailureKind` — 12 種) に写像する
-こと (将来の新コードは `engine_error` に潰る。エラーの文面・context のパス・デバイス名を
-語彙に含まないことも同じ検査で縛る)、`.permission` / `.deviceNotFound` / `.failed`
+こと (既知のコードは期待する種別と 1 対 1 で照合し、将来の新コードは `engine_error` に潰る。
+文面と context (パス・デバイス名) を変えても種別が変わらない — エラーコードだけを見る — ことも確かめる)、`.permission` / `.deviceNotFound` / `.failed`
 (payload 付きのエラー表現) も同じ写像を通ること、語彙が定めた 12 種と集合一致し
 «cancelled» を含まないこと、`RecordingFailureOutcome.classify` の «準備中の停止は
 cancelled» (根拠は RecordingController の通知の抑止と同じ —

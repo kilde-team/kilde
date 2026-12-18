@@ -40,16 +40,55 @@ enum SelfTestRecordingFailure {
 
     static func run() {
         // 1) 全エラーコード → 語彙への写像。将来 KilError.Code に case が増えても
-        //    (allCases の全数検査) 語彙から外れず、engine_error に潰って壊れない
+        //    (allCases の全数検査) 語彙から外れず、engine_error に潰って壊れない。
+        //    rawValue は列挙の定数なので文面を含みえない — 文面に依らないことの実証は
+        //    1b の «文面と context を変えても種別は不変» が担う
         for code in KilError.Code.allCases {
             let error = KilError.coded(
                 code: code, message: leakyMessage, context: leakyContext)
             let raw = UsageAnalytics.recordingFailureKind(error).rawValue
-            check(matchesVocabularyRule(raw)
-                    && !raw.contains(leakyMessage)
-                    && !leakyContext.values.contains { raw.contains($0) }
-                    && expectedVocabulary.contains(raw),
-                  "\(code.rawValue) → \(raw) (定めた語彙に一致・文面と context を含まない)")
+            check(matchesVocabularyRule(raw) && expectedVocabulary.contains(raw),
+                  "\(code.rawValue) → \(raw) (定めた語彙に一致)")
+        }
+
+        // 1b) 既知コードごとの期待値 (cubic の指摘 — «語彙のどれか» だけだと、既知の
+        //     コードが default (engine_error) に落ちても通ってしまう)。表に無いコードは
+        //     engine_error であることを確かめる
+        let expected: [KilError.Code: UsageAnalytics.RecordingFailureKind] = [
+            .permissionDenied: .permissionDenied,
+            .deviceNotFound: .deviceNotFound,
+            .recorderNoVideoFrames: .noVideoFrames,
+            .recorderNoVideoFramesShort: .noVideoFrames,
+            .recorderInsufficientDiskSpace: .insufficientDiskSpace,
+            .captureStreamStartFailed: .captureStartFailed,
+            .captureMicStartFailed: .micStartFailed,
+            .writerSetupFailed: .writerFailed,
+            .writerAppendFailed: .writerFailed,
+            .writerFinishFailed: .writerFailed,
+            .recorderWindowTooSmall: .targetUnavailable,
+            .recorderWindowOffDisplay: .targetUnavailable,
+            .recorderDisplayTooSmall: .targetUnavailable,
+            .recorderRegionOutOfRange: .targetUnavailable,
+            .recorderRegionTooSmall: .targetUnavailable,
+            .recorderHDRConfigurationFailed: .hdrFailed,
+            .recorderHDRCapabilityNotResolved: .hdrFailed,
+            .outputReservationFailed: .outputFileFailed,
+            .recorderOutputReservationMismatch: .outputFileFailed,
+            .outputReservationReleaseFailed: .outputFileFailed,
+            .recorderStopLeftOverwritingFile: .outputFileFailed,
+            .deviceEnumerationFailed: .deviceIOFailed,
+            .deviceInvalidUID: .deviceIOFailed,
+            .deviceStateIOFailed: .deviceIOFailed,
+        ]
+        for code in KilError.Code.allCases {
+            let kind = UsageAnalytics.recordingFailureKind(
+                .coded(code: code, message: "", context: [:]))
+            let want = expected[code] ?? .engineError
+            check(kind == want, "\(code.rawValue) → \(want.rawValue) (実際 \(kind.rawValue))")
+            // 写像がエラーコードだけを見ることの実証: 文面と context を変えても種別は同じ
+            let varied = UsageAnalytics.recordingFailureKind(
+                .coded(code: code, message: leakyMessage, context: leakyContext))
+            check(varied == kind, "\(code.rawValue): 文面と context を変えても種別は不変")
         }
 
         // 2) .coded 以外のエラー表現も同じ写像を通る。.permission / .deviceNotFound

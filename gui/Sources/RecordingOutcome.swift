@@ -7,7 +7,10 @@ import KildeCore
 /// RecordingController の中に直接書くと、«キャンセル» の根拠を変えるときに
 /// 通知の抑止だけが直り計測が取り残される、という食い違いが起こりうる
 enum RecordingFailureOutcome: Equatable {
-    /// 準備中に利用者が止めた (またはエンジンが cancelledDuringPreparation を返した)。
+    /// 収録が始まる前に利用者が停止を要求したセッション (またはエンジンが
+    /// cancelledDuringPreparation を返した)。停止要求が準備中でも、エンジンは
+    /// 一度 .recording を通知してから止まるため、その後の確定で起きた失敗も
+    /// ここに入る — 通知の抑止と同じ範囲 (RecordingController の .failed のコメント)。
     /// 失敗に数えない — recording_cancel を送る
     case cancelled
     /// 失敗。種別は UsageAnalytics の語彙 (recordingFailureKind が写像する)

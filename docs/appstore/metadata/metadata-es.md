@@ -1048,5 +1048,5 @@ envían el contenido, el nombre de archivo, la ubicación ni el texto del error,
 desactivar en Ajustes. No hay funciones nuevas. El alcance gratuito, el precio y el flujo de compra no cambian.
 
 ```text
-Mejoras en la fiabilidad de la grabación. Cuando una grabación no se completa, Kilde registra ahora el tipo de causa (por ejemplo, los permisos, el dispositivo o el espacio libre en disco) en sus estadísticas de uso anónimas para mejorarla en futuras actualizaciones. No se envían el contenido de la grabación, su nombre de archivo ni su ubicación. Puedes desactivar las estadísticas de uso en Ajustes en cualquier momento.
+Cuando una grabación no se completa, Kilde registra ahora el tipo de causa (por ejemplo, los permisos, el dispositivo o el espacio libre en disco) en sus estadísticas de uso anónimas, para ayudar a mejorar la fiabilidad de la grabación en futuras actualizaciones. No se envían el contenido de la grabación, su nombre de archivo ni su ubicación. Puedes desactivar las estadísticas de uso en Ajustes en cualquier momento.
 ```
