@@ -895,7 +895,9 @@ KILDE_GUI_SELFTEST_RECORDING_FAILURE=1 "$APP/Contents/MacOS/KildeGUI"
 (payload 付きのエラー表現) も同じ写像を通ること、語彙が定めた 12 種と集合一致し
 «cancelled» を含まないこと、`RecordingFailureOutcome.classify` の «準備中の停止は
 cancelled» (根拠は RecordingController の通知の抑止と同じ —
-`stopRequestedDuringPreparation` とエンジンの `recorder.cancelledDuringPreparation`)、
+`stopRequestedDuringPreparation` とエンジンの `recorder.cancelledDuringPreparation`。
+ただし書きかけのファイルを消せなかった `recorder.stopLeftOverwritingFile` は停止フラグが
+あっても `output_file_failed` として失敗に数える)、
 `RecordingFailureReporter` の «1 セッション 1 回» (beginSession の前とセッション内
 2 回目以降の report は送らず、送られた outcome と duration が渡した値と一致すること)
 です。

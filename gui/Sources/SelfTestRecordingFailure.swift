@@ -109,6 +109,14 @@ enum SelfTestRecordingFailure {
             writerFinish, stopRequestedDuringPreparation: false) == .failed(.writerFailed),
               "停止フラグなし + writerFinishFailed → failed(writer_failed)")
 
+        // 4b) 例外: 停止フラグが立っていても «書きかけのファイルを消せなかった» は
+        //     失敗に数える (製品側の不具合を中止に混ぜない)
+        let leftFile = KilError.coded(
+            code: .recorderStopLeftOverwritingFile, message: leakyMessage, context: leakyContext)
+        check(RecordingFailureOutcome.classify(
+            leftFile, stopRequestedDuringPreparation: true) == .failed(.outputFileFailed),
+              "停止フラグあり + recorderStopLeftOverwritingFile → failed(output_file_failed)")
+
         // 5) «1 セッション 1 回» の門。beginSession の前 (初期状態) は送らない /
         //    セッション内 2 回目以降は無視 / 次のセッションでもう 1 回だけ送る。
         //    送られた outcome と recordedDuration が渡した値と一致することも

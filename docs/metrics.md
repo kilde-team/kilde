@@ -32,6 +32,12 @@ App Store Connect で、このファイルは定義・手順・月次台帳**。
   `UsageAnalytics.RecordingFailureKind` の列挙が正本**) と `recording_length` の
   2 つ — **登録済みディメンションのみ**のため新しいカスタム定義の登録は不要。
   `recording_length` が無い行は «収録開始前 (準備中) の失敗» と読む。
+  **`recording_start` は収録が始まった瞬間にしか送られない**ため、`recording_start`
+  と比べるのは `recording_length` を持つ行だけにする (準備中の失敗は分母の外)。
+  失敗時の `recording_length` は一時停止の時間を含む (完了時は含まない)。
+  開始直後に利用者が止めた録画は `no_video_frames` に入りうる (エンジンの短尺検出)。
+  停止を受け付けたのに書きかけのファイルを消せなかった場合は中止ではなく
+  `output_file_failed` として数える。
   `recording_cancel` («準備中に利用者が止めた» セッション) のパラメータは
   `recording_length` のみ)、`transcription_start` / `transcription_complete` / `transcription_fail` /
   `transcription_cancel` / `transcription_retry` (パラメータ: `recording_length`、

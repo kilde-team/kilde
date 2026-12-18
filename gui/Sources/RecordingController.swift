@@ -324,6 +324,8 @@ final class RecordingController: ObservableObject {
             // 録画の «失敗 / 中止» の計測 (issue #715)。«試行 → 完了» のファネルの
             // «どこで落ちたか» を種別つきで送る。収録が始まっていなければ
             // recording_length を送らない («収録開始前 (準備中) の失敗» と読める)。
+            // 失敗では Summary が無く一時停止の時間を引けないため、長さは
+            // recording_complete と違い **一時停止を含む** (区分の粗さに対して許容)。
             // «1 セッション 1 回» の保証は failureReporter 側
             let recordedDuration = recordingStartedAt.map { started in
                 max(0, (stoppedAt ?? Date()).timeIntervalSince(started))
@@ -349,12 +351,12 @@ final class RecordingController: ObservableObject {
             // 準備を続けて `.recording` を通知し、その直後の `waitForStopOrDuration()`
             // で積まれた要求を受け取って止まる。つまり `recordingStartedAt` は必ず
             // 設定される。抑止の根拠は「収録が始まる前に停止を要求したか」だけ
-            // 抑止の値は classify の «キャンセル» 判定から導く。根拠
-            // (stopRequestedDuringPreparation / エンジンの
-            // recorder.cancelledDuringPreparation — 停止要求があったときだけ
-            // エンジンもこのコードを投げる) は計測の recording_cancel と共有し、
-            // «通知は抑えるのに計測は失敗» という食い違いを作らない
-            let suppress = outcome == .cancelled
+            // 抑止の根拠は従来どおり停止フラグだけ (エンジンの
+            // recorder.cancelledDuringPreparation は停止要求があったときだけ投げられる
+            // ので、このフラグに含まれる)。計測の classify も同じフラグを «中止» の
+            // 根拠にするが、書きかけのファイルを消せなかった場合だけは計測上の失敗に
+            // 数える (RecordingFailureOutcome.classify の例外 — 通知の挙動は変えない)
+            let suppress = stopRequestedDuringPreparation
             notifyThenEndSession { [weak self] done in
                 guard !suppress else { done(); return }
                 self?.notifier?.notifyFailed(message: message, completion: done)

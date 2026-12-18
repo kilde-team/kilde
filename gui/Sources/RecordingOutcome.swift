@@ -30,6 +30,14 @@ extension RecordingFailureOutcome {
     /// どちらでもなければ種別への写像 (UsageAnalytics.recordingFailureKind) を行う
     static func classify(_ error: KilError,
                          stopRequestedDuringPreparation: Bool) -> RecordingFailureOutcome {
+        // **例外: 停止は受け付けたが書きかけのファイルを消せなかった
+        // (recorder.stopLeftOverwritingFile)** は、停止フラグが立っていても失敗に数える。
+        // 利用者の操作は «中止» でも、ファイルが残るのは製品側の不具合で、中止に
+        // 混ぜると recording_fail から見えなくなる (計測だけの例外 — 通知の抑止は
+        // RecordingController 側で従来どおり停止フラグで決める)
+        if error.code == .recorderStopLeftOverwritingFile {
+            return .failed(UsageAnalytics.recordingFailureKind(error))
+        }
         if stopRequestedDuringPreparation
             || error.code == .recorderCancelledDuringPreparation {
             return .cancelled

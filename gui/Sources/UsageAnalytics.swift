@@ -208,7 +208,8 @@ enum UsageAnalytics {
     ///
     /// **送るのは種別と既存の長さの区分だけ** — パラメータは登録済みディメンションの
     /// `error_kind` (語彙は RecordingFailureKind の列挙が正本) と
-    /// `recording_complete` と同じ `recording_length` の 2 つ。channel は載せない
+    /// `recording_complete` と同じ区分の `recording_length` の 2 つ (失敗時の長さは
+    /// 一時停止を含む — RecordingController の .failed のコメント)。channel は載せない
     /// (チャネル別の内訳はユーザー プロパティと recording_complete で足りる —
     /// «登録済みディメンションのみ» 規約 issue #456 のため新しいカスタム定義の
     /// 登録も不要)。エラーの description / message / context は **絶対に送らない**
