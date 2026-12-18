@@ -1025,5 +1025,5 @@ file name, save location and error text are not sent, and usage statistics can b
 features. The free scope, price and purchase flow are unchanged.
 
 ```text
-When a recording does not complete, Kilde now records the kind of cause (such as permissions, the device, or free disk space) in its anonymous usage statistics, to help improve recording reliability in future updates. The recording's content, file name and save location are not sent. You can turn usage statistics off in Settings at any time.
+When a recording fails, Kilde now records the kind of cause (such as permissions, the device, or free disk space) in its anonymous usage statistics, to help improve recording reliability in future updates. The recording's content, file name and save location are not sent. You can turn usage statistics off in Settings at any time.
 ```
