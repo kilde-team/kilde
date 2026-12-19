@@ -401,10 +401,14 @@ final class RecordingController: ObservableObject {
                 self?.notifier?.notifyFailed(message: message, completion: done)
             }
             // 画面に出さなくなった元のエラーは調査用に stderr へ残す (Console.app /
-            // ターミナル起動で見える。送信はしない)。**表示と通知の後に置く** —
-            // 診断の出力先が詰まっても、失敗の表示・通知・終了待ちを止めないため
+            // ターミナル起動で見える。送信はしない)。**MainActor の外で非同期に書く** —
+            // stderr の読み手が詰まっても、失敗の表示・通知・終了待ち (2 秒の上限を含む)
+            // を止めないため
             if presentation.guidance != nil {
-                FileHandle.standardError.write("ERROR: 録画に失敗しました: \(error)\n".data(using: .utf8)!)
+                let line = Data("ERROR: 録画に失敗しました: \(error)\n".utf8)
+                DispatchQueue.global(qos: .utility).async {
+                    FileHandle.standardError.write(line)
+                }
             }
         }
     }

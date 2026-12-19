@@ -12548,7 +12548,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Empieza a grabar con el destino y el audio elegidos en este panel (no con los ajustes de la grabación que falló)."
+            "value": "Empieza a grabar con el origen de captura y el audio elegidos en este panel (no con los ajustes de la grabación que falló)."
           }
         },
         "ko": {
