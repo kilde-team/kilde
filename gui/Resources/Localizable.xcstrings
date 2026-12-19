@@ -11984,6 +11984,499 @@
           }
         }
       }
+    },
+    "録画に必要な権限 (画面収録またはマイク) が許可されていません。システム設定で Kilde を許可してから、もう一度録画してください。画面収録の許可は Kilde を再起動すると有効になります。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde doesn't have the permission it needs to record (Screen Recording or Microphone). Allow Kilde in System Settings, then try recording again. Screen Recording permission takes effect after you restart Kilde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no tiene el permiso necesario para grabar (Grabación de pantalla o Micrófono). Permite Kilde en Ajustes del Sistema y vuelve a intentar la grabación. El permiso de Grabación de pantalla se aplica después de reiniciar Kilde."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹화에 필요한 권한(화면 기록 또는 마이크)이 허용되지 않았습니다. 시스템 설정에서 Kilde를 허용한 뒤 다시 녹화하세요. 화면 기록 권한은 Kilde를 다시 시작하면 적용됩니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde 没有录制所需的权限（屏幕录制或麦克风）。请在“系统设置”中允许 Kilde，然后重新录制。屏幕录制权限在重新启动 Kilde 后生效。"
+          }
+        }
+      }
+    },
+    "録画対象のウィンドウ・ディスプレイ、または音声の入力デバイスが見つかりませんでした。対象を選び直してから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The window, display, or audio input device to record could not be found. Choose it again, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró la ventana, la pantalla o el dispositivo de entrada de audio que se iba a grabar. Vuelve a elegirlo e inténtalo de nuevo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹화할 윈도우, 디스플레이 또는 오디오 입력 장치를 찾을 수 없습니다. 대상을 다시 선택한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到要录制的窗口、显示器或音频输入设备。请重新选择后再录制。"
+          }
+        }
+      }
+    },
+    "画面の映像を取得できませんでした。画面がスリープやロック中でないこと、録画対象のウィンドウが表示されていることを確かめてから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde couldn't capture any video from the screen. Make sure the display isn't asleep or locked and the window you're recording is visible, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no pudo capturar vídeo de la pantalla. Comprueba que la pantalla no esté en reposo ni bloqueada y que la ventana que grabas esté visible, y vuelve a intentarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 영상을 가져오지 못했습니다. 화면이 잠자기 또는 잠금 상태가 아닌지, 녹화할 윈도우가 표시되어 있는지 확인한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法获取屏幕画面。请确认屏幕未处于睡眠或锁定状态、要录制的窗口正在显示，然后重新录制。"
+          }
+        }
+      }
+    },
+    "保存先の空き容量が足りません。不要なファイルを削除するか保存先を変更してから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There isn't enough free space in the save location. Delete files you don't need or change the save location, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay suficiente espacio libre en la ubicación de guardado. Elimina archivos que no necesites o cambia la ubicación y vuelve a intentarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 위치의 여유 공간이 부족합니다. 필요 없는 파일을 삭제하거나 저장 위치를 변경한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存位置的可用空间不足。请删除不需要的文件或更改保存位置，然后重新录制。"
+          }
+        }
+      }
+    },
+    "画面の収録を開始できませんでした。少し待ってから、もう一度録画してください。改善しない場合は Kilde を再起動してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screen capture couldn't start. Wait a moment, then try recording again. If it keeps happening, restart Kilde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar la captura de pantalla. Espera un momento y vuelve a intentarlo. Si sigue ocurriendo, reinicia Kilde."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 기록을 시작하지 못했습니다. 잠시 기다린 뒤 다시 녹화하세요. 계속 문제가 생기면 Kilde를 다시 시작하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法开始屏幕捕获。请稍候再重新录制。如果问题仍然存在，请重新启动 Kilde。"
+          }
+        }
+      }
+    },
+    "マイクを開始できませんでした。ほかのアプリがマイクを使っていないか確かめるか、別の入力デバイスを選んでから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone couldn't start. Check that no other app is using it, or choose a different input device, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo iniciar el micrófono. Comprueba que ninguna otra app lo esté usando o elige otro dispositivo de entrada y vuelve a intentarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크를 시작하지 못했습니다. 다른 앱이 마이크를 사용 중인지 확인하거나 다른 입력 장치를 선택한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法启动麦克风。请确认没有其他 App 正在使用麦克风，或选择其他输入设备，然后重新录制。"
+          }
+        }
+      }
+    },
+    "録画ファイルの書き込みに失敗しました。保存先に書き込めるか、空き容量が足りているかを確かめるか、保存先を変更してから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde couldn't write the recording file. Check that the save location is writable and has enough free space, or change the save location, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no pudo escribir el archivo de grabación. Comprueba que se pueda escribir en la ubicación de guardado y que haya espacio suficiente, o cambia la ubicación, y vuelve a intentarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹화 파일을 쓰지 못했습니다. 저장 위치에 쓸 수 있는지, 여유 공간이 충분한지 확인하거나 저장 위치를 변경한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法写入录制文件。请确认保存位置可写入且空间充足，或更改保存位置，然后重新录制。"
+          }
+        }
+      }
+    },
+    "録画対象のウィンドウや範囲が小さすぎるか、画面の外にあります。対象を画面内に表示するか選び直してから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The window or area to record is too small or outside the screen. Move it onto the screen or choose it again, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ventana o el área que se iba a grabar es demasiado pequeña o está fuera de la pantalla. Muévela a la pantalla o vuelve a elegirla e inténtalo de nuevo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹화할 윈도우나 영역이 너무 작거나 화면 밖에 있습니다. 대상을 화면 안에 표시하거나 다시 선택한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要录制的窗口或区域太小或位于屏幕之外。请将其显示在屏幕内或重新选择，然后重新录制。"
+          }
+        }
+      }
+    },
+    "HDR での録画を準備できませんでした。もう一度録画してください。改善しない場合は別のディスプレイを選ぶか、Kilde を再起動してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde couldn't prepare HDR recording. Try recording again. If it keeps happening, choose a different display or restart Kilde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no pudo preparar la grabación en HDR. Vuelve a intentarlo. Si sigue ocurriendo, elige otra pantalla o reinicia Kilde."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HDR 녹화를 준비하지 못했습니다. 다시 녹화하세요. 계속 문제가 생기면 다른 디스플레이를 선택하거나 Kilde를 다시 시작하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法准备 HDR 录制。请重新录制。如果问题仍然存在，请选择其他显示器或重新启动 Kilde。"
+          }
+        }
+      }
+    },
+    "保存先に録画ファイルを作成できませんでした。保存先のフォルダがあり書き込めるかを確かめるか、保存先を変更してから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde couldn't create the recording file in the save location. Check that the folder exists and is writable, or change the save location, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no pudo crear el archivo de grabación en la ubicación de guardado. Comprueba que la carpeta exista y se pueda escribir en ella, o cambia la ubicación, y vuelve a intentarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 위치에 녹화 파일을 만들지 못했습니다. 저장 폴더가 있고 쓸 수 있는지 확인하거나 저장 위치를 변경한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法在保存位置创建录制文件。请确认该文件夹存在且可写入，或更改保存位置，然后重新录制。"
+          }
+        }
+      }
+    },
+    "音声デバイスの情報を取得できませんでした。デバイスを接続し直すか別のデバイスを選んでから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde couldn't read the audio device's information. Reconnect the device or choose a different one, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no pudo leer la información del dispositivo de audio. Vuelve a conectarlo o elige otro dispositivo y vuelve a intentarlo."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오디오 장치 정보를 가져오지 못했습니다. 장치를 다시 연결하거나 다른 장치를 선택한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法获取音频设备的信息。请重新连接设备或选择其他设备，然后重新录制。"
+          }
+        }
+      }
+    },
+    "録画中に予期しない問題が起きました。もう一度録画してください。改善しない場合は Kilde を再起動してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something unexpected went wrong while recording. Try recording again. If it keeps happening, restart Kilde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se produjo un problema inesperado durante la grabación. Vuelve a intentarlo. Si sigue ocurriendo, reinicia Kilde."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹화 중 예기치 않은 문제가 발생했습니다. 다시 녹화하세요. 계속 문제가 생기면 Kilde를 다시 시작하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录制时发生意外问题。请重新录制。如果问题仍然存在，请重新启动 Kilde。"
+          }
+        }
+      }
+    },
+    "画面収録の設定を開く": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Screen Recording Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes de Grabación de pantalla"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 기록 설정 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开屏幕录制设置"
+          }
+        }
+      }
+    },
+    "マイクの設定を開く": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Microphone Settings"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir ajustes de Micrófono"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 설정 열기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开麦克风设置"
+          }
+        }
+      }
+    },
+    "録画対象を選び直す": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a elegir"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대상 다시 선택"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新选择"
+          }
+        }
+      }
+    },
+    "保存先を変更": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change Save Location"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar ubicación"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 위치 변경"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改保存位置"
+          }
+        }
+      }
+    },
+    "もう一度録画": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record Again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grabar de nuevo"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 녹화"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新录制"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

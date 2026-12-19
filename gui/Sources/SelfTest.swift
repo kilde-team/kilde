@@ -85,6 +85,15 @@ enum SelfTest {
             SelfTestRecordingFailure.run()
             return
         }
+        // KILDE_GUI_SELFTEST_RECORDING_RECOVERY=1: 録画の失敗時の回復の案内 (issue #720)
+        // の検証。種別ごとの案内文と導線 (RecordingRecoveryGuidance)、中止の表示が
+        // 従来どおりであること、実際の RecordingController の失敗経路で案内が載り
+        // «失敗 / 中止» の計測が 1 セッション 1 回であることを確かめる。エンジンの
+        // 入力検証で止まる構成を使うため、権限ダイアログ・キャプチャを伴わない
+        if env["KILDE_GUI_SELFTEST_RECORDING_RECOVERY"] == "1" {
+            SelfTestRecordingRecovery.run()
+            return
+        }
         // KILDE_GUI_SELFTEST_PRO=1: Pro ライセンスゲート (issue #169/#170) の検証。
         // エンジンのゲート (kilde-cli-swift#135) とビルドごとの初期権利を確かめる。
         // StoreKit の実トランザクションは扱わない (実機確認)。実録画を伴わないため
