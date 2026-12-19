@@ -374,11 +374,6 @@ final class RecordingController: ObservableObject {
                 // 画面 (画面収録と同じ設定画面) にあるため、案内では画面収録側として扱う
                 usesScreenCapture: usesScreenCapture || usesAppAudio,
                 usesMicrophone: usesMicrophone)
-            if presentation.guidance != nil {
-                // 画面に出さなくなった元のエラーは調査用に stderr へ残す
-                // (Console.app / ターミナル起動で見える。送信はしない)
-                FileHandle.standardError.write("ERROR: 録画に失敗しました: \(error)\n".data(using: .utf8)!)
-            }
             let message = presentation.message
             failureGuidance = presentation.guidance
             phase = .failed(message)
@@ -404,6 +399,12 @@ final class RecordingController: ObservableObject {
             notifyThenEndSession { [weak self] done in
                 guard !suppress else { done(); return }
                 self?.notifier?.notifyFailed(message: message, completion: done)
+            }
+            // 画面に出さなくなった元のエラーは調査用に stderr へ残す (Console.app /
+            // ターミナル起動で見える。送信はしない)。**表示と通知の後に置く** —
+            // 診断の出力先が詰まっても、失敗の表示・通知・終了待ちを止めないため
+            if presentation.guidance != nil {
+                FileHandle.standardError.write("ERROR: 録画に失敗しました: \(error)\n".data(using: .utf8)!)
             }
         }
     }

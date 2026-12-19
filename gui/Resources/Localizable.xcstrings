@@ -12535,6 +12535,35 @@
           }
         }
       }
+    },
+    "パネルで選んでいる録画対象と音声で録画を始めます (失敗した録画の設定ではありません)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starts recording with the target and audio selected in this panel (not the settings of the recording that failed)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza a grabar con el destino y el audio elegidos en este panel (no con los ajustes de la grabación que falló)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 패널에서 선택한 녹화 대상과 오디오로 녹화를 시작합니다 (실패한 녹화의 설정이 아닙니다)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用此面板中选择的录制对象和音频开始录制 (不是失败的那次录制的设置)。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
