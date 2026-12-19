@@ -906,6 +906,35 @@ cancelled» (根拠は RecordingController の通知の抑止と同じ —
 ディスクを満杯にする等の実録画) での発火と、GA4 側での `error_kind` の集計。
 実機の失敗経路は録画セルフテスト (RECORD) と実環境で確認してください。
 
+### 録画の失敗時の回復の案内を確かめる (issue #720)
+
+`KILDE_GUI_SELFTEST_RECORDING_RECOVERY=1` は、**録画に失敗したときにパネルへ出す
+回復の案内** (`RecordingRecoveryGuidance` と `RecordingController.failureGuidance` / 失敗表示の文面) を
+検証し、終わります。失敗通知の本文はパネルと同じ文面を渡しているだけで、通知の配信そのものは
+このセルフテストでは確かめません (`notifier` は未設定。通知は `KILDE_GUI_SELFTEST_NOTIFY` と実機で確認)。権限ダイアログ・
+キャプチャ・ファイルの書き込みを伴わないため、録画のスロット (権限・スピーカー) を
+占有しません。Firebase は初期化しません (計測の送信先は記録用のクロージャに差し替える)。
+
+```sh
+KILDE_GUI_SELFTEST_RECORDING_RECOVERY=1 "$APP/Contents/MacOS/KildeGUI"
+# → selftest: recording recovery OK: permission.denied: 種別は計測の写像と一致 (permission_denied)
+#   …
+#   selftest: recording recovery OK: Controller (中止): 計測は recording_cancel 側へ 1 回だけ (実際 [...cancelled])
+#   selftest: recording recovery OK
+```
+
+検証しているのは、`KilError.Code.allCases` の全コードで案内の種別が計測と同じ写像
+(`UsageAnalytics.recordingFailureKind`) に一致し、案内文にエラーの文面・context (パス・
+デバイス名・bundleID・CLI 向けの `kilde doctor`) を含まないこと、種別ごとの導線 (権限 →
+その録画で使った方のシステム設定、対象・デバイス → 選び直し、保存先の問題 → 保存先の変更、
+再試行) が期待どおりで 12 種の案内文がすべて異なること、準備中に利用者が止めたもの
+(失敗通知を抑止する «中止») は従来の表示のまま案内を出さず、部分ファイルの 1 行が従来と
+同じ条件・文面で付くこと。最後に実際の `RecordingController` で、エンジンが権限確認より
+前に弾く構成 (音声のみ + 領域指定 = `recorder.optionConflict`) の録画を始め、失敗では
+案内つきの表示と `recording_fail` 側 1 回、準備中に止めた場合は従来の表示・案内なしと
+`recording_cancel` 側 1 回になることを確かめます。`-AppleLanguages "(en)"` を付けて
+起動すると英語の案内文になることも確認できます。
+
 ### フォローアップの下書き (第二弾 Pro) の下準備を確かめる (issue #464)
 
 `KILDE_GUI_SELFTEST_FOLLOWUP=1` は録画せず、**フォローアップの下書き (第二弾 Pro —

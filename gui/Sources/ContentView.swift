@@ -1157,6 +1157,11 @@ struct ContentView: View {
                     .font(.caption)
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
+                // 種別に応じた回復の導線 (issue #720)。準備中に利用者が止めたもの
+                // (failureGuidance が nil) は従来どおり導線を出さない
+                if let guidance = recording.failureGuidance {
+                    recoveryActions(guidance.actions)
+                }
                 ForEach(recording.warnings, id: \.self) { warning in
                     Label(warning, systemImage: "exclamationmark.triangle")
                         .font(.caption)
@@ -1167,6 +1172,40 @@ struct ContentView: View {
         default:
             EmptyView()
         }
+    }
+
+    /// 録画の失敗表示に並べる回復の導線 (issue #720)。«どの導線を出すか» は
+    /// RecordingRecoveryGuidance が種別から決め、ここは実際の処理へ繋ぐだけ。
+    /// 計測は送らない (recording_fail / recording_cancel の発火条件を変えないため)
+    @ViewBuilder
+    private func recoveryActions(_ actions: [RecordingRecoveryAction]) -> some View {
+        HStack(spacing: 10) {
+            ForEach(actions, id: \.self) { action in
+                switch action {
+                case .openScreenRecordingSettings:
+                    Button("画面収録の設定を開く") { permissions.openScreenSettings() }
+                case .openMicrophoneSettings:
+                    Button("マイクの設定を開く") { permissions.openMicSettings() }
+                case .reselectTarget:
+                    // 列挙を取り直す — 見つからなかったウィンドウ・デバイスが選択肢から
+                    // 消え、接続し直したデバイスが現れるので、上の選択欄でそのまま選び直せる
+                    Button("録画対象を選び直す") { setup.reload() }
+                case .chooseOutputFolder:
+                    Button("保存先を変更") { setup.chooseOutputDirectory() }
+                case .retry:
+                    // 録画開始ボタンと同じ経路・同じ開始可否の判定を通す — 再試行だけが
+                    // 権限の取り直しやガードを素通りしないように
+                    // 始まるのは «パネルで選んでいる構成» — ショートカットや会議の自動録画で
+                    // 始めた録画の構成をやり直すわけではない (録画開始ボタンと同じ)。
+                    // 誤解されないよう、ヘルプでその旨を示す
+                    Button("もう一度録画") { start() }
+                        .disabled(setup.startBlockReason(permissions: permissions) != nil)
+                        .help("パネルで選んでいる録画対象と音声で録画を始めます (失敗した録画の設定ではありません)")
+                }
+            }
+        }
+        .buttonStyle(.link)
+        .font(.caption)
     }
 
     /// 直近の録画 (issue #20)。クリックで Finder に表示する。

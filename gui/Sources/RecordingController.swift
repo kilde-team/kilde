@@ -28,6 +28,13 @@ final class RecordingController: ObservableObject {
     @Published private(set) var peaks: [String: Float] = [:]
     @Published private(set) var warnings: [String] = []
     @Published private(set) var outputURL: URL?
+    /// 直近の失敗に対する回復の案内 (issue #720)。phase が `.failed` のときだけ意味を持ち、
+    /// 準備中に利用者が止めたもの (従来どおりの表示) は nil。パネルはこれを見て
+    /// 種別に応じた導線 (設定を開く・選び直す・再試行) を並べる。
+    /// **Phase の associated value に入れない** — `.failed(String)` は通知・
+    /// メニューバー・セルフテストなど多くの箇所が文字列として見ており、
+    /// 案内の追加のためにその全てを書き換える理由が無い
+    @Published private(set) var failureGuidance: RecordingRecoveryGuidance?
 
     private var recorder: Recorder?
     /// 録画セッション中のディスプレイのアイドル スリープ防止 (issue #516)。
@@ -47,7 +54,15 @@ final class RecordingController: ObservableObject {
     /// 録画の «失敗 / 中止» の計測の門 (issue #715)。«1 セッション 1 回» を
     /// このクラスが保証するため、Controller は開始で beginSession()、
     /// .failed の到達で report() を呼ぶだけ。送信先は既定の UsageAnalytics
-    private let failureReporter = RecordingFailureReporter()
+    private let failureReporter: RecordingFailureReporter
+
+    /// `failureReporter` はセルフテスト (SelfTestRecordingRecovery) が送信先を
+    /// 差し替えるための注入口。アプリ本体 (AppDelegate) は nil (既定の送信先) で生成する。
+    /// 既定引数に `RecordingFailureReporter()` を書かないのは、既定引数が nonisolated の
+    /// 文脈で評価され、MainActor の初期化子を呼べないため
+    init(failureReporter: RecordingFailureReporter? = nil) {
+        self.failureReporter = failureReporter ?? RecordingFailureReporter()
+    }
 
     /// 実際に収録が始まった時刻 (.recording に入った瞬間) と、
     /// 停止して finalizing に入った時刻。
@@ -73,6 +88,11 @@ final class RecordingController: ObservableObject {
     /// 今のセッションの収録対象ウィンドウの区分 (issue #429)。start() の options から
     /// 確定させ、recording_start の window_service に渡す。ウィンドウ収録でなければ nil
     private var windowService: WindowService?
+    /// 今のセッションが画面収録 (SCK) / マイク・入力デバイスを使う構成か (issue #720)。
+    /// 権限の失敗 (`.permission`) はエンジンのエラーから画面収録とマイクを区別
+    /// できないので、回復の案内で «どの設定画面を開くか» を構成から決めるために持つ
+    private var usesScreenCapture = false
+    private var usesMicrophone = false
 
     /// 録画が進行中か。
     ///
@@ -151,6 +171,16 @@ final class RecordingController: ObservableObject {
         windowService = sessionOptions.windowMatches.count == 1
             ? UInt32(sessionOptions.windowMatches[0]).flatMap(WindowService.classify(windowID:))
             : nil
+        // 回復の案内 (issue #720) で開く設定画面を決めるための構成。usesAppAudio と同じく
+        // «開始した構成» から確定させる。前のセッションの案内はここで消す
+        usesScreenCapture = sessionOptions.usesScreenCapture
+        usesMicrophone = sessionOptions.audioSources.contains { source in
+            switch source {
+            case .mic, .device: return true
+            default: return false
+            }
+        }
+        failureGuidance = nil
         // 録画セッションの間だけディスプレイのアイドル スリープを防ぐ (issue #516)。
         // 消灯中は SCK がフレームを出さないため、離席中のスリープで «フレームの欠落»
         // と «早期ファイナライズ» が起こる。準備フェーズ (権限確認・デバイス解決・
@@ -333,10 +363,19 @@ final class RecordingController: ObservableObject {
             let outcome = RecordingFailureOutcome.classify(
                 error, stopRequestedDuringPreparation: stopRequestedDuringPreparation)
             failureReporter.report(outcome, recordedDuration: recordedDuration)
-            var message = "\(error)"
-            if partialFileExists, let outputURL {
-                message += "\n" + String(localized: "不完全なファイルが残っています: \(outputURL.path)")
-            }
+            // 表示と通知の文面は種別に応じた回復の案内にする (issue #720)。エンジンの
+            // 文面は ja 固定でパスやデバイスの UID・CLI 向けの案内を含みうるため、
+            // 案内の経路では表示しない。準備中に利用者が止めたもの (下の suppress と
+            // 同じ根拠) は従来の表示のまま — RecordingRecoveryGuidance.presentation
+            let presentation = RecordingRecoveryGuidance.presentation(
+                for: error, partialFileExists: partialFileExists, outputURL: outputURL,
+                stopRequestedDuringPreparation: stopRequestedDuringPreparation,
+                // アプリの音声 (process tap) の許可は macOS の «画面とシステムオーディオ収録»
+                // 画面 (画面収録と同じ設定画面) にあるため、案内では画面収録側として扱う
+                usesScreenCapture: usesScreenCapture || usesAppAudio,
+                usesMicrophone: usesMicrophone)
+            let message = presentation.message
+            failureGuidance = presentation.guidance
             phase = .failed(message)
             // ホットキーで他アプリの前面から始めた録画は、失敗しても画面上に何も出ない。
             // 失敗こそ気づかせる必要があるので通知する (issue #20)
@@ -360,6 +399,16 @@ final class RecordingController: ObservableObject {
             notifyThenEndSession { [weak self] done in
                 guard !suppress else { done(); return }
                 self?.notifier?.notifyFailed(message: message, completion: done)
+            }
+            // 画面に出さなくなった元のエラーは調査用に stderr へ残す (Console.app /
+            // ターミナル起動で見える。送信はしない)。**MainActor の外で非同期に書く** —
+            // stderr の読み手が詰まっても、失敗の表示・通知・終了待ち (2 秒の上限を含む)
+            // を止めないため
+            if presentation.guidance != nil {
+                let line = Data("ERROR: 録画に失敗しました: \(error)\n".utf8)
+                DispatchQueue.global(qos: .utility).async {
+                    FileHandle.standardError.write(line)
+                }
             }
         }
     }
