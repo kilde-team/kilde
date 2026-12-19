@@ -12043,31 +12043,31 @@
         }
       }
     },
-    "画面の映像を取得できませんでした。画面がスリープやロック中でないこと、録画対象のウィンドウが表示されていることを確かめてから、もう一度録画してください。": {
+    "画面の映像を取得できませんでした。録画を始めてすぐに停止した場合は、少し長めに録画してください。そうでない場合は、画面がスリープやロック中でないこと、録画対象のウィンドウが表示されていることを確かめてから、もう一度録画してください。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kilde couldn't capture any video from the screen. Make sure the display isn't asleep or locked and the window you're recording is visible, then try recording again."
+            "value": "Kilde couldn't capture any video from the screen. If you stopped right after starting, record for a little longer. Otherwise, make sure the display isn't asleep or locked and the window you're recording is visible, then try recording again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kilde no pudo capturar vídeo de la pantalla. Comprueba que la pantalla no esté en reposo ni bloqueada y que la ventana que grabas esté visible, y vuelve a intentarlo."
+            "value": "Kilde no pudo capturar vídeo de la pantalla. Si detuviste la grabación justo después de empezar, graba un poco más. Si no, comprueba que la pantalla no esté en reposo ni bloqueada y que la ventana que grabas esté visible, y vuelve a intentarlo."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "화면 영상을 가져오지 못했습니다. 화면이 잠자기 또는 잠금 상태가 아닌지, 녹화할 윈도우가 표시되어 있는지 확인한 뒤 다시 녹화하세요."
+            "value": "화면 영상을 가져오지 못했습니다. 녹화를 시작하자마자 멈춘 경우에는 조금 더 길게 녹화하세요. 그렇지 않다면 화면이 잠자기 또는 잠금 상태가 아닌지, 녹화할 윈도우가 표시되어 있는지 확인한 뒤 다시 녹화하세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法获取屏幕画面。请确认屏幕未处于睡眠或锁定状态、要录制的窗口正在显示，然后重新录制。"
+            "value": "无法获取屏幕画面。如果是刚开始录制就停止了，请录制得稍长一些。否则，请确认屏幕未处于睡眠或锁定状态、要录制的窗口正在显示，然后重新录制。"
           }
         }
       }
@@ -12304,31 +12304,31 @@
         }
       }
     },
-    "録画中に予期しない問題が起きました。もう一度録画してください。改善しない場合は Kilde を再起動してください。": {
+    "録画で予期しない問題が起きました。もう一度録画してください。改善しない場合は Kilde を再起動してください。": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Something unexpected went wrong while recording. Try recording again. If it keeps happening, restart Kilde."
+            "value": "Something unexpected went wrong with the recording. Try recording again. If it keeps happening, restart Kilde."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se produjo un problema inesperado durante la grabación. Vuelve a intentarlo. Si sigue ocurriendo, reinicia Kilde."
+            "value": "Se produjo un problema inesperado con la grabación. Vuelve a intentarlo. Si sigue ocurriendo, reinicia Kilde."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "녹화 중 예기치 않은 문제가 발생했습니다. 다시 녹화하세요. 계속 문제가 생기면 Kilde를 다시 시작하세요."
+            "value": "녹화에 예기치 않은 문제가 발생했습니다. 다시 녹화하세요. 계속 문제가 생기면 Kilde를 다시 시작하세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "录制时发生意外问题。请重新录制。如果问题仍然存在，请重新启动 Kilde。"
+            "value": "录制出现意外问题。请重新录制。如果问题仍然存在，请重新启动 Kilde。"
           }
         }
       }

@@ -168,6 +168,9 @@ final class RecordingController: ObservableObject {
         // タイトル指定を手編集 config で再現した場合) は «区分不明» としてパラメータを
         // 省く。問い合わせは CGWindowList で、SCK の録画開始と競合しない
         // (WindowService.classify(windowID:) のコメント)
+        windowService = sessionOptions.windowMatches.count == 1
+            ? UInt32(sessionOptions.windowMatches[0]).flatMap(WindowService.classify(windowID:))
+            : nil
         // 回復の案内 (issue #720) で開く設定画面を決めるための構成。usesAppAudio と同じく
         // «開始した構成» から確定させる。前のセッションの案内はここで消す
         usesScreenCapture = sessionOptions.usesScreenCapture
@@ -178,9 +181,6 @@ final class RecordingController: ObservableObject {
             }
         }
         failureGuidance = nil
-        windowService = sessionOptions.windowMatches.count == 1
-            ? UInt32(sessionOptions.windowMatches[0]).flatMap(WindowService.classify(windowID:))
-            : nil
         // 録画セッションの間だけディスプレイのアイドル スリープを防ぐ (issue #516)。
         // 消灯中は SCK がフレームを出さないため、離席中のスリープで «フレームの欠落»
         // と «早期ファイナライズ» が起こる。準備フェーズ (権限確認・デバイス解決・
@@ -370,7 +370,10 @@ final class RecordingController: ObservableObject {
             let presentation = RecordingRecoveryGuidance.presentation(
                 for: error, partialFileExists: partialFileExists, outputURL: outputURL,
                 stopRequestedDuringPreparation: stopRequestedDuringPreparation,
-                usesScreenCapture: usesScreenCapture, usesMicrophone: usesMicrophone)
+                // アプリの音声 (process tap) の許可は macOS の «画面とシステムオーディオ収録»
+                // 画面 (画面収録と同じ設定画面) にあるため、案内では画面収録側として扱う
+                usesScreenCapture: usesScreenCapture || usesAppAudio,
+                usesMicrophone: usesMicrophone)
             if presentation.guidance != nil {
                 // 画面に出さなくなった元のエラーは調査用に stderr へ残す
                 // (Console.app / ターミナル起動で見える。送信はしない)

@@ -1030,13 +1030,13 @@ When a recording fails, Kilde now records the kind of cause (such as permissions
 
 ## What's New (0.72.0)
 
-When a recording fails, the panel and the notification now show what to do next based on the kind of failure
-(issue #720): a button that opens the relevant System Settings pane for a missing permission, a button to choose
-the window, display or input device again, a button to change the save location for save-location problems, and
-a button to record again right away. The guidance is localized in all 5 locales (previously the technical text was
+When a recording fails, the panel and the notification now explain what to do next based on the kind of failure, and the
+panel adds buttons for it (issue #720): a button that opens the relevant System Settings pane for a missing permission, a button to choose
+the window, display or input device again, a button to change the save location for save-location problems, and,
+when a retry can help, a button to record again right away (the notification carries the text only). The guidance is localized in all 5 locales (previously the technical text was
 shown in Japanese regardless of language). Recordings you stop yourself while preparing look the same as before.
 Analytics, the free scope, price and purchase flow are unchanged.
 
 ```text
-When a recording fails, Kilde now tells you what to do next based on the cause. If a permission is missing, you can open the right pane in System Settings; if the window or input device can't be found, you can choose it again; if there's a problem with the save location, you can change it. You can then record again right away.
+When a recording fails, Kilde now tells you what to do next based on the cause. If a permission is missing, you can open the right pane in System Settings; if the window or input device can't be found, you can choose it again; if there's a problem with the save location, you can change it — right from the panel. When trying again can help, you can record again right away.
 ```

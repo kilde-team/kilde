@@ -57,7 +57,7 @@ struct RecordingRecoveryGuidance: Equatable {
             return .init(kind: kind, message: String(localized: "録画対象のウィンドウ・ディスプレイ、または音声の入力デバイスが見つかりませんでした。対象を選び直してから、もう一度録画してください。"),
                          actions: [.reselectTarget, .retry])
         case .noVideoFrames:
-            return .init(kind: kind, message: String(localized: "画面の映像を取得できませんでした。画面がスリープやロック中でないこと、録画対象のウィンドウが表示されていることを確かめてから、もう一度録画してください。"),
+            return .init(kind: kind, message: String(localized: "画面の映像を取得できませんでした。録画を始めてすぐに停止した場合は、少し長めに録画してください。そうでない場合は、画面がスリープやロック中でないこと、録画対象のウィンドウが表示されていることを確かめてから、もう一度録画してください。"),
                          actions: [.retry])
         case .insufficientDiskSpace:
             return .init(kind: kind, message: String(localized: "保存先の空き容量が足りません。不要なファイルを削除するか保存先を変更してから、もう一度録画してください。"),
@@ -84,7 +84,7 @@ struct RecordingRecoveryGuidance: Equatable {
             return .init(kind: kind, message: String(localized: "音声デバイスの情報を取得できませんでした。デバイスを接続し直すか別のデバイスを選んでから、もう一度録画してください。"),
                          actions: [.reselectTarget, .retry])
         case .engineError:
-            return .init(kind: kind, message: String(localized: "録画中に予期しない問題が起きました。もう一度録画してください。改善しない場合は Kilde を再起動してください。"),
+            return .init(kind: kind, message: String(localized: "録画で予期しない問題が起きました。もう一度録画してください。改善しない場合は Kilde を再起動してください。"),
                          actions: [.retry])
         }
     }

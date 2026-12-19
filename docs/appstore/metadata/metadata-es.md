@@ -1053,13 +1053,13 @@ Cuando una grabación falla, Kilde registra ahora el tipo de causa (por ejemplo,
 
 ## Novedades (0.72.0)
 
-Cuando una grabación falla, el panel y la notificación muestran ahora qué hacer según el tipo de fallo (issue #720):
-un botón que abre el panel correspondiente de Ajustes del Sistema si falta un permiso, un botón para volver a elegir
-la ventana, la pantalla o el dispositivo de entrada, un botón para cambiar la ubicación de guardado y un botón para
-volver a grabar al momento. Las indicaciones están localizadas en los 5 idiomas (antes el texto técnico aparecía en
+Cuando una grabación falla, el panel y la notificación explican ahora qué hacer según el tipo de fallo, y el panel añade
+botones para ello (issue #720): un botón que abre el panel correspondiente de Ajustes del Sistema si falta un permiso, un botón para volver a elegir
+la ventana, la pantalla o el dispositivo de entrada, un botón para cambiar la ubicación de guardado y, cuando reintentar
+puede ayudar, un botón para volver a grabar al momento (la notificación solo lleva el texto). Las indicaciones están localizadas en los 5 idiomas (antes el texto técnico aparecía en
 japonés). Las grabaciones que el usuario detiene mientras se preparan se muestran igual que antes. La analítica, el
 alcance gratuito, el precio y el flujo de compra no cambian.
 
 ```text
-Cuando una grabación falla, Kilde ahora te indica qué hacer según la causa. Si falta un permiso, puedes abrir el panel adecuado de Ajustes del Sistema; si no se encuentra la ventana o el dispositivo de entrada, puedes volver a elegirlo; si hay un problema con la ubicación de guardado, puedes cambiarla. Después puedes volver a grabar al momento.
+Cuando una grabación falla, Kilde ahora te indica qué hacer según la causa. Si falta un permiso, puedes abrir el panel adecuado de Ajustes del Sistema; si no se encuentra la ventana o el dispositivo de entrada, puedes volver a elegirlo; si hay un problema con la ubicación de guardado, puedes cambiarla, todo desde el panel. Cuando reintentar puede ayudar, puedes volver a grabar al momento.
 ```

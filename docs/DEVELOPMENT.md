@@ -906,7 +906,6 @@ cancelled» (根拠は RecordingController の通知の抑止と同じ —
 ディスクを満杯にする等の実録画) での発火と、GA4 側での `error_kind` の集計。
 実機の失敗経路は録画セルフテスト (RECORD) と実環境で確認してください。
 
-
 ### 録画の失敗時の回復の案内を確かめる (issue #720)
 
 `KILDE_GUI_SELFTEST_RECORDING_RECOVERY=1` は、**録画に失敗したときにパネルと通知へ出す
@@ -933,6 +932,7 @@ KILDE_GUI_SELFTEST_RECORDING_RECOVERY=1 "$APP/Contents/MacOS/KildeGUI"
 案内つきの表示と `recording_fail` 側 1 回、準備中に止めた場合は従来の表示・案内なしと
 `recording_cancel` 側 1 回になることを確かめます。`-AppleLanguages "(en)"` を付けて
 起動すると英語の案内文になることも確認できます。
+
 ### フォローアップの下書き (第二弾 Pro) の下準備を確かめる (issue #464)
 
 `KILDE_GUI_SELFTEST_FOLLOWUP=1` は録画せず、**フォローアップの下書き (第二弾 Pro —
