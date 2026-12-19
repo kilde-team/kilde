@@ -908,8 +908,10 @@ cancelled» (根拠は RecordingController の通知の抑止と同じ —
 
 ### 録画の失敗時の回復の案内を確かめる (issue #720)
 
-`KILDE_GUI_SELFTEST_RECORDING_RECOVERY=1` は、**録画に失敗したときにパネルと通知へ出す
-回復の案内** (`RecordingRecoveryGuidance`) を検証し、終わります。権限ダイアログ・
+`KILDE_GUI_SELFTEST_RECORDING_RECOVERY=1` は、**録画に失敗したときにパネルへ出す
+回復の案内** (`RecordingRecoveryGuidance` と `RecordingController.failureGuidance` / 失敗表示の文面) を
+検証し、終わります。失敗通知の本文はパネルと同じ文面を渡しているだけで、通知の配信そのものは
+このセルフテストでは確かめません (`notifier` は未設定。通知は `KILDE_GUI_SELFTEST_NOTIFY` と実機で確認)。権限ダイアログ・
 キャプチャ・ファイルの書き込みを伴わないため、録画のスロット (権限・スピーカー) を
 占有しません。Firebase は初期化しません (計測の送信先は記録用のクロージャに差し替える)。
 

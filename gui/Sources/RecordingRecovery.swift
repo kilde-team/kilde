@@ -48,11 +48,19 @@ struct RecordingRecoveryGuidance: Equatable {
             // 導線が 1 つも無い権限エラーにしないため。再試行のボタンは出さない:
             // 許可せずに押しても同じ失敗になり、画面収録の許可は再起動後にしか
             // 効かない (CLAUDE.md §5-6) ので、まず設定へ案内する
-            var actions: [RecordingRecoveryAction] = []
-            if usesScreenCapture || !usesMicrophone { actions.append(.openScreenRecordingSettings) }
-            if usesMicrophone || !usesScreenCapture { actions.append(.openMicrophoneSettings) }
-            return .init(kind: kind, message: String(localized: "録画に必要な権限 (画面収録またはマイク) が許可されていません。システム設定で Kilde を許可してから、もう一度録画してください。画面収録の許可は Kilde を再起動すると有効になります。"),
-                         actions: actions)
+            // 文面も構成に合わせる — マイクだけの録画に «画面収録の許可と再起動» を
+            // 案内すると、不要な権限を求める誤案内になる
+            switch (usesScreenCapture, usesMicrophone) {
+            case (true, false):
+                return .init(kind: kind, message: String(localized: "画面収録の権限が許可されていません。システム設定で Kilde の画面収録を許可し、Kilde を再起動してから、もう一度録画してください。"),
+                             actions: [.openScreenRecordingSettings])
+            case (false, true):
+                return .init(kind: kind, message: String(localized: "マイクの権限が許可されていません。システム設定で Kilde のマイクの使用を許可してから、もう一度録画してください。"),
+                             actions: [.openMicrophoneSettings])
+            default:
+                return .init(kind: kind, message: String(localized: "録画に必要な権限 (画面収録またはマイク) が許可されていません。システム設定で Kilde を許可してから、もう一度録画してください。画面収録の許可は Kilde を再起動すると有効になります。"),
+                             actions: [.openScreenRecordingSettings, .openMicrophoneSettings])
+            }
         case .deviceNotFound:
             return .init(kind: kind, message: String(localized: "録画対象のウィンドウ・ディスプレイ、または音声の入力デバイスが見つかりませんでした。対象を選び直してから、もう一度録画してください。"),
                          actions: [.reselectTarget, .retry])
@@ -91,8 +99,8 @@ struct RecordingRecoveryGuidance: Equatable {
 
     /// 失敗表示 (パネルの赤字と失敗通知の本文) の文面と案内を決める。
     ///
-    /// **準備中に利用者が止めたもの (`stopRequestedDuringPreparation`) は従来の表示の
-    /// まま** — 失敗通知を抑止している «中止» と同じ根拠 (RecordingController の
+    /// **準備中に利用者が止めたもの (`stopRequestedDuringPreparation`、またはエンジンの
+    /// `recorder.cancelledDuringPreparation`) は従来の表示のまま** — 失敗通知を抑止している «中止» と同じ根拠 (RecordingController の
     /// .failed のコメント)。自分で止めた録画に «権限を確認して» 等の案内を出すと
     /// 誤報になるため、案内は出さずに表示も変えない。
     /// 部分ファイルの 1 行 (`partialFileExists`) は従来と同じ文面・条件で付ける
@@ -100,7 +108,12 @@ struct RecordingRecoveryGuidance: Equatable {
                              stopRequestedDuringPreparation: Bool, usesScreenCapture: Bool,
                              usesMicrophone: Bool)
         -> (message: String, guidance: RecordingRecoveryGuidance?) {
-        let guidance = stopRequestedDuringPreparation
+        // エンジンが «準備中に停止した» と返したもの (recorder.cancelledDuringPreparation)
+        // も中止として扱う — 計測の classify と同じ根拠。停止要求の搬送経路が変わって
+        // GUI のフラグが立たなくても、中止に «再試行» 等の案内を出さないため
+        let isCancel = stopRequestedDuringPreparation
+            || error.code == .recorderCancelledDuringPreparation
+        let guidance = isCancel
             ? nil
             : make(for: error, usesScreenCapture: usesScreenCapture, usesMicrophone: usesMicrophone)
         var message = guidance?.message ?? "\(error)"

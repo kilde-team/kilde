@@ -11997,7 +11997,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kilde no tiene el permiso necesario para grabar (Grabación de pantalla o Micrófono). Permite Kilde en Ajustes del Sistema y vuelve a intentar la grabación. El permiso de Grabación de pantalla se aplica después de reiniciar Kilde."
+            "value": "Kilde no tiene el permiso necesario para grabar (Grabación de pantalla o Micrófono). Permite que Kilde acceda a ellos en Ajustes del Sistema y vuelve a intentar la grabación. El permiso de Grabación de pantalla se aplica después de reiniciar Kilde."
           }
         },
         "ko": {
@@ -12148,7 +12148,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마이크를 시작하지 못했습니다. 다른 앱이 마이크를 사용 중인지 확인하거나 다른 입력 장치를 선택한 뒤 다시 녹화하세요."
+            "value": "마이크를 시작하지 못했습니다. 다른 앱이 마이크를 사용하고 있지 않은지 확인하거나 다른 입력 장치를 선택한 뒤 다시 녹화하세요."
           }
         },
         "zh-Hans": {
@@ -12474,6 +12474,64 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新录制"
+          }
+        }
+      }
+    },
+    "画面収録の権限が許可されていません。システム設定で Kilde の画面収録を許可し、Kilde を再起動してから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde doesn't have Screen Recording permission. Allow Screen Recording for Kilde in System Settings, restart Kilde, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no tiene permiso de Grabación de pantalla. Permite que Kilde grabe la pantalla en Ajustes del Sistema, reinicia Kilde y vuelve a intentar la grabación."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 기록 권한이 허용되지 않았습니다. 시스템 설정에서 Kilde의 화면 기록을 허용하고 Kilde를 다시 시작한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde 没有屏幕录制权限。请在“系统设置”中允许 Kilde 录制屏幕，重新启动 Kilde，然后重新录制。"
+          }
+        }
+      }
+    },
+    "マイクの権限が許可されていません。システム設定で Kilde のマイクの使用を許可してから、もう一度録画してください。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde doesn't have Microphone permission. Allow Kilde to use the microphone in System Settings, then try recording again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde no tiene permiso de Micrófono. Permite que Kilde use el micrófono en Ajustes del Sistema y vuelve a intentar la grabación."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크 권한이 허용되지 않았습니다. 시스템 설정에서 Kilde의 마이크 사용을 허용한 뒤 다시 녹화하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilde 没有麦克风权限。请在“系统设置”中允许 Kilde 使用麦克风，然后重新录制。"
           }
         }
       }

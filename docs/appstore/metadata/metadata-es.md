@@ -1061,5 +1061,5 @@ japonés). Las grabaciones que el usuario detiene mientras se preparan se muestr
 alcance gratuito, el precio y el flujo de compra no cambian.
 
 ```text
-Cuando una grabación falla, Kilde ahora te indica qué hacer según la causa. Si falta un permiso, puedes abrir el panel adecuado de Ajustes del Sistema; si no se encuentra la ventana o el dispositivo de entrada, puedes volver a elegirlo; si hay un problema con la ubicación de guardado, puedes cambiarla, todo desde el panel. Cuando reintentar puede ayudar, puedes volver a grabar al momento.
+Cuando una grabación falla, Kilde ahora te indica qué hacer según la causa. Si falta un permiso, puedes abrir el panel adecuado de Ajustes del Sistema; si no se encuentra la ventana, la pantalla o el dispositivo de entrada, puedes volver a elegirlo; si hay un problema con la ubicación de guardado, puedes cambiarla, todo desde el panel. Cuando reintentar puede ayudar, puedes volver a grabar al momento.
 ```

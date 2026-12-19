@@ -1038,5 +1038,5 @@ shown in Japanese regardless of language). Recordings you stop yourself while pr
 Analytics, the free scope, price and purchase flow are unchanged.
 
 ```text
-When a recording fails, Kilde now tells you what to do next based on the cause. If a permission is missing, you can open the right pane in System Settings; if the window or input device can't be found, you can choose it again; if there's a problem with the save location, you can change it — right from the panel. When trying again can help, you can record again right away.
+When a recording fails, Kilde now tells you what to do next based on the cause. If a permission is missing, you can open the right pane in System Settings; if the window, display or input device can't be found, you can choose it again; if there's a problem with the save location, you can change it — right from the panel. When trying again can help, you can record again right away.
 ```

@@ -105,13 +105,19 @@ enum SelfTestRecordingRecovery {
             (true, true, [.openScreenRecordingSettings, .openMicrophoneSettings]),
             (false, false, [.openScreenRecordingSettings, .openMicrophoneSettings]),
         ]
+        var permissionMessages: [String] = []
         for c in permissionCases {
-            let actions = RecordingRecoveryGuidance.make(
+            let guidance = RecordingRecoveryGuidance.make(
                 for: .permission(leakyMessage), usesScreenCapture: c.screen,
-                usesMicrophone: c.mic).actions
-            check(actions == c.want,
-                  "permission_denied (画面 \(c.screen) / マイク \(c.mic)) → \(c.want) (実際 \(actions))")
+                usesMicrophone: c.mic)
+            permissionMessages.append(guidance.message)
+            check(guidance.actions == c.want,
+                  "permission_denied (画面 \(c.screen) / マイク \(c.mic)) → \(c.want) (実際 \(guidance.actions))")
         }
+        // 文面も構成に合わせて分かれる (画面のみ / マイクのみ / 両方)。«両方» と
+        // «どちらも不明» は同じ文面
+        check(Set(permissionMessages[0...2]).count == 3 && permissionMessages[2] == permissionMessages[3],
+              "permission_denied: 画面のみ・マイクのみ・両方で案内文が分かれる")
 
         // 3) 12 種の案内文がすべて異なる (種別を問わない一律の文言でない)
         check(messages.count == UsageAnalytics.RecordingFailureKind.allCases.count
@@ -150,6 +156,15 @@ enum SelfTestRecordingRecovery {
             stopRequestedDuringPreparation: false, usesScreenCapture: true, usesMicrophone: false)
         check(failedPartial.message == (failedPartial.guidance?.message ?? "") + partialLine,
               "失敗 + 部分ファイル: 案内文 + 従来の部分ファイルの行")
+        // エンジンが中止 (recorder.cancelledDuringPreparation) を返したときは、GUI の
+        // 停止フラグが立っていなくても案内を出さず従来の表示
+        let engineCancel = KilError.coded(
+            code: .recorderCancelledDuringPreparation, message: "準備中に停止しました", context: [:])
+        let engineCancelled = RecordingRecoveryGuidance.presentation(
+            for: engineCancel, partialFileExists: false, outputURL: url,
+            stopRequestedDuringPreparation: false, usesScreenCapture: true, usesMicrophone: false)
+        check(engineCancelled.guidance == nil && engineCancelled.message == "\(engineCancel)",
+              "エンジンの中止 (停止フラグなし): 案内なし・従来の表示")
         let failedPartialNoURL = RecordingRecoveryGuidance.presentation(
             for: error, partialFileExists: true, outputURL: nil,
             stopRequestedDuringPreparation: false, usesScreenCapture: true, usesMicrophone: false)
