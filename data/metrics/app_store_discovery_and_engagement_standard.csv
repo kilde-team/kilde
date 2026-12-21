@@ -1,0 +1,425 @@
+date,processing_date,Date,App Name,App Apple Identifier,Event,Page Type,Source Type,Engagement Type,Device,Platform Version,Territory,Counts,Unique Counts
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CN,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,US,8,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Product page,App Store browse,,iPhone,iOS 26.6,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.8,CA,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 15.7,SK,5,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 15.7,SK,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Media view,Unavailable,,iPhone,iOS 26.6,US,4,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 15.7,SK,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Product page,App referrer,,iPhone,iOS 26.6,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CA,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Tap,Product page,App Store browse,Share,iPhone,iOS 26.6,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 15.7,SK,2,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.6,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Product page,Web referrer,,Desktop,macOS 27.0,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,US,1,1
+2026-11-16,2026-11-19,2026-11-16,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,TR,2,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.4,CN,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,US,4,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Page view,App version history,App Store browse,,Desktop,macOS 27.0,US,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,GB,3,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.0,US,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,GB,5,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Tap,Product page,App Store browse,Update,Desktop,macOS 27.0,US,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.5,FR,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,FR,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,US,2,2
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.0,US,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 27.2,US,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.6,GB,7,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,GB,25,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 27.0,US,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.6,GB,2,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-11-17,2026-11-20,2026-11-17,Kilde,6812783176,Tap,No page,App Store search,Open,Desktop,macOS 27.2,US,2,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,HK,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,HK,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 15.8,JP,18,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,AR,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,SA,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,HK,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,US,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,HK,4,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,AR,6,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.7,PL,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.7,AR,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,US,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,SA,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,AR,4,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,JP,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 15.8,JP,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.7,AR,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,SA,1,1
+2026-11-18,2026-11-21,2026-11-18,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 15.8,JP,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,CA,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,CA,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,JP,3,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 27.2,JP,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,MX,12,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.2,RU,90,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 27.2,MX,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Tap,No page,Unavailable,Update,Desktop,macOS 26.7,JP,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 26.2,RU,2,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Tap,No page,Unavailable,Open,Desktop,macOS 27.2,MX,5,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,FR,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,IN,3,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,CH,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.5,KR,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.2,RU,4,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,GB,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,MX,6,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,MX,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,CA,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,IN,1,1
+2026-11-19,2026-11-22,2026-11-19,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,MX,1,1
+2026-11-20,2026-11-23,2026-11-20,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,CA,1,1
+2026-11-20,2026-11-23,2026-11-20,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-11-20,2026-11-23,2026-11-20,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,CO,1,1
+2026-11-20,2026-11-23,2026-11-20,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.3,FR,2,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,JP,2,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Tap,Product page,App Store browse,Update,Desktop,macOS 27.0,US,1,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.0,US,11,2
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 27.2,JP,2,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Page view,Product page,Web referrer,,Desktop,macOS 27.0,US,2,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,JP,1,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,49,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 27.0,US,1,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,US,9,2
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.0,US,1,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.7,RO,1,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,BR,1,1
+2026-11-21,2026-11-24,2026-11-21,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,JP,1,1
+2026-11-22,2026-11-25,2026-11-22,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,RS,1,1
+2026-11-22,2026-11-25,2026-11-22,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.3,EG,1,1
+2026-11-22,2026-11-25,2026-11-22,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,CN,1,1
+2026-11-22,2026-11-25,2026-11-22,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.3,CN,1,1
+2026-11-22,2026-11-25,2026-11-22,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,1409,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.0,TH,3,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,378,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.0,TH,1,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.0,TH,1,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 14.5,DK,1,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 14.5,DK,1,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,TH,13,1
+2026-11-23,2026-11-26,2026-11-23,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,US,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.2,PE,2,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,CZ,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.6,CZ,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,6,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,ES,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Tap,No page,App Store search,Open,Desktop,macOS 27.2,US,2,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 27.2,US,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.5,PL,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,507,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.5,PL,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,JP,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,GB,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.5,PL,1,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,CZ,2,1
+2026-11-24,2026-11-27,2026-11-24,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,CZ,10,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 26.6,SA,3,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,VN,10,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.0,VN,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,SA,3,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Tap,No page,Unavailable,Open,Desktop,macOS 26.6,SA,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Tap,No page,App Store search,Open,Desktop,macOS 26.6,SA,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,SA,13,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,SA,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Page view,Developer page,App Store browse,,Desktop,macOS 26.6,SA,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,SA,3,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,366,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,US,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.0,VN,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.6,SA,11,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.8,AT,2,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Impression,No page,App Store browse,,Desktop,macOS 26.6,SA,1,1
+2026-11-25,2026-11-28,2026-11-25,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.0,VN,17,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,827,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,AE,1,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Tap,No page,Unavailable,Update,Desktop,macOS 27.2,JP,1,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.5,RS,1,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.5,RS,1,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.5,RS,4,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.5,RS,1095,1
+2026-11-26,2026-11-29,2026-11-26,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,CN,1,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,US,1,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.5,RS,1783,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,EC,1,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,GB,1,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,US,3,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,GR,1,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,US,3,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,US,1,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,218,1
+2026-11-27,2026-11-30,2026-11-27,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.0,JP,3,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Page view,Product page,App referrer,,iPhone,iOS 27.2,CZ,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 26.5,CZ,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.0,SE,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,US,34,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,CZ,7,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Page view,Media view,Unavailable,,iPhone,iOS 27.2,CZ,2,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,JP,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CN,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,FR,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 26.5,CZ,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,US,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,BR,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,US,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.6,US,1,1
+2026-11-28,2026-12-01,2026-11-28,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.5,CZ,1,1
+2026-11-29,2026-12-02,2026-11-29,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.0,UA,1,1
+2026-11-29,2026-12-02,2026-11-29,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.5,RS,173,1
+2026-11-29,2026-12-02,2026-11-29,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,GB,1,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,ES,1,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,KR,1,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Page view,Product page,App referrer,,iPhone,iOS 27.3,US,1,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.0,US,1,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Page view,App version history,App Store browse,,Desktop,macOS 27.0,US,1,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 27.0,US,2,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Tap,No page,Unavailable,Open,Desktop,macOS 27.0,US,2,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.0,US,2,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.0,US,1,1
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,US,9,2
+2026-11-30,2026-12-03,2026-11-30,Kilde,6812783176,Tap,No page,Unavailable,Update,Desktop,macOS 27.0,US,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,IN,7,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,CA,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,IL,61,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,US,2,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.6,CA,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,IL,2,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,US,12,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.6,CA,10,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,US,3,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.3,PL,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,IN,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,CA,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,IN,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,IT,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,CL,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.0,MX,2,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,IT,88,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.7,US,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.7,IT,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.0,MX,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,IN,1,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,CA,12,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,MX,6,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,IL,5,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,IL,2,1
+2026-12-01,2026-12-04,2026-12-01,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.0,MX,2,1
+2026-12-02,2026-12-05,2026-12-02,Kilde,6812783176,Impression,No page,App Store browse,,Desktop,macOS 27.2,IL,3,1
+2026-12-02,2026-12-05,2026-12-02,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.7,CA,1,1
+2026-12-02,2026-12-05,2026-12-02,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,GB,8,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,TH,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.0,BR,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.0,MX,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,PK,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.0,MX,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.5,VN,3,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,KR,1,0
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,BR,6,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,ES,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.0,MX,12,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,PK,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 27.0,BR,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.0,MX,3,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.0,BR,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Impression,No page,App Store browse,,Desktop,macOS 14.2,UA,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,KR,1,0
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 26.7,KR,1,0
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.7,EC,1,1
+2026-12-03,2026-12-06,2026-12-03,Kilde,6812783176,Tap,No page,App Store search,Open,Desktop,macOS 26.7,KR,9,0
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 15.2,PL,1,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 26.5,CN,1,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,TR,1,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 15.2,PL,1,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.6,CN,2,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,CH,1,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Tap,No page,App Store search,Open,Desktop,macOS 26.5,CN,16,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,DE,1,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.2,PL,2,1
+2026-12-04,2026-12-07,2026-12-04,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,CN,8,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,MX,1,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,JP,3,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,US,1,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.8,IN,2,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CN,1,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 14.8,IN,1,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 14.8,IN,3,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,CA,1,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,JP,4,1
+2026-12-05,2026-12-08,2026-12-05,Kilde,6812783176,Page view,Product page,App Store search,,Desktop,macOS 26.6,JP,2,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,NL,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,BE,2,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,NL,3,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store browse,,Desktop,macOS 27.2,PL,7,2
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,PL,4,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,FR,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,PL,5,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,IT,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Tap,No page,App Store search,Open,Desktop,macOS 27.2,NL,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,US,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,TH,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.5,CN,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Tap,No page,Unavailable,Open,Desktop,macOS 27.0,US,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,NL,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,PL,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,NL,3,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,PL,1,1
+2026-12-06,2026-12-09,2026-12-06,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,NL,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,US,3,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Page view,Product page,Web referrer,,Desktop,macOS 27.2,US,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,US,8,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.5,US,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,NL,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.6,CN,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,US,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,US,1,1
+2026-12-07,2026-12-10,2026-12-07,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,CN,41,1
+2026-12-08,2026-12-11,2026-12-08,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,2,2
+2026-12-08,2026-12-11,2026-12-08,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,PL,1,1
+2026-12-08,2026-12-11,2026-12-08,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,US,1,1
+2026-12-08,2026-12-11,2026-12-08,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.8,US,1,1
+2026-12-08,2026-12-11,2026-12-08,Kilde,6812783176,Tap,No page,Unavailable,Update,Desktop,macOS 27.2,JP,1,1
+2026-12-08,2026-12-11,2026-12-08,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,US,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,MX,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,US,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 15.7,KR,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.4,EE,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.2,US,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,ES,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,JP,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 15.7,KR,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,CN,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,US,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.4,EE,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.4,EE,1,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,MX,5,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 15.7,KR,2,1
+2026-12-09,2026-12-12,2026-12-09,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,US,2,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.5,PL,16,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,ES,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,2,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.3,CN,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.5,RU,8,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.5,RU,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.5,RU,2,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.5,RU,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.7,CL,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,US,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,SK,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.3,CN,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,US,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.5,PL,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,US,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,US,3,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.5,RU,1,1
+2026-12-10,2026-12-13,2026-12-10,Kilde,6812783176,Page view,Product page,Web referrer,,Desktop,macOS 26.5,PL,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 15.7,US,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 15.7,US,2,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.6,IT,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,KR,4,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 15.7,US,2,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.6,CH,2,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CN,2,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.7,KR,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,KR,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.7,CA,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 15.7,US,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.6,KR,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,US,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,US,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.6,KR,1,1
+2026-12-11,2026-12-14,2026-12-11,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App Store search,,Desktop,macOS 26.6,KR,2,1
+2026-12-12,2026-12-15,2026-12-12,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.7,US,1,1
+2026-12-12,2026-12-15,2026-12-12,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,IL,1,1
+2026-12-12,2026-12-15,2026-12-12,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,CN,1,1
+2026-12-12,2026-12-15,2026-12-12,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 10.14.6,CN,1,1
+2026-12-13,2026-12-16,2026-12-13,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,IT,1,1
+2026-12-13,2026-12-16,2026-12-13,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,JP,1,1
+2026-12-13,2026-12-16,2026-12-13,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 10.15.8,RS,1,1
+2026-12-13,2026-12-16,2026-12-13,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,AU,1,1
+2026-12-13,2026-12-16,2026-12-13,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,DE,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App Store search,,Desktop,macOS 27.2,JP,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,BR,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,CN,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,JP,2,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 26.6,BR,2,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,CN,3,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,CN,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.7,CN,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,DE,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,iPhone,iOS 27.2,BR,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.6,RO,2,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,NL,1,1
+2026-12-14,2026-12-17,2026-12-14,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,CN,9,1
+2026-12-15,2026-12-18,2026-12-15,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.7,DE,1,1
+2026-12-15,2026-12-18,2026-12-15,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,CN,1,1
+2026-12-15,2026-12-18,2026-12-15,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store browse,,Desktop,macOS 26.6,US,1,1
+2026-12-15,2026-12-18,2026-12-15,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.6,MA,1,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Tap,No page,App Store search,Open,Desktop,macOS 26.7,DE,2,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.5,ES,1,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 26.7,DE,1,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,US,1,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,US,1,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,DE,10,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,DE,5,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,FR,1,1
+2026-12-16,2026-12-19,2026-12-16,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App Store search,,Desktop,macOS 26.7,DE,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 26.6,IN,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,VN,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,RU,2,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,JP,2,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,JP,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.0,DE,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,RU,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,NL,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,CN,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,JP,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 10.15.8,DE,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,AT,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,RU,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,53,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,JP,5,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,RU,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,IN,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,JP,1,1
+2026-12-17,2026-12-20,2026-12-17,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.7,DE,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App Store browse,,iPhone,iOS 27.2,JP,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,ES,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.8,SV,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 27.2,JP,4,3
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,2926,4
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,JP,4,3
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 27.2,ES,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,ES,3,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 27.2,JP,6,3
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,iPhone,iOS 27.2,JP,3,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Update,Desktop,macOS 27.2,JP,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,iPhone,iOS 27.2,JP,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store browse,,Desktop,macOS 15.8,JP,2,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,ES,1,1
+2026-12-18,2026-12-20,2026-12-18,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,ES,6,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CN,2,2
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,JP,1,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 15.3,IT,1,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,ES,1,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 15.3,IT,4,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,CN,3,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,CL,1,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 27.2,JP,980,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,GB,1,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.7,CN,1,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App Store search,,Desktop,macOS 27.2,CN,1,1
+2026-12-19,2026-12-20,2026-12-19,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,CN,2,1
