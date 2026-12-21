@@ -69,7 +69,11 @@ env:
   APP_ID: "6812783176" # com.takezou621.KildeGUI (MAS)
   VENDOR_NUMBER: "85006198"
   SALES_SKUS: "kilde-mas,kilde.pro,kilde.tip.small,kilde.tip.medium,kilde.tip.large"
-  ANALYTICS_REPORTS: "App Store Discovery and Engagement Detailed,App Downloads Detailed"
+  # Standard を主に読む (issue #725)。Detailed は内訳が細かい分、母数が小さい日は
+  # Apple がインスタンス自体をほとんど生成しない (2026-12-21 実測: Discovery Detailed は
+  # 一覧に 4 件・各 1 行、Downloads Detailed は 1 件のみ。Standard は 11-19 以降の
+  # 32 件が欠けなく生成されている)。Detailed は既存 CSV の継続のため残す
+  ANALYTICS_REPORTS: "App Store Discovery and Engagement Standard,App Downloads Standard,App Store Discovery and Engagement Detailed,App Downloads Detailed"
   DATA_DIR: "data/metrics"
 
 jobs:
