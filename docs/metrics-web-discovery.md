@@ -245,7 +245,7 @@ python3 scripts/metrics/fetch_ga4_site.py --selftest  # オフライン検証
 初回 DL の推移は Sales Report の F1 を **トランザクション単位の暫定代理指標** として
 トレンドだけに使う (metrics-data の `sales-daily.csv` — F1 はユニーク DL ではない。
 正本との違いは [metrics.md](metrics.md) «IAP 販売数と DL の月次台帳» 参照)。
-原因と対応 (Standard レポートへの切り替え) は §3.5。
+原因と対応 (Standard レポートへの切り替え) は §3.5。上の «1 件も生成されていない» は 2026-12-12 時点の状況で、2026-12-21 時点では処理日 12-20 の 1 件が生成されている (§3.5 の表が最新)。
 
 ### 3.5 Detailed のインスタンスが一覧から消えていた件と Standard への切り替え (issue #725)
 
@@ -276,11 +276,13 @@ Apple がインスタンスをほぼ生成しない (または後から一覧か
 `app_store_discovery_and_engagement_standard.csv` / `app_downloads_standard.csv`
 (スクリプトがレポート名から作る名前)。Standard の列は Detailed から
 `Page Title` / `Campaign` などを除いたもの。«App Downloads Standard» の
-`Download Type = First-time download` が ASC 分析 «初回ダウンロード» の API 値で、
-§3.3 の «未取得» はこのレポートで解消する。
+`Download Type = First-time download` の `Counts` が API で取れる初回 DL の値。
+2026-11 の月次台帳 ([metrics.md](metrics.md)) が «初回ダウンロード» の正本として転記した値
+(ONE_TIME_SNAPSHOT の App Downloads Standard) と同じ取得元。ASC 分析 UI の表示値との
+照合はしていない。
 
 **補完**: マージ後に workflow_dispatch で `analytics-instances` を `40` にして 1 回実行し、
-処理日 11-19 以降の全インスタンス (データ日 11-16 以降) を CSV に入れる。
+処理日 11-19 以降の全インスタンス (データ日 PT 11-16 以降) を CSV に入れる。
 
 ### 3.4 変更 7 (0.63.0) の効果判定
 
@@ -330,7 +332,7 @@ Apple がインスタンスをほぼ生成しない (または後から一覧か
    `python3 scripts/metrics/fetch_ga4_site.py --probe` で «kilde-site» の行が出ればよい
 2. **修正のマージ後、App Analytics の反映を GitHub Actions 上で確認する**: 日次実行の
    ログに «N 日を反映 (…)» と出ること。11-17 以降を遡って埋めるには
-   workflow_dispatch の `analytics-instances` に `30` を指定して 1 回実行する
+   workflow_dispatch の `analytics-instances` に `40` を指定して 1 回実行する (Standard は処理日 11-19〜12-20 の 32 件あり、30 では最古の分が読まれない — §3.5)
 3. kilde-site の Homebrew リンク追加 PR のマージ (任意 — マージすると本番に自動デプロイ)
 4. 変更 7 の台帳への転記: §3.1 の基準期間の値を
    [appstore/metadata/metrics.md](appstore/metadata/metrics.md) の変更 7 行に記入する

@@ -433,9 +433,11 @@ IAP 台帳の暫定行と ASC 週次表に反映し (11-30 分は未配信のた
   (cd <kilde> && git fetch -q origin metrics-data && \
      git show FETCH_HEAD:data/metrics/sales-daily.csv > /tmp/kilde-sales-daily.csv && \
      git show FETCH_HEAD:data/metrics/app_store_discovery_and_engagement_detailed.csv > /tmp/kilde-analytics.csv)
-  # ↑ Detailed の CSV はほぼ空 (issue #725)。ASC 欄を埋めるには Standard の CSV
-  #   (app_store_discovery_and_engagement_standard.csv) を使う — gen_weekly_sheet.py は main 未マージのため
-  #   Standard の列で動くかは未確認 (metrics-web-discovery.md §3.5)
+  # ↑ 注意 (issue #725): Detailed の CSV はほぼ空のため、この手順で作るシートの ASC 欄
+  #   (表示・ページ閲覧) は空になる。Standard の CSV (app_store_discovery_and_engagement_standard.csv)
+  #   での動作は gen_weekly_sheet.py (main 未マージ) で未確認のため、確認できるまでこのコマンドは
+  #   差し替えず、シートの ASC 欄は使わない。ASC の週次値は appstore/metadata/metrics.md の
+  #   週次表 «変更 7 の反映後 / 変更 8 の前後» を正とする
   gh api repos/kilde-team/kilde/releases --paginate > /tmp/kilde-releases.json
   cd <worktree> && mkdir -p dist/metrics && python3 scripts/metrics/gen_weekly_sheet.py --as-of 2026-12-06 \
     --sales-csv /tmp/kilde-sales-daily.csv --analytics-csv /tmp/kilde-analytics.csv \
