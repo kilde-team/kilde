@@ -51,7 +51,7 @@ Noto Sans CJK JP で、macOS 実機の SF Pro / ヒラギノとは字形が違�
 | ファイル | 訴求 |
 |---|---|
 | `01-meeting.png` | 会議の相手の声 (システム音声) もマイクも 1 本に録る |
-| `02-transcribe.png` | 文字起こし完了 → コピー・書き出し → Pro の例 (端末内処理。macOS 26 以降の条件を文面に明記) |
+| `02-transcribe.png` | 文字起こし完了 → コピー・書き出し → Pro の例 (端末内処理。文字起こしは macOS 26 以降と対応言語の音声データ、Pro の要約・質問応答は Apple Intelligence が有効な環境が必要 — どちらも文面に明記) |
 | `03-recording.png` | 録画中の経過時間・レベルメーター |
 | `04-window-capture.png` | ウィンドウ単位の収録 |
 | `05-audio-only.png` | 音声のみ (M4A) |

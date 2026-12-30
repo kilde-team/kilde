@@ -119,7 +119,8 @@ ul.pts li::before { content:""; position:absolute; left:4px; top:8px; width:8px;
 .ck.appmenu { color:#C7CCD4; }
 /* «文字起こしする» / «Pro について» の bordered small ボタン
    (.buttonStyle(.bordered) + .controlSize(.small)) */
-.btn.ic { display:inline-flex; align-items:center; gap:5px; }
+.btn.ic { display:inline-flex; align-items:center; gap:5px;
+  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); border-radius: 6px; }
 .btn.ic.sm { font-size:11px; padding:2px 8px; }
 /* 文字起こし完了行の «コピー・書き出し» (TranscriptHandoff、issue #706)。
    ボタンと説明文は縦に積む — パネル幅 (380pt) では横に並べると 2 行に折れるため
@@ -239,10 +240,10 @@ SHOTS = [
          body=panel.panel_setup()),
     dict(name="02-transcribe",
          h1='録ったら、自動で<br><span class="hl">文字起こし・議事録</span>に。',
-         sub="録画が終わると自動で文字起こし。処理はこの Mac の中だけで、完成したらその場でコピー・書き出しできます。文字起こしには macOS 26 以降が必要です。",
+         sub="録画が終わると自動で文字起こし。処理はこの Mac の中だけで、完成したらその場でコピー・書き出しできます。文字起こしには macOS 26 以降と対応言語の音声データが必要です。",
          points=["文字起こしはこの Mac の中だけで処理",
                  "完了画面からすぐにコピー・書き出し (.txt / .srt / .vtt)",
-                 "Pro なら要約と質問応答も (例つきで確認できます)"],
+                 "Pro なら要約と質問応答も (Apple Intelligence が有効な環境が必要)"],
          body=panel.panel_transcribe()),
     dict(name="03-recording",
          h1='録画中も、<br><span class="hl">メニューバーだけ</span>。',
