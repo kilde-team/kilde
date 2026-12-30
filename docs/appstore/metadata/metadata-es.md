@@ -1063,3 +1063,13 @@ alcance gratuito, el precio y el flujo de compra no cambian.
 ```text
 Cuando una grabación falla, Kilde ahora te indica qué hacer según la causa. Si falta un permiso, puedes abrir el panel adecuado de Ajustes del Sistema; si no se encuentra la ventana, la pantalla o el dispositivo de entrada, puedes volver a elegirlo; si hay un problema con la ubicación de guardado, puedes cambiarla directamente desde el panel. Cuando reintentar puede ayudar, puedes volver a grabar al momento.
 ```
+
+## Novedades (0.73.0)
+
+Las capturas de pantalla de la página de la App Store ahora corresponden a las pantallas actuales de la app (incluidos el enlace «Copiar o exportar»
+que aparece al completar una transcripción y el botón «Transcribir» que aparece tras una grabación) (issue #728).
+**No ha cambiado ninguna función de la app.** El precio, el alcance gratuito, los ajustes y la analítica siguen igual.
+
+```text
+Las capturas de pantalla de la página de la App Store se han actualizado para que coincidan con la app actual. No hay cambios en la propia app.
+```
