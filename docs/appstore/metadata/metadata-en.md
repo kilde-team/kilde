@@ -1040,3 +1040,13 @@ Analytics, the free scope, price and purchase flow are unchanged.
 ```text
 When a recording fails, Kilde now tells you what to do next based on the cause. If a permission is missing, you can open the right pane in System Settings; if the window, display or input device can't be found, you can choose it again; if there's a problem with the save location, you can change it — right from the panel. When trying again can help, you can record again right away.
 ```
+
+## What's New (0.73.0)
+
+The screenshots on the App Store product page now match the current app screens (including the "Copy or export" link
+after a transcription completes and the "Transcribe" button after a recording) (issue #728).
+**No app functionality changed.** Price, free scope, settings and analytics are unchanged.
+
+```text
+The screenshots on the App Store product page have been updated to match the current app. There are no changes to the app itself.
+```

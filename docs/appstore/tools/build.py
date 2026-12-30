@@ -116,11 +116,27 @@ ul.pts li::before { content:""; position:absolute; left:4px; top:8px; width:8px;
 .wcol { display:flex; flex-direction:column; gap:1px; min-width:0; }
 .wt { font-size: 12.5px; }
 .wb { font-size: 10.5px; color:#8A8F98; }
-/* Pro のロック行 (issue #170/#472) */
-.lockrow { display:flex; align-items:center; gap:6px; padding:4px 0; color:#E8EAEE; }
-.probadge { font-size:10px; font-weight:700; padding:1px 7px; border-radius:999px;
-  background:rgba(255,255,255,.10); color:#C7CCD4; border:1px solid rgba(255,255,255,.18); }
 .ck.appmenu { color:#C7CCD4; }
+/* «文字起こしする» / «Pro について» の bordered small ボタン
+   (.buttonStyle(.bordered) + .controlSize(.small)) */
+.btn.ic { display:inline-flex; align-items:center; gap:5px;
+  background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); border-radius: 6px; }
+.btn.ic.sm { font-size:11px; padding:2px 8px; }
+/* 文字起こし完了行の «コピー・書き出し» (TranscriptHandoff、issue #706)。
+   ボタンと説明文は縦に積む — パネル幅 (380pt) では横に並べると 2 行に折れるため
+   (ContentView の実装コメントと同じ理由) */
+.handoff { display:flex; flex-direction:column; align-items:flex-start; gap:2px; margin-top:4px; }
+.handoff .link, .provhead .link { margin-top:0; display:inline-flex; align-items:center; gap:5px; }
+.handoffsub { font-size:10px; color:#8A8F98; line-height:1.55; }
+/* Pro の価値プレビュー (ProValuePreviewRow、issue #174/#701)。例は開いた状態が初期
+   (showsExampleInitially)。例ボックスは primary 4% の角丸背景に caption2 (10px 相当)
+   の secondary 色 — 見出し (.psec) だけ太字で入力と出力の区切りを見せる */
+.prov { margin-top:8px; display:flex; flex-direction:column; gap:4px; }
+.provhead { display:flex; align-items:center; gap:6px; font-size:11px; color:#A7AFBB; }
+.provbox { display:flex; flex-direction:column; gap:1px; background:rgba(255,255,255,.05);
+  border-radius:6px; padding:8px; font-size:10px; color:#A7AFBB; line-height:1.6; }
+.psec { font-weight:700; color:#C2C9D3; margin-top:3px; }
+.provbtn { margin-top:3px; }
 /* .win の position:absolute の基準にする (.pop は静的配置のままだが、
    .desk を relative にしても .pop の描画は変わらない) */
 .desk { position: relative; }
@@ -224,10 +240,10 @@ SHOTS = [
          body=panel.panel_setup()),
     dict(name="02-transcribe",
          h1='録ったら、自動で<br><span class="hl">文字起こし・議事録</span>に。',
-         sub="録画が終わると、この Mac の中だけで処理される文字起こしを Markdown で書き出します。文字起こしには macOS 26 以降が必要です。",
-         points=["議事録 (Markdown) を録画の隣に自動保存",
-                 "字幕 (SRT) / テキスト / JSON も選べる",
-                 "音声をソースごとに分離すれば話者ラベル付き"],
+         sub="録画が終わると自動で文字起こし。処理はこの Mac の中だけで、完成したらその場でコピー・書き出しできます。文字起こしには macOS 26 以降と対応言語の音声データが必要です。",
+         points=["文字起こしはこの Mac の中だけで処理",
+                 "完了画面からすぐにコピー・書き出し (.txt / .srt / .vtt)",
+                 "Pro なら要約と質問応答も (Apple Intelligence が有効な環境が必要)"],
          body=panel.panel_transcribe()),
     dict(name="03-recording",
          h1='録画中も、<br><span class="hl">メニューバーだけ</span>。',
@@ -253,7 +269,7 @@ SHOTS = [
     dict(name="06-safe-finish",
          h1='停止しても終了しても、<br><span class="hl">壊れたファイルを残さない</span>。',
          sub="停止ボタンでも、メニューからの終了でも。書き込み中のファイルは仕上げてから終了します。",
-         points=["停止・アプリ終了のどちらでもファイナライズ",
+         points=["録画後にその場で文字起こしを始められる",
                  "最近の録画から Finder へワンクリック",
                  "オープンソース (MIT) / 録画は Mac の外に出さない"],
          body=panel.panel_done()),

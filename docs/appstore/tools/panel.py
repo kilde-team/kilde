@@ -23,8 +23,15 @@ def sym(name, color="currentColor", size=13):
         "check": '<circle cx="8" cy="8" r="7" fill="%s"/><path d="M4.8 8.2l2.2 2.2 4.2-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' % color,
         "stop": '<rect x="4" y="4" width="8" height="8" rx="1.3" fill="%s"/>' % color,
         "window": '<rect x="1.5" y="2.5" width="13" height="11" rx="1.6" fill="none" stroke="%s" stroke-width="1.4"/><path d="M1.5 5.6h13" stroke="%s" stroke-width="1.4"/>' % (color, color),
-        "lock": '<rect x="3.5" y="6.5" width="9" height="7.5" rx="1.6" fill="none" stroke="%s" stroke-width="1.5"/><path d="M5.5 6.5V5a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="%s" stroke-width="1.5"/>' % (color, color),
         "app": '<rect x="2.5" y="2.5" width="11" height="11" rx="2.6" fill="none" stroke="%s" stroke-width="1.4"/><circle cx="8" cy="8" r="2" fill="%s"/>' % (color, color),
+        # SFSymbol square.and.arrow.up 相当 («コピー・書き出し»、TranscriptHandoff /
+        # issue #706)。上端が開いた四角 + 上向き矢印
+        "share": '<path d="M5.8 3.5H4.4A1.9 1.9 0 0 0 2.5 5.4V11.6A1.9 1.9 0 0 0 4.4 13.5H11.6A1.9 1.9 0 0 0 13.5 11.6V5.4A1.9 1.9 0 0 0 11.6 3.5H10.2" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round"/><path d="M8 10.5V2.8M5.9 4.7L8 2.6L10.1 4.7" fill="none" stroke="%s" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' % (color, color),
+        # SFSymbol waveform 相当 («文字起こしする» ボタン、resultTranscriptionAction)。
+        # 短い両端と長い中央の 5 本の縦棒
+        "waveform": '<path d="M2.2 6V10M5.1 4.5V11.5M8 3V13M10.9 4.5V11.5M13.8 6V10" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round"/>' % color,
+        # SFSymbol sparkles 相当 (Pro の価値プレビューの見出し、ProValuePreviewRow)
+        "sparkles": '<path d="M8 3Q8.6 7.4 13 8Q8.6 8.6 8 13Q7.4 8.6 3 8Q7.4 7.4 8 3Z" fill="%s"/><path d="M12.4 1.9Q12.65 3.25 14 3.5Q12.65 3.75 12.4 5.1Q12.15 3.75 10.8 3.5Q12.15 3.25 12.4 1.9Z" fill="%s"/>' % (color, color),
     }[name]
     return f'<svg class="sym" width="{size}" height="{size}" viewBox="0 0 16 16" aria-hidden="true">{p}</svg>'
 
@@ -60,13 +67,6 @@ def row(content, selected=False):
 def meter(label, frac, color):
     return (f'<div class="meter"><div class="mlabel">{label}</div>'
             f'<div class="mtrack"><div class="mfill" style="width:{frac*100:.0f}%;background:{color}"></div></div></div>')
-
-
-def lockrow(label):
-    """Pro のロック行 (summaryLockRow / composerInstructionsLockRow)。
-    lock アイコン + ラベル + 右端の «Pro» バッジ。クリックで購入導線が開く。"""
-    return (f'<div class="lockrow">{sym("lock", "#8A8F98", 12)}<span>{label}</span>'
-            f'<span class="spacer"></span><span class="probadge">Pro</span></div>')
 
 
 def header(recording=False):
@@ -119,7 +119,7 @@ def panel_recording():
           <span class="spacer"></span>
           <span class="dim">248.3 MB</span>
         </div>
-        <div class="dim sm">kilde-20261101-142201.mp4</div>
+        <div class="dim sm">kilde-20261230-142201.mp4</div>
         <div class="meters">
           {meter("システム音声", 0.62, "#34C759")}
           {meter("マイク", 0.84, "#FFCC00")}
@@ -131,21 +131,25 @@ def panel_recording():
 
 
 def panel_done():
-    """保存完了 + 最近の録画。ホットキーは設定ウィンドウへ移設された (issue #478)。"""
+    """保存完了 + «文字起こしする» + 最近の録画。ホットキーは設定ウィンドウへ移設された
+    (issue #478)。«文字起こしする» は resultView の直後に出る resultTranscriptionAction
+    (0.61.0、issue #671) — 文字起こし済みの録画では出ない (02 の完了表示側)。"""
     body = header()
     # «フォルダを開く» と行右端のフォルダアイコンは resultView / recentRecordings
-    # (gui/Sources/ContentView.swift) の issue #296 での追加を再現する
+    # (gui/Sources/ContentView.swift) の issue #296 での追加を再現する。
+    # «文字起こしする» は bordered + small + waveform アイコン (issue #671)
     body += f'''
       <div class="result">
         <div class="ok">{sym("check","#30D158",14)}<span>保存しました</span></div>
-        <div class="dim sm path">~/Movies/kilde-20261101-142201.mp4</div>
+        <div class="dim sm path">~/Movies/kilde-20261230-142201.mp4</div>
         <div class="link">フォルダを開く</div>
+        <div><span class="btn ic">{sym("waveform","#E8EAEE",12)}<span>文字起こしする</span></span></div>
       </div>'''
     body += section("最近の録画", f'''
       <div class="list plain">
-        <div class="rr">{sym("film","#8A8F98")}<span>kilde-20261101-142201.mp4</span><span class="spacer"></span>{sym("folder","#8A8F98",12)}</div>
-        <div class="rr">{sym("film","#8A8F98")}<span>kilde-20261031-101744.mp4</span><span class="spacer"></span>{sym("folder","#8A8F98",12)}</div>
-        <div class="rr">{sym("film","#8A8F98")}<span>kilde-20261030-193012.m4a</span><span class="spacer"></span>{sym("folder","#8A8F98",12)}</div>
+        <div class="rr">{sym("film","#8A8F98")}<span>kilde-20261230-142201.mp4</span><span class="spacer"></span>{sym("folder","#8A8F98",12)}</div>
+        <div class="rr">{sym("film","#8A8F98")}<span>kilde-20261229-101744.mp4</span><span class="spacer"></span>{sym("folder","#8A8F98",12)}</div>
+        <div class="rr">{sym("film","#8A8F98")}<span>kilde-20261228-193012.m4a</span><span class="spacer"></span>{sym("folder","#8A8F98",12)}</div>
       </div>''')
     # 「アップデート」セクションは描かない — ここは MAS 版スクリーンショットのモックで、
     # 実機 (KildeGUI-AppStore) は更新 UI を持たない (ContentView.swift の #if !APPSTORE。
@@ -154,30 +158,63 @@ def panel_done():
 
 
 def panel_transcribe():
-    """録画直後。保存完了 + 自動文字起こしの完了 (.md サイドカー) + 文字起こしと
-    Pro のロック行。文字起こしの詳細 (言語・形式) は設定ウィンドウへ移設済み
-    (issue #478)。MAS + 未購入の実機に合わせ、要約とカスタム指示は «Pro» バッジの
-    ロック行で描く (ロック行のクリックで購入導線が開く)。
+    """録画直後の完了表示 (0.68.0 / 0.69.0)。transcription.lastCompletion の
+    transcriptionStatusView: .md サイドカーの完了行 + «Finder で表示»、«コピー・書き出し»
+    の導線 (issue #706) とその 1 行説明、Pro の価値プレビュー (issue #174。0.68.0 から
+    例を開いた状態が初期 — showsExampleInitially。«例を閉じる» は見出し行に常時表示、
+    «Pro について» は 0.68.0 から bordered ボタン)。サンプルの文言は ProValuePreview.swift
+    の固定テキストをそのまま使う («文字起こしの一部» は入力のイメージ = 発言の引用、
+    «要点 / 決定事項 / アクション» は要約の出力イメージ)。
+    文字起こしの詳細 (言語・形式) は設定ウィンドウへ移設済み (issue #478)。フォーム側の
+    «文字起こし» セクションは実機ではスクロール領域に続き存在するが、モックでは
+    «録画後に文字起こし» トグルの 1 行だけを下端に切り出して描く — ロック行 2 本は
+    上の Pro の例に置き替わるため描かない。
     訴求は実装の保証範囲内に留める: 自動文字起こしは macOS 26 以降
     (Transcriber.isSupported)、処理は端末内 (review-notes.md の記載と一致)。"""
     body = header()
     body += f'''
       <div class="result">
         <div class="ok">{sym("check","#30D158",14)}<span>保存しました</span></div>
-        <div class="dim sm path">~/Movies/kilde-20261101-142201.mp4</div>
+        <div class="dim sm path">~/Movies/kilde-20261230-100512.mp4</div>
         <div class="link">フォルダを開く</div>
       </div>'''
-    # transcriptionStatusView の lastCompletion。録画ファイルの隣に .md が同步する
+    # transcriptionStatusView の lastCompletion。録画ファイルの隣に .md が同步する。
+    # 文字起こし済みなので «文字起こしする» ボタンは出ない (resultTranscriptionAction)
     body += f'''
-      <div class="line">{sym("check","#30D158",13)}<span class="sm">kilde-20261101-142201.md</span>
-        <span class="spacer"></span><span class="link" style="margin-top:0">Finder で表示</span></div>'''
+      <div class="line">{sym("check","#30D158",13)}<span class="sm">kilde-20261230-100512.md</span>
+        <span class="spacer"></span><span class="link" style="margin-top:0">Finder で表示</span></div>
+      <div class="handoff">
+        <span class="link">{sym("share","#4EA1FF",12)}<span>コピー・書き出し</span></span>
+        <div class="handoffsub">全文コピー、または .txt (テキスト)・.srt / .vtt (字幕) に保存</div>
+      </div>'''
+    # ProValuePreviewRow — 例は開いた状態で出る (issue #701)。見出し行の «例を閉じる» は
+    # 常時表示のリンク、«Pro について» は例ボックス下端の bordered small ボタン
+    body += f'''
+      <div class="prov">
+        <div class="provhead">{sym("sparkles","#8A8F98",12)}<span>Pro なら要約と質問応答も作れます</span>
+          <span class="spacer"></span><span class="link">例を閉じる</span></div>
+        <div class="provbox">
+          <div>出力のイメージです (この録画の内容ではありません)</div>
+          <div class="psec">文字起こしの一部</div>
+          <div>「来週のリリースですが、日を決めたいです」</div>
+          <div>「では ◯月 ◯日 にしましょう。仕様書は私が更新します」</div>
+          <div class="psec">要約</div>
+          <div>要点: 今週の進捗と来週の予定を確認</div>
+          <div>決定事項: リリース日を ◯月 ◯日 に決定</div>
+          <div>アクション: 仕様書の更新 (担当: A さん)</div>
+          <div class="psec">質問応答</div>
+          <div>質問: 決定事項は?</div>
+          <div>回答: リリース日を ◯月 ◯日 に決定しました</div>
+          <div>質問: 誰が何をしますか?</div>
+          <div>回答: A さんが仕様書を更新します</div>
+          <div class="provbtn"><span class="btn ic sm">Pro について</span></div>
+        </div>
+      </div>'''
+    # フォーム側 «文字起こし» セクションの切り出し (縦幅の都合でトグルの 1 行のみ)
     body += section("文字起こし", f'''
       <div class="checks">
         <div class="ck">{check(True)}<span>録画後に文字起こし</span></div>
-      </div>
-      {lockrow("録画後に要約も作る")}
-      {lockrow("要約とフォローアップのカスタム指示")}
-      <div class="dim sm wrap">録画が終わると自動で文字起こしします</div>''')
+      </div>''')
     return body
 
 
