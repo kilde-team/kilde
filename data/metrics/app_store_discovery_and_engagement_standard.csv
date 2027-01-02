@@ -511,24 +511,33 @@ date,processing_date,Date,App Name,App Apple Identifier,Event,Page Type,Source T
 2026-12-28,2026-12-31,2026-12-28,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.6,AT,2,1
 2026-12-28,2026-12-31,2026-12-28,Kilde - 会議録画・文字起こし,6812783176,Tap,No page,App Store search,Get,Desktop,macOS 26.5,CN,1,1
 2026-12-28,2026-12-31,2026-12-28,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,MX,2,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.1,CN,3,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CN,1,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,AT,1,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,CO,1,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.7,CO,2,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,US,1,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,UG,1,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,CO,3,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.3,KR,1,1
-2026-12-29,2026-12-31,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,US,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,US,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,US,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.7,JP,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,JP,150,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,JP,4,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,ES,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,JP,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,US,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,JP,3,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,AT,1,1
-2026-12-30,2026-12-31,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.6,JP,1,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,US,1,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,UG,1,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.3,KR,1,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,CO,1,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.3,AT,1,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 11.1,CN,3,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.7,CO,2,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,CO,3,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 27.2,CN,1,1
+2026-12-29,2027-01-01,2026-12-29,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 13.7,US,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.7,US,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.6,JP,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Get,Desktop,macOS 26.7,JP,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,US,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,ES,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Tap,Product page,App Store browse,Open,Desktop,macOS 26.7,JP,4,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,AT,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.7,JP,150,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App referrer,,Desktop,macOS 26.7,JP,1,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.6,JP,3,1
+2026-12-30,2027-01-01,2026-12-30,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,US,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Page view,Media view,Unavailable,,Desktop,macOS 26.6,AT,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.5,US,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Tap,No page,Unavailable,Update,Desktop,macOS 27.3,US,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.7,IN,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 14.7,CN,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 12.7,DE,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Page view,Product page,App Store browse,,Desktop,macOS 26.6,AT,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 15.8,CN,1,1
+2026-12-31,2027-01-01,2026-12-31,Kilde - 会議録画・文字起こし,6812783176,Impression,No page,App Store search,,Desktop,macOS 26.2,SE,4,1
